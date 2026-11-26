@@ -2142,7 +2142,7 @@
       "panelAnchorId": "fg_loupe",
       "panelOpen": false,
       "parameters": {
-        "crop_x": "3696.000000",
+        "crop_x": "0.000000",
         "project_dir": "modules/fg_loupe",
         "resolution_height": "432",
         "resolution_width": "1920"
@@ -2194,7 +2194,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795710478956,
+  "saved_at_ms": 1795710698574,
   "sources": [],
   "version": 7
 }
