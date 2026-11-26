@@ -1,0 +1,35 @@
+name: "FG Loupe"
+description: "Inspection only. Crops a 1920x432 window of the wall at exactly 1:1 so native pixel detail can be reviewed under the trial capture clamp."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [1920, 432]
+
+# WHY THIS EXISTS.
+#
+# The trial licence clamps every capture route to 1920 px wide. The wall is
+# 5616x432, so every review of this show has been done on an image where nine
+# native pixels average into one - which is useless for judging the things that
+# actually matter at the pixel level: grain structure, chromatic fringing, line
+# sharpness, and whether the optical low-pass is doing anything.
+#
+# The clamp is on DELIVERED WIDTH, and 1920 is exactly at the cap. So a node
+# that is itself 1920x432 and reads a 1920-wide window of the wall ONE PIXEL TO
+# ONE PIXEL delivers that window untouched. A third of the wall, at full detail,
+# inside the limit.
+#
+# This is a measuring instrument, not part of the show. Delete it when done.
+
+parameters:
+  - { name: crop_x, display: "Window X (px)", group: "Loupe", type: float, min: 0.0, max: 3696.0, default: 1848.0, description: "Left edge of the window in SOURCE pixels. 0 is the left end of the wall, 3696 the right end, 1848 the centre." }
+
+inputs:
+  - { name: "In", slot: 0 }
+
+passes:
+  - name: loupe
+    shader: loupe.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "input:0" }
+    output: output

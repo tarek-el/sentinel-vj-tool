@@ -4,7 +4,7 @@
     "vsyncEnabled": false
   },
   "graph": {
-    "canvasZoom": 0.5650274157524109,
+    "canvasZoom": 3.042980194091797,
     "links": [
       {
         "endPinId": 19,
@@ -80,11 +80,16 @@
         "endPinId": 52,
         "id": 40,
         "startPinId": 104
+      },
+      {
+        "endPinId": 135,
+        "id": 43,
+        "startPinId": 53
       }
     ],
-    "nextLinkId": 42,
-    "nextNodeId": 24,
-    "nextPinId": 131,
+    "nextLinkId": 44,
+    "nextNodeId": 27,
+    "nextPinId": 137,
     "nodes": [
       {
         "displayName": "show_audio",
@@ -152,13 +157,13 @@
         "id": 5,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          39.0,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.69999694824219
+          67.4000015258789
         ],
         "posX": -150.0,
         "posY": -80.0,
@@ -172,13 +177,13 @@
         "id": 7,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          39.0,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.5999984741211
+          67.5999984741211
         ],
         "posX": 450.0,
         "posY": -180.0,
@@ -206,13 +211,13 @@
         "id": 9,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          39.0,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.0
+          67.4000015258789
         ],
         "posX": -150.0,
         "posY": 167.49432373046875,
@@ -226,13 +231,13 @@
         "id": 10,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          38.900001525878906,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.0
+          66.9000015258789
         ],
         "posX": -150.0,
         "posY": 293.72412109375,
@@ -366,13 +371,13 @@
         "id": 17,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          38.900001525878906,
           140.0,
           78.80000305175781
         ],
         "logicalSize": [
           156.0,
-          126.0999984741211
+          125.5999984741211
         ],
         "posX": 449.3665771484375,
         "posY": -32.35546875,
@@ -426,7 +431,7 @@
         "id": 21,
         "logicalSize": [
           143.5,
-          125.69999694824219
+          123.5999984741211
         ],
         "posX": 452.8125,
         "posY": 398.9123840332031,
@@ -450,6 +455,20 @@
         ],
         "posX": 216.8125,
         "posY": 822.3658447265625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "fg_loupe",
+        "entityId": "fg_loupe",
+        "id": 26,
+        "logicalSize": [
+          121.69999694824219,
+          88.5999984741211
+        ],
+        "posX": 645.9999389648438,
+        "posY": -180.0,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -1135,6 +1154,22 @@
         "nodeId": 22,
         "slotIndex": 3,
         "type": 7
+      },
+      {
+        "id": 135,
+        "kind": 0,
+        "name": "In",
+        "nodeId": 26,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 136,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 26,
+        "slotIndex": 0,
+        "type": 0
       }
     ]
   },
@@ -1142,9 +1177,9 @@
     {
       "level": "",
       "name": "Graph",
-      "pan_x": 253.90589904785156,
-      "pan_y": 133.22604370117188,
-      "zoom": 0.5650274157524109
+      "pan_x": -1663.9095458984375,
+      "pan_y": 22.914596557617188,
+      "zoom": 3.042980194091797
     }
   ],
   "input": {
@@ -1827,8 +1862,9 @@
         "contour_color_b": "0.780000",
         "contour_color_g": "0.480000",
         "contour_color_r": "0.300000",
-        "contour_step": "0.090000",
+        "contour_step": "0.052000",
         "drift": "0.500000",
+        "evolve": "0.550000",
         "ground_color_b": "0.130000",
         "ground_color_g": "0.050000",
         "ground_color_r": "0.020000",
@@ -2044,7 +2080,7 @@
         "render_budget_us": "2000",
         "rows_h": "280.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000004000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e0100000000000008400303000000637565010000000000001c4000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -2083,13 +2119,37 @@
         "inputs": "13",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L10_eclipse",
-        "selected": "0",
+        "on_air": "L04_topo",
+        "selected": "7",
         "transition": "0"
       },
       "running": true,
       "secondaryInputFilePaths": null,
       "type": "switch"
+    },
+    {
+      "displayName": "fg_loupe",
+      "enabled": true,
+      "expressions": null,
+      "fitMode": 1,
+      "id": "fg_loupe",
+      "inputSlotSourceIds": [
+        "fg_post"
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "fg_loupe",
+      "panelOpen": false,
+      "parameters": {
+        "crop_x": "1848.000000",
+        "project_dir": "modules/fg_loupe",
+        "resolution_height": "432",
+        "resolution_width": "1920"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
     }
   ],
   "root": {
@@ -2134,7 +2194,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795708711037,
+  "saved_at_ms": 1795710291277,
   "sources": [],
   "version": 7
 }

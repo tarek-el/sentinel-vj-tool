@@ -20,15 +20,30 @@ StructuredBuffer<float4> St : register(t0);
 // wall instead of churning in a narrow band.
 float terrain(float2 q, float t, int oct) {
     float2 w = float2(q.x * terrain_aniso, q.y) * terrain_scale;
-    w += float2(t * 0.17, t * 0.05);
+    // A SMALL residual pan only. Panning a 2D field is the wrong motion for
+    // terrain: the landforms slide past like a map being dragged, and on a 26 m
+    // wall that reads as a texture scrolling rather than ground evolving.
+    w += float2(t * 0.04, t * 0.012);
+    // THE THIRD AXIS. The field is sampled as a 3D noise and the Z coordinate is
+    // what advances with time, so the terrain MORPHS IN PLACE - hills rise and
+    // subside where they stand instead of travelling. Same cost, completely
+    // different motion: it is the difference between flying over a landscape and
+    // watching one form.
+    float z = t * evolve;
     // DOMAIN WARP. Plain fbm with many octaves gives wiggly mush once the
     // contour step is small; the reference's landforms are large, smooth and
     // rounded, with lines sparse on the flats and bunched on the slopes. Warping
     // the lookup with a low-frequency field bends big smooth shapes into each
     // other, which is what produces that distribution from few octaves.
-    float2 warp = float2(fbm2D(w * 0.45 + 11.3, 2), fbm2D(w * 0.45 + 47.1, 2)) - 0.5;
+    // The warp travels through Z too, at its own slower rate, so the big shapes
+    // bend into each other over time instead of the warp being a fixed distortion
+    // that the terrain slides through.
+    // fbm3D returns about -1..1, where fbm2D returns 0..1 - hence the halving
+    // here (to match the old centred warp) and the remap on the return.
+    float2 warp = float2(fbm3D(float3(w * 0.45 + 11.3, z * 0.55), 2),
+                         fbm3D(float3(w * 0.45 + 47.1, z * 0.55 + 19.0), 2)) * 0.5;
     w += warp * warp_amount * 2.6;
-    return fbm2D(w, oct);
+    return fbm3D(float3(w, z), oct) * 0.5 + 0.5;
 }
 
 [numthreads(8, 8, 1)]
