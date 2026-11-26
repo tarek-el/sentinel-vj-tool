@@ -1,0 +1,21 @@
+# Generated output. These are the big ones: this folder already holds hundreds
+# of PNG captures and several render_sequence folders, which are reproducible
+# from the project and have no business in version control.
+captures/
+*.png
+*.mp4
+
+# Sentinel writes a frozen-output sidecar next to the project when a node is in
+# Freeze mode. It is a binary snapshot of GPU state, not source.
+*.sentinel-frozen/
+*.sentinel.bak
+
+# Scratch
+*.log
+Thumbs.db
+desktop.ini
+
+# KEEP, despite the *.png rule above - the look book and the storyboard decoded
+# from the client PDF are source material for the build, not generated output.
+!docs/lookbook-panels.png
+!docs/lookbook-eclipse-storyboard.png

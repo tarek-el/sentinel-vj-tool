@@ -1,0 +1,82 @@
+name: "FG 12 Catenary"
+description: "Hanging cables across the 26 m with waves travelling along them, lit from beneath. Mine, not from the look book."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# MY OWN LOOK, offered alongside the look book's ten.
+#
+# The reason for it: the book's ten are all FIELDS - glass, dust, water, fog,
+# terrain, noise. Not one of them has a drawn object in it. This one does, and it
+# gives the set a structural, architectural register it is otherwise missing,
+# while staying inside the amber-on-dark palette.
+#
+# It is also the right shape for the wall. A cable hung across a 26 m span sags
+# into a curve that is nearly flat in the middle and steep at the ends, so it
+# uses the full width without ever needing more height than the 2 m - a strip
+# this extreme is a gift to a catenary and a problem for almost anything else.
+#
+# Two pieces of real physics carry the look:
+#
+#   THE CURVE. A hanging chain is a CATENARY, cosh, not a parabola. The
+#   difference is small at a shallow sag and obvious at a deep one, and it is
+#   visible precisely where this wall puts it: the steep run-out at each end.
+#
+#   THE WAVE. Waves on a stretched cable travel at a speed set by its tension,
+#   and reflect off the fixed ends. So the waves here TRAVEL along each cable and
+#   are enveloped to nothing at both anchors, rather than the whole cable
+#   wobbling in place, which is what a naive sine does and what makes a cable
+#   look like a rubber band.
+#
+# Line width is corrected by the local slope, the same discipline as the contours
+# in look 04: without it the cables are hairlines in the flat middle and fat
+# smears at the steep ends.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: cable_count, display: "Cables",     group: "Cables", type: float, min: 1.0, max: 10.0, default: 6.0, description: "Floored to an integer. Six over 26 m reads as a run of rigging; past about eight they start to merge in the sagging middle." }
+  - { name: sag,         display: "Sag",        group: "Cables", type: float, min: 0.02, max: 1.2, default: 0.42, description: "Depth of the sag in wall heights, for the deepest cable. This is where cosh and a parabola part company - at a shallow sag they are indistinguishable, so a flat rig loses the one cue that says these are hanging and not drawn." }
+  - { name: sag_var,     display: "Sag Spread", group: "Cables", type: float, min: 0.0, max: 1.0, default: 0.55, description: "How much the sag varies cable to cable. Identical sags read as a printed pattern; real rigging is hung by hand." }
+  - { name: span_var,    display: "Span Spread", group: "Cables", type: float, min: 0.0, max: 0.5, default: 0.22, description: "How much the anchor points differ, so the cables cross rather than nest." }
+  - { name: thickness,   display: "Thickness (px)", group: "Cables", type: float, min: 0.5, max: 8.0, default: 2.2, description: "In PIXELS, held there by the slope correction. Without that correction a cable is a hairline across the flat middle and a smear at the steep ends, which is the same mistake as an uncorrected contour line." }
+  - { name: glow,        display: "Glow",       group: "Cables", type: float, min: 0.0, max: 2.0, default: 0.55, description: "Halo around each cable. On a 4.63 mm pitch a bare hairline is a row of lit diodes; the halo is what gives it presence in the room." }
+
+  - { name: wave_amp,    display: "Wave",       group: "Motion", type: float, min: 0.0, max: 0.4, default: 0.075, description: "Height of the travelling wave in wall heights, at the middle of the span." }
+  - { name: wave_len,    display: "Wave Length", group: "Motion", type: float, min: 0.5, max: 20.0, default: 4.5, description: "Wavelengths across the full span." }
+  - { name: wave_speed,  display: "Wave Speed", group: "Motion", type: float, min: 0.0, max: 4.0, default: 0.85, description: "Each cable carries its wave at its own speed, because each is at its own tension. Shared speed reads as one object." }
+  - { name: sway,        display: "Sway",       group: "Motion", type: float, min: 0.0, max: 0.3, default: 0.045, description: "Slow drift of the whole rig, so it is never quite still." }
+
+  - { name: cable_color, display: "Cable",      group: "Colour", type: color, default: [1.00, 0.74, 0.40], description: "Warm, to sit with the rest of the show." }
+  - { name: cable_gain,  display: "Cable Gain", group: "Colour", type: float, min: 0.0, max: 4.0, default: 1.15 }
+  - { name: lamp_count,  display: "Lamps",      group: "Colour", type: float, min: 0.0, max: 6.0, default: 3.0, description: "Floored to an integer. Lamps BELOW the wall, lighting the cables from beneath: a cable is only as bright as what is lighting it, so this is what gives the rig its bright and dark stretches instead of an even wire." }
+  - { name: lamp_reach,  display: "Lamp Reach", group: "Colour", type: float, min: 0.1, max: 3.0, default: 0.95, description: "How far each lamp's light carries along the wall." }
+  - { name: ground_color, display: "Ground",    group: "Colour", type: color, default: [0.03, 0.045, 0.085], description: "A cold near-black behind the warm cables. The slight blue is what makes the amber read as warm rather than as plain bright." }
+  - { name: output_gain, display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: bass,      display: "Bass",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive through the root audio gate." }
+  - { name: bass_wave, display: "Bass Wave", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.10, description: "Drives the travelling wave, so the rig is plucked by the low end. Amplitude rather than brightness - the cables MOVE, which reads far better at 26 m than a flash." }
+  - { name: kick,      display: "Kick",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive through the root audio gate." }
+  - { name: kick_lamp, display: "Kick Lamps", group: "Audio", type: float, min: 0.0, max: 3.0, default: 0.85, description: "Flares the lamps underneath, so the hit travels up into the rig as light rather than as movement." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }

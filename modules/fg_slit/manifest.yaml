@@ -1,0 +1,68 @@
+name: "FG 07 Light Slit"
+description: "One slit in a wall, fog behind it, and the hard-edged wedge of light it throws across the 26 m. Kick pops the slit, bass thickens the fog."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 07 from the FairGround look book.
+#
+# REBUILT against the look book. The first version was a hard-edged wedge raking
+# across the wall from an aperture, which is a defensible reading of the title
+# and is not what the book draws: the panel is one bright vertical slit seen face
+# on, glowing into soft fog that fills the whole 26 m.
+#
+# So this is a LINE SOURCE. The field is the distance to the slit as a SEGMENT,
+# which gives the shape for free - a line's falloff directly across from it,
+# rounding into a point's past its ends - and the fog MULTIPLIES the light rather
+# than being added to it, because there is nothing to see in fog that nothing is
+# lighting.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: slit_x,       display: "Slit X",      group: "Slit", type: float, min: 0.0, max: 1.0, default: 0.50, description: "Where the slit sits across the 26 m. The illumination is radially symmetric about the slit, so this also decides the COMPOSITION: at 0.38 the slit sat 1.56 wall-heights left of centre, which put roughly ten times more light on the left edge than the right and left the right 45% of the wall dead. A brief that wants lit areas against dark is satisfied either way, but dark that falls away EQUALLY from a centred source reads as framing, while dark pressed against one end reads as a mistake. Measured per fifth of the wall, centred gives 0 / 51 / 100 / 50 / 0." }
+  - { name: slit_height,  display: "Slit Height", group: "Slit", type: float, min: 0.05, max: 1.5, default: 1.00, description: "Slit height as a fraction of the 2 m wall. Nearly full height, as in the look book: the slit is a tall thin gap seen face on, and shortening it rounds the glow off at the ends." }
+  - { name: slit_width,   display: "Slit Width",  group: "Slit", type: float, min: 0.002, max: 0.1, default: 0.012, description: "Width of the bright line itself. The gap's optical width is set by Standoff; this is just how thick the glowing edge reads." }
+
+  - { name: glow_reach,  display: "Glow Reach",  group: "Slit", type: float, min: 0.05, max: 4.0, default: 1.35, description: "How far the slit lights the fog, in wall heights. The field is the distance to the slit as a SEGMENT, so directly across from it this is a line source's falloff and past its ends it rounds off into a point source's - which is what makes the glow taper at the top and bottom of the wall instead of running off the edges as a band." }
+
+  - { name: fog_density, display: "Fog Density", group: "Fog", type: float, min: 0.0, max: 3.0, default: 0.55, description: "Extra extinction on top of the geometric falloff. Thick fog makes a short bright glow, thin fog a long faint one." }
+  - { name: fog_scale,   display: "Fog Scale",   group: "Fog", type: float, min: 1.0, max: 60.0, default: 9.0, description: "Size of the fog's own clumps. Stretched 12:1 horizontally, like look 01's frost: on a 13:1 wall round cells read as sparkle and stretched ones read as atmosphere." }
+  - { name: fog_drift,   display: "Fog Drift",   group: "Fog", type: float, min: 0.0, max: 2.0, default: 0.30 }
+  - { name: ambient,     display: "Ambient Fog", group: "Fog", type: float, min: 0.0, max: 0.2, default: 0.022, description: "Fog lit by the room rather than by the slit, so the dark end of the wall is still air instead of a hole." }
+
+  - { name: motes,        display: "Dust Motes",   group: "Fog", type: float, min: 0.0, max: 2.0, default: 0.55, description: "Discrete motes catching the light. The reference carries hundreds of them and they were the single most visible absence in my version: fog on its own is a gradient, and it is the specks that say the air has something in it. Gated by the illumination, so none appear in the dark end where they would read as dead pixels." }
+  - { name: mote_px,      display: "Mote Cell (px)", group: "Fog", type: float, min: 1.0, max: 16.0, default: 4.0, description: "Grid cell for the motes, in output pixels. Four keeps them visible on a 4.63 mm pitch without crawling." }
+  - { name: mote_density, display: "Mote Density", group: "Fog", type: float, min: 0.0, max: 0.2, default: 0.022, description: "Fraction of cells holding a mote. Sparse on purpose - a dense field is grain, and these have to read as individual specks." }
+
+  - { name: light_color, display: "Light Colour", group: "Colour", type: color, default: [0.86, 0.92, 1.00], description: "Slightly cold white. The amber in this show belongs to look 10 and the warm half of look 02's fan; a cold slit is what keeps those readable as warm." }
+  - { name: slit_gain,   display: "Slit Gain",   group: "Colour", type: float, min: 0.0, max: 4.0, default: 2.20, description: "The line itself. Above 1.0 it clips, which is right - you are looking straight into the gap, and in the look book it is the one genuinely blown thing in the panel." }
+  - { name: wedge_gain,  display: "Fog Gain",    group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.10 }
+  - { name: output_gain, display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: kick,     display: "Kick",     group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_pop, display: "Kick Pop", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.10, description: "Flashes the slit line and the near end of the shaft. The far end does not move, because extinction eats the extra light before it gets there - which is what makes the pop read as the SOURCE flaring rather than the level being pushed." }
+  - { name: bass,     display: "Bass",     group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_fog, display: "Bass Fog", group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.55, description: "Thickens the fog on the low end, so the shaft shortens and brightens as the room fills." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }

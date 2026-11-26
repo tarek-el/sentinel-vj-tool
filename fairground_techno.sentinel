@@ -1,0 +1,2140 @@
+{
+  "display": {
+    "fpsLimit": 60.0,
+    "vsyncEnabled": false
+  },
+  "graph": {
+    "canvasZoom": 0.5650274157524109,
+    "links": [
+      {
+        "endPinId": 19,
+        "id": 1,
+        "startPinId": 5
+      },
+      {
+        "endPinId": 74,
+        "id": 13,
+        "startPinId": 53
+      },
+      {
+        "endPinId": 108,
+        "id": 28,
+        "startPinId": 38
+      },
+      {
+        "endPinId": 109,
+        "id": 29,
+        "startPinId": 42
+      },
+      {
+        "endPinId": 110,
+        "id": 30,
+        "startPinId": 56
+      },
+      {
+        "endPinId": 111,
+        "id": 31,
+        "startPinId": 58
+      },
+      {
+        "endPinId": 121,
+        "id": 32,
+        "startPinId": 60
+      },
+      {
+        "endPinId": 122,
+        "id": 33,
+        "startPinId": 62
+      },
+      {
+        "endPinId": 123,
+        "id": 34,
+        "startPinId": 64
+      },
+      {
+        "endPinId": 124,
+        "id": 35,
+        "startPinId": 66
+      },
+      {
+        "endPinId": 125,
+        "id": 36,
+        "startPinId": 69
+      },
+      {
+        "endPinId": 126,
+        "id": 37,
+        "startPinId": 72
+      },
+      {
+        "endPinId": 127,
+        "id": 38,
+        "startPinId": 77
+      },
+      {
+        "endPinId": 128,
+        "id": 39,
+        "startPinId": 80
+      },
+      {
+        "endPinId": 52,
+        "id": 40,
+        "startPinId": 104
+      }
+    ],
+    "nextLinkId": 42,
+    "nextNodeId": 24,
+    "nextPinId": 131,
+    "nodes": [
+      {
+        "displayName": "show_audio",
+        "entityId": "show_audio",
+        "id": 2,
+        "logicalPreview": [
+          8.0,
+          39.20000076293945,
+          140.0,
+          52.5
+        ],
+        "logicalSize": [
+          156.0,
+          108.80000305175781
+        ],
+        "posX": -700.0,
+        "posY": 0.0,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "fg_bands",
+        "entityId": "fg_bands",
+        "id": 3,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          43.79999923706055
+        ],
+        "logicalSize": [
+          156.0,
+          91.0999984741211
+        ],
+        "posX": -504.0,
+        "posY": 0.0,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L10_eclipse",
+        "entityId": "L10_eclipse",
+        "id": 4,
+        "logicalPreview": [
+          8.0,
+          38.70000076293945,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          66.80000305175781
+        ],
+        "posX": -150.0,
+        "posY": -341.3409423828125,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L01_frosted",
+        "entityId": "L01_frosted",
+        "id": 5,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          67.69999694824219
+        ],
+        "posX": -150.0,
+        "posY": -80.0,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "fg_post",
+        "entityId": "fg_post",
+        "id": 7,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.5999984741211
+        ],
+        "posX": 450.0,
+        "posY": -180.0,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "FairGround Wall",
+        "entityId": "FairGround_Wall",
+        "id": 8,
+        "logicalSize": [
+          98.19999694824219,
+          89.30000305175781
+        ],
+        "posX": 236.78240966796875,
+        "posY": -335.65765380859375,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 2
+      },
+      {
+        "displayName": "L02_reeded",
+        "entityId": "L02_reeded",
+        "id": 9,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.0
+        ],
+        "posX": -150.0,
+        "posY": 167.49432373046875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L07_slit",
+        "entityId": "L07_slit",
+        "id": 10,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.0
+        ],
+        "posX": -150.0,
+        "posY": 293.72412109375,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L08_lines",
+        "entityId": "L08_lines",
+        "id": 11,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          67.80000305175781
+        ],
+        "posX": -150.0,
+        "posY": 420.1776123046875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L09_behind",
+        "entityId": "L09_behind",
+        "id": 12,
+        "logicalPreview": [
+          8.0,
+          39.5,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.19999694824219
+        ],
+        "posX": -150.0,
+        "posY": 548.3423461914063,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L05_caustics",
+        "entityId": "L05_caustics",
+        "id": 13,
+        "logicalPreview": [
+          8.0,
+          39.5,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.0
+        ],
+        "posX": -150.0,
+        "posY": 676.0309448242188,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L04_topo",
+        "entityId": "L04_topo",
+        "id": 14,
+        "logicalPreview": [
+          8.0,
+          39.5,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.9000015258789
+        ],
+        "posX": -150.0,
+        "posY": 803.6774291992188,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L03_sort",
+        "entityId": "L03_sort",
+        "id": 15,
+        "logicalPreview": [
+          8.0,
+          38.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          67.30000305175781
+        ],
+        "posX": -150.0,
+        "posY": 931.3239135742188,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L06_dust",
+        "entityId": "L06_dust",
+        "id": 16,
+        "logicalPreview": [
+          8.0,
+          39.20000076293945,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          67.80000305175781
+        ],
+        "posX": -150.0,
+        "posY": 1058.97021484375,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "preview_wall",
+        "entityId": "preview_wall",
+        "id": 17,
+        "logicalPreview": [
+          8.0,
+          39.29999923706055,
+          140.0,
+          78.80000305175781
+        ],
+        "logicalSize": [
+          156.0,
+          126.0999984741211
+        ],
+        "posX": 449.3665771484375,
+        "posY": -32.35546875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L11_horizon",
+        "entityId": "L11_horizon",
+        "id": 18,
+        "logicalPreview": [
+          8.0,
+          39.400001525878906,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.19999694824219
+        ],
+        "posX": -150.0,
+        "posY": 1187.004638671875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L12_catenary",
+        "entityId": "L12_catenary",
+        "id": 19,
+        "logicalPreview": [
+          8.0,
+          39.20000076293945,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.19999694824219
+        ],
+        "posX": -150.0,
+        "posY": 1315.187744140625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "fg_desk",
+        "entityId": "fg_desk",
+        "id": 21,
+        "logicalSize": [
+          143.5,
+          125.69999694824219
+        ],
+        "posX": 452.8125,
+        "posY": 398.9123840332031,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "look_switch",
+        "entityId": "look_switch",
+        "id": 22,
+        "logicalPreview": [
+          8.0,
+          39.5,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          320.70001220703125
+        ],
+        "posX": 216.8125,
+        "posY": 822.3658447265625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      }
+    ],
+    "pins": [
+      {
+        "id": 4,
+        "kind": 1,
+        "name": "PCM",
+        "nodeId": 2,
+        "slotIndex": 0,
+        "type": 6
+      },
+      {
+        "id": 5,
+        "kind": 1,
+        "name": "Spectrum",
+        "nodeId": 2,
+        "slotIndex": 1,
+        "type": 6
+      },
+      {
+        "id": 6,
+        "kind": 1,
+        "name": "Mel Bands",
+        "nodeId": 2,
+        "slotIndex": 2,
+        "type": 6
+      },
+      {
+        "id": 7,
+        "kind": 1,
+        "name": "level",
+        "nodeId": 2,
+        "slotIndex": 3,
+        "type": 7
+      },
+      {
+        "id": 8,
+        "kind": 1,
+        "name": "peak",
+        "nodeId": 2,
+        "slotIndex": 4,
+        "type": 7
+      },
+      {
+        "id": 9,
+        "kind": 1,
+        "name": "rms",
+        "nodeId": 2,
+        "slotIndex": 5,
+        "type": 7
+      },
+      {
+        "id": 10,
+        "kind": 1,
+        "name": "tc_hours",
+        "nodeId": 2,
+        "slotIndex": 6,
+        "type": 7
+      },
+      {
+        "id": 11,
+        "kind": 1,
+        "name": "tc_minutes",
+        "nodeId": 2,
+        "slotIndex": 7,
+        "type": 7
+      },
+      {
+        "id": 12,
+        "kind": 1,
+        "name": "tc_seconds",
+        "nodeId": 2,
+        "slotIndex": 8,
+        "type": 7
+      },
+      {
+        "id": 13,
+        "kind": 1,
+        "name": "tc_frames",
+        "nodeId": 2,
+        "slotIndex": 9,
+        "type": 7
+      },
+      {
+        "id": 14,
+        "kind": 1,
+        "name": "tc_fps",
+        "nodeId": 2,
+        "slotIndex": 10,
+        "type": 7
+      },
+      {
+        "id": 15,
+        "kind": 1,
+        "name": "tc_drop_frame",
+        "nodeId": 2,
+        "slotIndex": 11,
+        "type": 7
+      },
+      {
+        "id": 16,
+        "kind": 1,
+        "name": "tc_seconds_total",
+        "nodeId": 2,
+        "slotIndex": 12,
+        "type": 7
+      },
+      {
+        "id": 17,
+        "kind": 1,
+        "name": "tc_words",
+        "nodeId": 2,
+        "slotIndex": 13,
+        "type": 7
+      },
+      {
+        "id": 18,
+        "kind": 1,
+        "name": "tc_age_ms",
+        "nodeId": 2,
+        "slotIndex": 14,
+        "type": 7
+      },
+      {
+        "id": 19,
+        "kind": 0,
+        "name": "Spectrum",
+        "nodeId": 3,
+        "slotIndex": 0,
+        "type": 6
+      },
+      {
+        "id": 20,
+        "kind": 1,
+        "name": "Bands",
+        "nodeId": 3,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 21,
+        "kind": 1,
+        "name": "kick",
+        "nodeId": 3,
+        "slotIndex": 1,
+        "type": 7
+      },
+      {
+        "id": 22,
+        "kind": 1,
+        "name": "snare",
+        "nodeId": 3,
+        "slotIndex": 2,
+        "type": 7
+      },
+      {
+        "id": 23,
+        "kind": 1,
+        "name": "hat",
+        "nodeId": 3,
+        "slotIndex": 3,
+        "type": 7
+      },
+      {
+        "id": 24,
+        "kind": 1,
+        "name": "kick_count",
+        "nodeId": 3,
+        "slotIndex": 4,
+        "type": 7
+      },
+      {
+        "id": 25,
+        "kind": 1,
+        "name": "snare_count",
+        "nodeId": 3,
+        "slotIndex": 5,
+        "type": 7
+      },
+      {
+        "id": 26,
+        "kind": 1,
+        "name": "hat_count",
+        "nodeId": 3,
+        "slotIndex": 6,
+        "type": 7
+      },
+      {
+        "id": 27,
+        "kind": 1,
+        "name": "kick_peak",
+        "nodeId": 3,
+        "slotIndex": 7,
+        "type": 7
+      },
+      {
+        "id": 28,
+        "kind": 1,
+        "name": "snare_peak",
+        "nodeId": 3,
+        "slotIndex": 8,
+        "type": 7
+      },
+      {
+        "id": 29,
+        "kind": 1,
+        "name": "hat_peak",
+        "nodeId": 3,
+        "slotIndex": 9,
+        "type": 7
+      },
+      {
+        "id": 30,
+        "kind": 1,
+        "name": "kick_level",
+        "nodeId": 3,
+        "slotIndex": 10,
+        "type": 7
+      },
+      {
+        "id": 31,
+        "kind": 1,
+        "name": "snare_level",
+        "nodeId": 3,
+        "slotIndex": 11,
+        "type": 7
+      },
+      {
+        "id": 32,
+        "kind": 1,
+        "name": "hat_level",
+        "nodeId": 3,
+        "slotIndex": 12,
+        "type": 7
+      },
+      {
+        "id": 33,
+        "kind": 1,
+        "name": "bass",
+        "nodeId": 3,
+        "slotIndex": 13,
+        "type": 7
+      },
+      {
+        "id": 34,
+        "kind": 1,
+        "name": "mid",
+        "nodeId": 3,
+        "slotIndex": 14,
+        "type": 7
+      },
+      {
+        "id": 35,
+        "kind": 1,
+        "name": "treble",
+        "nodeId": 3,
+        "slotIndex": 15,
+        "type": 7
+      },
+      {
+        "id": 36,
+        "kind": 1,
+        "name": "level",
+        "nodeId": 3,
+        "slotIndex": 16,
+        "type": 7
+      },
+      {
+        "id": 38,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 4,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 39,
+        "kind": 1,
+        "name": "run_time",
+        "nodeId": 4,
+        "slotIndex": 1,
+        "type": 7
+      },
+      {
+        "id": 40,
+        "kind": 1,
+        "name": "held",
+        "nodeId": 4,
+        "slotIndex": 2,
+        "type": 7
+      },
+      {
+        "id": 42,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 5,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 52,
+        "kind": 0,
+        "name": "In",
+        "nodeId": 7,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 53,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 7,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 54,
+        "kind": 0,
+        "name": "In",
+        "nodeId": 8,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 56,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 9,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 58,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 10,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 60,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 11,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 62,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 12,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 64,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 13,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 66,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 14,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 69,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 15,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 72,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 16,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 74,
+        "kind": 0,
+        "name": "In",
+        "nodeId": 17,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 75,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 17,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 77,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 18,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 80,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 19,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 96,
+        "kind": 0,
+        "name": "midi",
+        "nodeId": 21,
+        "slotIndex": 0,
+        "type": 10
+      },
+      {
+        "id": 97,
+        "kind": 1,
+        "name": "live_index",
+        "nodeId": 21,
+        "slotIndex": 0,
+        "type": 9
+      },
+      {
+        "id": 99,
+        "kind": 1,
+        "name": "cue_index",
+        "nodeId": 21,
+        "slotIndex": 1,
+        "type": 9
+      },
+      {
+        "id": 100,
+        "kind": 0,
+        "name": "Input 0",
+        "nodeId": 22,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 108,
+        "kind": 0,
+        "name": "Input 0",
+        "nodeId": 22,
+        "slotIndex": 0,
+        "type": 12
+      },
+      {
+        "id": 101,
+        "kind": 0,
+        "name": "Input 1",
+        "nodeId": 22,
+        "slotIndex": 1,
+        "type": 0
+      },
+      {
+        "id": 109,
+        "kind": 0,
+        "name": "Input 1",
+        "nodeId": 22,
+        "slotIndex": 1,
+        "type": 12
+      },
+      {
+        "id": 102,
+        "kind": 0,
+        "name": "Input 2",
+        "nodeId": 22,
+        "slotIndex": 2,
+        "type": 0
+      },
+      {
+        "id": 110,
+        "kind": 0,
+        "name": "Input 2",
+        "nodeId": 22,
+        "slotIndex": 2,
+        "type": 12
+      },
+      {
+        "id": 103,
+        "kind": 0,
+        "name": "Input 3",
+        "nodeId": 22,
+        "slotIndex": 3,
+        "type": 0
+      },
+      {
+        "id": 111,
+        "kind": 0,
+        "name": "Input 3",
+        "nodeId": 22,
+        "slotIndex": 3,
+        "type": 12
+      },
+      {
+        "id": 112,
+        "kind": 0,
+        "name": "Input 4",
+        "nodeId": 22,
+        "slotIndex": 4,
+        "type": 0
+      },
+      {
+        "id": 121,
+        "kind": 0,
+        "name": "Input 4",
+        "nodeId": 22,
+        "slotIndex": 4,
+        "type": 12
+      },
+      {
+        "id": 113,
+        "kind": 0,
+        "name": "Input 5",
+        "nodeId": 22,
+        "slotIndex": 5,
+        "type": 0
+      },
+      {
+        "id": 122,
+        "kind": 0,
+        "name": "Input 5",
+        "nodeId": 22,
+        "slotIndex": 5,
+        "type": 12
+      },
+      {
+        "id": 114,
+        "kind": 0,
+        "name": "Input 6",
+        "nodeId": 22,
+        "slotIndex": 6,
+        "type": 0
+      },
+      {
+        "id": 123,
+        "kind": 0,
+        "name": "Input 6",
+        "nodeId": 22,
+        "slotIndex": 6,
+        "type": 12
+      },
+      {
+        "id": 115,
+        "kind": 0,
+        "name": "Input 7",
+        "nodeId": 22,
+        "slotIndex": 7,
+        "type": 0
+      },
+      {
+        "id": 124,
+        "kind": 0,
+        "name": "Input 7",
+        "nodeId": 22,
+        "slotIndex": 7,
+        "type": 12
+      },
+      {
+        "id": 116,
+        "kind": 0,
+        "name": "Input 8",
+        "nodeId": 22,
+        "slotIndex": 8,
+        "type": 0
+      },
+      {
+        "id": 125,
+        "kind": 0,
+        "name": "Input 8",
+        "nodeId": 22,
+        "slotIndex": 8,
+        "type": 12
+      },
+      {
+        "id": 117,
+        "kind": 0,
+        "name": "Input 9",
+        "nodeId": 22,
+        "slotIndex": 9,
+        "type": 0
+      },
+      {
+        "id": 126,
+        "kind": 0,
+        "name": "Input 9",
+        "nodeId": 22,
+        "slotIndex": 9,
+        "type": 12
+      },
+      {
+        "id": 118,
+        "kind": 0,
+        "name": "Input 10",
+        "nodeId": 22,
+        "slotIndex": 10,
+        "type": 0
+      },
+      {
+        "id": 127,
+        "kind": 0,
+        "name": "Input 10",
+        "nodeId": 22,
+        "slotIndex": 10,
+        "type": 12
+      },
+      {
+        "id": 119,
+        "kind": 0,
+        "name": "Input 11",
+        "nodeId": 22,
+        "slotIndex": 11,
+        "type": 0
+      },
+      {
+        "id": 128,
+        "kind": 0,
+        "name": "Input 11",
+        "nodeId": 22,
+        "slotIndex": 11,
+        "type": 12
+      },
+      {
+        "id": 120,
+        "kind": 0,
+        "name": "Input 12",
+        "nodeId": 22,
+        "slotIndex": 12,
+        "type": 0
+      },
+      {
+        "id": 129,
+        "kind": 0,
+        "name": "Input 12",
+        "nodeId": 22,
+        "slotIndex": 12,
+        "type": 12
+      },
+      {
+        "id": 104,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 22,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 105,
+        "kind": 1,
+        "name": "on_air",
+        "nodeId": 22,
+        "slotIndex": 1,
+        "type": 7
+      },
+      {
+        "id": 106,
+        "kind": 1,
+        "name": "next",
+        "nodeId": 22,
+        "slotIndex": 2,
+        "type": 7
+      },
+      {
+        "id": 107,
+        "kind": 1,
+        "name": "progress",
+        "nodeId": 22,
+        "slotIndex": 3,
+        "type": 7
+      }
+    ]
+  },
+  "graphPanes": [
+    {
+      "level": "",
+      "name": "Graph",
+      "pan_x": 253.90589904785156,
+      "pan_y": 133.22604370117188,
+      "zoom": 0.5650274157524109
+    }
+  ],
+  "input": {
+    "activeSource": ""
+  },
+  "layout": "[Window][Terminal]\nPos=0,37\nSize=559,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=562,1118\nSize=408,576\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=562,1118\nSize=408,576\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2082,37\nSize=798,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=973,1118\nSize=1106,576\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=110,63\nSize=731,418\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=6847,127\nSize=3348,807\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=4944,-293\nSize=2705,784\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=4944,-293\nSize=2705,784\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=562,922\nSize=1517,193\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=805,587\nSize=787,165\nCollapsed=0\n\n[Window][L02_reeded]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_post]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,4\n\n[Window][preview_wall]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,5\n\n[Window][fg_desk]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=559,1657 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=2318,1657 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=2705,1412 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=3348,1078 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1598,882 CentralNode=1 Selected=0x7E99F943\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1598,193 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=3348,576 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=729,564 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=1973,564 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=798,1412 Selected=0x8C72BEA8\n\n",
+  "name": "fairground_techno",
+  "nodePresets": [],
+  "osc": {
+    "enabled": true,
+    "receivePort": 9000,
+    "sendFeedback": true,
+    "sendHost": "127.0.0.1",
+    "sendPort": 9001,
+    "stateTreeBridge": true
+  },
+  "outputObjects": [
+    {
+      "height": 432,
+      "id": "FairGround_Wall",
+      "matchInputResolution": true,
+      "name": "FairGround Wall",
+      "senderName": "FairGround_Wall",
+      "type": "spout",
+      "wasActive": true,
+      "width": 5616
+    }
+  ],
+  "outputs": [],
+  "pipelines": [
+    {
+      "displayName": "L07_slit",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L07_slit",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L07_slit",
+      "panelOpen": true,
+      "parameters": {
+        "ambient": "0.022000",
+        "bass": "0.000000",
+        "bass_fog": "0.550000",
+        "fog_density": "0.550000",
+        "fog_drift": "0.300000",
+        "fog_scale": "9.000000",
+        "glow_reach": "1.350000",
+        "kick": "0.000000",
+        "kick_pop": "1.100000",
+        "light_color_b": "1.000000",
+        "light_color_g": "0.920000",
+        "light_color_r": "0.860000",
+        "mote_density": "0.022000",
+        "mote_px": "4.000000",
+        "motes": "0.550000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_slit",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "slit_gain": "2.200000",
+        "slit_height": "1.000000",
+        "slit_width": "0.012000",
+        "slit_x": "0.500000",
+        "speed_mul": "1.000000",
+        "wedge_gain": "1.100000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "show_audio",
+      "enabled": true,
+      "expressions": null,
+      "fitMode": 1,
+      "id": "show_audio",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "show_audio",
+      "panelOpen": false,
+      "parameters": {
+        "dc_highpass": "true",
+        "device": "0",
+        "device_fallback": "default_microphone",
+        "device_flow": "1",
+        "fft_size": "2",
+        "file_path": "audio/techno_ref_132.wav",
+        "file_start_sample": "0",
+        "hop_size": "1",
+        "loop_file": "true",
+        "ltc_input": "0",
+        "no_signal_timeout_s": "5.000000",
+        "signal_floor_db": "-55.000000",
+        "source_mode": "1",
+        "window": "0"
+      },
+      "previewView": {
+        "mode": 2,
+        "panX": 0.0,
+        "panY": 0.0,
+        "zoom": 0.0
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "audio"
+    },
+    {
+      "displayName": "L11_horizon",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L11_horizon",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L11_horizon",
+      "panelOpen": false,
+      "parameters": {
+        "bass": "0.000000",
+        "bass_shimmer": "0.800000",
+        "drift": "0.060000",
+        "grain": "0.057000",
+        "ground_color_b": "0.015000",
+        "ground_color_g": "0.045000",
+        "ground_color_r": "0.100000",
+        "horizon_gain": "1.947000",
+        "horizon_pos": "0.460000",
+        "horizon_soft": "3.000000",
+        "kick": "0.000000",
+        "kick_flare": "0.550000",
+        "mass_width": "1.500000",
+        "masses": "1.000000",
+        "mirage": "0.850000",
+        "mirage_depth": "0.600000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_horizon",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "shimmer": "0.060000",
+        "shimmer_rate": "0.850000",
+        "shimmer_scale": "43.716000",
+        "sky_color_b": "0.022000",
+        "sky_color_g": "0.085000",
+        "sky_color_r": "0.220000",
+        "sky_hot_b": "0.340000",
+        "sky_hot_g": "0.720000",
+        "sky_hot_r": "1.000000",
+        "speed_mul": "1.000000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L09_behind",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L09_behind",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L09_behind",
+      "panelOpen": false,
+      "parameters": {
+        "bass": "0.000000",
+        "bass_gap": "0.450000",
+        "cool_gain": "0.700000",
+        "cool_offset": "0.100000",
+        "core_pass": "0.420000",
+        "dark_amount": "0.920000",
+        "dark_end": "0.220000",
+        "dispersion": "0.220000",
+        "drift_speed": "0.180000",
+        "frost_amount": "0.004500",
+        "frost_aniso": "0.160000",
+        "frost_scale": "210.000000",
+        "gap": "0.300000",
+        "grain_px": "3.000000",
+        "kick": "0.000000",
+        "kick_core": "1.200000",
+        "light_alt_b": "1.000000",
+        "light_alt_g": "0.720000",
+        "light_alt_r": "0.550000",
+        "light_color_b": "0.520000",
+        "light_color_g": "0.780000",
+        "light_color_r": "1.000000",
+        "light_gain": "0.850000",
+        "output_gain": "1.000000",
+        "pool_stretch": "1.200000",
+        "pool_x": "0.720000",
+        "pool_y": "0.060000",
+        "project_dir": "modules/fg_behind",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "smear_drop": "0.300000",
+        "smear_gain": "0.850000",
+        "smear_len": "0.460000",
+        "speed_mul": "1.000000",
+        "surface": "1.250000",
+        "wander": "0.085000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "fg_bands",
+      "enabled": true,
+      "expressions": null,
+      "fitMode": 1,
+      "id": "fg_bands",
+      "inputSlotSourceIds": [
+        "show_audio"
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "fg_bands",
+      "panelOpen": false,
+      "parameters": {
+        "adapt_mode": "0.000000",
+        "baseline_ms": "250.000000",
+        "db_floor": "-92.000000",
+        "envelope_ms": "110.000000",
+        "fixed_ref_db": "-62.000000",
+        "hat_hi_hz": "12000.000000",
+        "hat_lo_hz": "6500.000000",
+        "hat_min_gap_ms": "40.000000",
+        "hat_thresh_db": "11.000000",
+        "input_gain_db": "0.000000",
+        "kick_hi_hz": "110.000000",
+        "kick_lo_hz": "40.000000",
+        "kick_min_gap_ms": "90.000000",
+        "kick_thresh_db": "14.000000",
+        "project_dir": "modules/fg_bands",
+        "resolution_height": "320",
+        "resolution_width": "1024",
+        "snare_hi_hz": "480.000000",
+        "snare_lo_hz": "180.000000",
+        "snare_min_gap_ms": "90.000000",
+        "snare_thresh_db": "13.000000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "fg_post",
+      "enabled": true,
+      "expressions": {
+        "level": "ref(\"root.wall_level\")"
+      },
+      "fitMode": 1,
+      "id": "fg_post",
+      "inputSlotSourceIds": [
+        "look_switch"
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "fg_post",
+      "panelOpen": true,
+      "parameters": {
+        "black_lift": "0.004000",
+        "ca_amount": "0.160000",
+        "camera": "1.000000",
+        "gamma_out": "1.000000",
+        "glare_aniso": "0.300000",
+        "glare_curve": "1.600000",
+        "glare_gain": "0.380000",
+        "glare_spread": "1.300000",
+        "grain_cell": "2.000000",
+        "grain_chroma": "0.000000",
+        "grain_rate": "24.000000",
+        "halation": "0.450000",
+        "halation_b": "0.180000",
+        "halation_g": "0.420000",
+        "halation_r": "1.000000",
+        "highlight_knee": "0.720000",
+        "level": "1.000000",
+        "project_dir": "modules/fg_post",
+        "read_noise": "0.016000",
+        "shot_noise": "0.055000",
+        "soften_px": "0.450000",
+        "vignette": "0.220000",
+        "weave_px": "0.350000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L10_eclipse",
+      "enabled": true,
+      "expressions": {
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L10_eclipse",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L10_eclipse",
+      "panelOpen": true,
+      "parameters": {
+        "bass": "0.000000",
+        "beads_gain": "1.200000",
+        "chromo_gain": "1.000000",
+        "contact_frac": "0.483000",
+        "core_white": "0.550000",
+        "corona_breathe": "0.450000",
+        "corona_color_b": "0.200000",
+        "corona_color_g": "0.520000",
+        "corona_color_r": "1.000000",
+        "corona_fringe": "0.055000",
+        "corona_gain": "1.000000",
+        "corona_life": "3.000000",
+        "corona_reach": "0.850000",
+        "corona_tilt": "18.000000",
+        "diamond_gain": "3.000000",
+        "disc_scale": "1.620000",
+        "dust": "0.450000",
+        "ember_shift": "0.800000",
+        "glow_gain": "0.420000",
+        "glow_reach": "0.500000",
+        "granulation": "0.160000",
+        "haze_gain": "0.160000",
+        "manual": "0.000000",
+        "moon_gain": "1.000000",
+        "moon_off": "0.000000",
+        "moon_oversize": "1.025000",
+        "moon_rim": "1.000000",
+        "play": "1.000000",
+        "progress": "0.249000",
+        "project_dir": "modules/fg_eclipse",
+        "prom_gain": "1.000000",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "restart": "0.000000",
+        "run_seconds": "90.000000",
+        "speed_mul": "1.000000",
+        "spot_gain": "1.000000",
+        "sun_color_b": "0.130000",
+        "sun_color_g": "0.520000",
+        "sun_color_r": "1.000000",
+        "sun_ember_b": "0.015000",
+        "sun_ember_g": "0.050000",
+        "sun_ember_r": "0.440000",
+        "sun_gain": "2.100000",
+        "totality_x": "0.500000"
+      },
+      "previewView": {
+        "mode": 2,
+        "panX": -1040.0,
+        "panY": -1.0,
+        "zoom": 0.0
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L01_frosted",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L01_frosted",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L01_frosted",
+      "panelOpen": true,
+      "parameters": {
+        "dispersion": "0.225000",
+        "drift_speed": "0.700000",
+        "field_1_b": "0.850000",
+        "field_1_g": "0.220000",
+        "field_1_r": "0.100000",
+        "field_2_b": "0.550000",
+        "field_2_g": "0.120000",
+        "field_2_r": "0.850000",
+        "field_3_b": "0.100000",
+        "field_3_g": "0.550000",
+        "field_3_r": "0.950000",
+        "field_4_b": "0.620000",
+        "field_4_g": "0.700000",
+        "field_4_r": "0.080000",
+        "field_5_b": "0.800000",
+        "field_5_g": "0.150000",
+        "field_5_r": "0.550000",
+        "field_gain": "1.000000",
+        "field_height": "0.240000",
+        "field_width": "0.055000",
+        "frost_amount": "0.016000",
+        "frost_aniso": "0.550000",
+        "frost_scale": "42.000000",
+        "kick": "0.000000",
+        "kick_weight": "0.850000",
+        "output_gain": "1.504000",
+        "project_dir": "modules/fg_frosted",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "speed_mul": "1.000000",
+        "wander": "0.050000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L02_reeded",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L02_reeded",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L02_reeded",
+      "panelOpen": true,
+      "parameters": {
+        "bass": "0.000000",
+        "bass_flex": "0.700000",
+        "beam_atten": "0.776000",
+        "beam_color_b": "1.000000",
+        "beam_color_g": "0.900000",
+        "beam_color_r": "0.800000",
+        "beam_core": "0.420000",
+        "beam_count": "4.346000",
+        "beam_gain": "0.720000",
+        "beam_haze": "0.000000",
+        "beam_spread": "1.000000",
+        "beam_tilt": "0.120000",
+        "beam_warm_b": "0.340000",
+        "beam_warm_g": "0.700000",
+        "beam_warm_r": "1.000000",
+        "beam_width": "0.424000",
+        "breathe_amount": "0.300000",
+        "breathe_rate": "0.180000",
+        "chase_amount": "0.850000",
+        "chase_speed": "0.650000",
+        "chase_tail": "0.120000",
+        "chase_width": "3.000000",
+        "dispersion": "0.180000",
+        "dot_gain": "0.400000",
+        "dot_size": "0.030000",
+        "ground_color_b": "0.260000",
+        "ground_color_g": "0.110000",
+        "ground_color_r": "0.050000",
+        "ground_gain": "0.550000",
+        "kick": "0.000000",
+        "kick_flare": "0.900000",
+        "output_gain": "1.000000",
+        "pane_slide": "0.000000",
+        "project_dir": "modules/fg_reeded",
+        "reed_amount": "0.010000",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "rib_mag": "4.200000",
+        "ribs": "79.000000",
+        "ripple_amount": "0.180000",
+        "ripple_freq": "2.200000",
+        "ripple_speed": "0.400000",
+        "seam_gain": "0.850000",
+        "seam_sharp": "14.000000",
+        "speed_mul": "1.000000",
+        "streak_gain": "0.650000",
+        "streak_lean": "1.300000",
+        "streak_sweep": "0.000000",
+        "streak_width": "0.085000",
+        "streak_x": "0.550000",
+        "swing": "0.000000",
+        "swing_speed": "0.220000",
+        "travel": "0.035000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L08_lines",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "snare": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/snare\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L08_lines",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L08_lines",
+      "panelOpen": false,
+      "parameters": {
+        "bass": "0.000000",
+        "bass_weight": "0.700000",
+        "block_x": "90.000000",
+        "block_y": "7.000000",
+        "crush": "0.300000",
+        "drift_speed": "0.450000",
+        "dropout": "0.180000",
+        "ground_color_b": "0.030000",
+        "ground_color_g": "0.130000",
+        "ground_color_r": "0.260000",
+        "ground_gain": "0.220000",
+        "hold_hz": "11.000000",
+        "line_color_b": "0.340000",
+        "line_color_g": "0.760000",
+        "line_color_r": "1.000000",
+        "line_count": "6.000000",
+        "line_gain": "1.300000",
+        "line_glow": "0.420000",
+        "line_thickness": "4.000000",
+        "output_gain": "1.000000",
+        "patch_h": "0.620000",
+        "patch_w": "0.130000",
+        "patch_x": "0.620000",
+        "patch_zoom": "7.000000",
+        "project_dir": "modules/fg_lines",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "shift": "0.085000",
+        "snare": "0.000000",
+        "snare_burst": "1.600000",
+        "speed_mul": "1.000000",
+        "split": "0.140000",
+        "tear": "0.550000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L05_caustics",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L05_caustics",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L05_caustics",
+      "panelOpen": false,
+      "parameters": {
+        "aniso": "0.820000",
+        "bass": "0.000000",
+        "bass_chop": "0.750000",
+        "bloom": "0.450000",
+        "caustic_color_b": "0.400000",
+        "caustic_color_g": "0.780000",
+        "caustic_color_r": "1.000000",
+        "caustic_gain": "1.250000",
+        "chop": "0.105000",
+        "dispersion": "0.030000",
+        "floor_gain": "0.160000",
+        "focus": "1.000000",
+        "kick": "0.000000",
+        "kick_focus": "0.400000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_caustics",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "sharpness": "1.000000",
+        "speed_mul": "1.000000",
+        "water_color_b": "0.020000",
+        "water_color_g": "0.100000",
+        "water_color_r": "0.220000",
+        "wave_count": "6.000000",
+        "wave_scale": "3.300000",
+        "wave_speed": "0.550000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "preview_wall",
+      "enabled": true,
+      "expressions": null,
+      "fitMode": 1,
+      "id": "preview_wall",
+      "inputSlotSourceIds": [
+        "fg_post"
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "preview_wall",
+      "panelOpen": true,
+      "parameters": {
+        "booth_m": "2.400000",
+        "crowd": "1.000000",
+        "crowd_arms": "0.220000",
+        "crowd_rows": "3.000000",
+        "crowd_y": "0.780000",
+        "dj": "1.000000",
+        "dj_height_m": "1.800000",
+        "dj_x": "0.500000",
+        "exposure": "1.000000",
+        "floor_bounce": "0.160000",
+        "grain": "0.030000",
+        "haze": "0.380000",
+        "near_scale": "2.200000",
+        "panel_gap": "0.180000",
+        "phones": "0.100000",
+        "pitch_depth": "0.220000",
+        "pitch_mm": "4.630000",
+        "project_dir": "modules/fg_preview",
+        "resolution_height": "1080",
+        "resolution_width": "1920",
+        "spill": "1.000000",
+        "spill_reach": "0.380000",
+        "vignette": "0.350000",
+        "wall_fill": "0.940000",
+        "wall_h_m": "2.000000",
+        "wall_m": "26.000000",
+        "wall_y": "0.300000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L04_topo",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L04_topo",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L04_topo",
+      "panelOpen": false,
+      "parameters": {
+        "ahead": "1.000000",
+        "bass": "0.000000",
+        "bass_relief": "0.550000",
+        "contour_color_b": "0.780000",
+        "contour_color_g": "0.480000",
+        "contour_color_r": "0.300000",
+        "contour_step": "0.090000",
+        "drift": "0.500000",
+        "ground_color_b": "0.130000",
+        "ground_color_g": "0.050000",
+        "ground_color_r": "0.020000",
+        "index_color_b": "0.160000",
+        "index_color_g": "0.560000",
+        "index_color_r": "1.000000",
+        "index_every": "8.000000",
+        "index_weight": "2.600000",
+        "kick": "0.000000",
+        "kick_sweep": "1.500000",
+        "line_weight": "1.300000",
+        "octaves": "2.000000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_topo",
+        "relief": "1.300000",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "scan_color_b": "0.920000",
+        "scan_color_g": "1.000000",
+        "scan_color_r": "0.850000",
+        "scan_speed": "0.000000",
+        "scan_width": "0.012000",
+        "speed_mul": "1.000000",
+        "sweep_gain": "0.000000",
+        "terrain_aniso": "0.850000",
+        "terrain_scale": "2.400000",
+        "trail": "0.300000",
+        "warp_amount": "0.850000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L03_sort",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "snare": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/snare\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L03_sort",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L03_sort",
+      "panelOpen": false,
+      "parameters": {
+        "band_scale": "3.000000",
+        "bass": "0.000000",
+        "bass_thresh": "0.300000",
+        "block_len": "150.000000",
+        "contrast": "1.450000",
+        "descending": "0.000000",
+        "drift_speed": "0.750000",
+        "field_detail": "3.000000",
+        "field_gain": "1.850000",
+        "floor_cut": "0.340000",
+        "jitter": "0.850000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_sort",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "snare": "0.000000",
+        "snare_roll": "2.000000",
+        "speed_mul": "1.000000",
+        "threshold": "0.110000",
+        "tint_a_b": "0.300000",
+        "tint_a_g": "0.070000",
+        "tint_a_r": "0.550000",
+        "tint_b_b": "0.300000",
+        "tint_b_g": "0.660000",
+        "tint_b_r": "1.000000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L06_dust",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L06_dust",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L06_dust",
+      "panelOpen": false,
+      "parameters": {
+        "aniso": "0.090000",
+        "bass": "0.000000",
+        "bass_density": "0.600000",
+        "core_gain": "0.850000",
+        "core_size": "0.300000",
+        "core_x": "0.700000",
+        "core_y": "0.050000",
+        "dens_floor": "0.060000",
+        "density": "1.050000",
+        "detail": "5.000000",
+        "dust_thick_b": "0.150000",
+        "dust_thick_g": "0.550000",
+        "dust_thick_r": "1.000000",
+        "dust_thin_b": "0.030000",
+        "dust_thin_g": "0.170000",
+        "dust_thin_r": "0.460000",
+        "filaments": "0.650000",
+        "gust_depth": "0.850000",
+        "gust_rate": "0.220000",
+        "kick": "0.000000",
+        "kick_gust": "0.450000",
+        "light_side": "0.650000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_dust",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "scale_far": "9.000000",
+        "scale_mid": "3.200000",
+        "scale_near": "0.450000",
+        "speed": "0.850000",
+        "speed_mul": "1.000000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "L12_catenary",
+      "enabled": true,
+      "expressions": {
+        "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "L12_catenary",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "L12_catenary",
+      "panelOpen": false,
+      "parameters": {
+        "bass": "0.000000",
+        "bass_wave": "1.100000",
+        "cable_color_b": "0.400000",
+        "cable_color_g": "0.740000",
+        "cable_color_r": "1.000000",
+        "cable_count": "6.000000",
+        "cable_gain": "1.150000",
+        "glow": "0.550000",
+        "ground_color_b": "0.000000",
+        "ground_color_g": "0.003922",
+        "ground_color_r": "0.007843",
+        "kick": "0.000000",
+        "kick_lamp": "0.850000",
+        "lamp_count": "3.000000",
+        "lamp_reach": "0.936000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_catenary",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "sag": "0.420000",
+        "sag_var": "0.550000",
+        "span_var": "0.220000",
+        "speed_mul": "1.000000",
+        "sway": "0.045000",
+        "thickness": "2.200000",
+        "wave_amp": "0.075000",
+        "wave_len": "4.500000",
+        "wave_speed": "0.850000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "fg_desk",
+      "enabled": true,
+      "expressions": null,
+      "fitMode": 1,
+      "id": "fg_desk",
+      "inputSlotSourceIds": [
+        ""
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "fg_desk",
+      "panelOpen": true,
+      "parameters": {
+        "budget_recovery": "true",
+        "display_budget_us": "1000",
+        "dynamic_state_json": "{\"values\":{},\"version\":1}",
+        "error_after_misses": "8",
+        "fade_time": "3.037607",
+        "live_preview": "preview_wall",
+        "memory_limit_mb": "64",
+        "midi_base_note": "36.000000",
+        "midi_cc_base": "21.000000",
+        "midi_launch_note": "51.000000",
+        "midi_speed_cc": "20.000000",
+        "pins_json": "{\"identities\":{\"in:event:midi\":0,\"out:signal:cue_index\":3,\"out:signal:live_index\":1},\"inputs\":[{\"name\":\"midi\",\"type\":1}],\"name\":\"FG Desk\",\"next_id\":4,\"outputs\":[{\"name\":\"live_index\",\"type\":0},{\"name\":\"cue_index\",\"type\":0}],\"params\":[{\"accepts\":[\"switch\"],\"default\":\"\",\"max\":1.0,\"min\":0.0,\"name\":\"target\",\"transient\":false,\"type\":5,\"values\":[]},{\"default\":\"preview_wall\",\"max\":1.0,\"min\":0.0,\"name\":\"live_preview\",\"transient\":false,\"type\":3,\"values\":[]},{\"default\":1.2,\"max\":10.0,\"min\":0.0,\"name\":\"fade_time\",\"transient\":false,\"type\":0,\"values\":[]},{\"default\":190,\"max\":600.0,\"min\":60.0,\"name\":\"preview_h\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":280,\"max\":900.0,\"min\":80.0,\"name\":\"rows_h\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":36,\"max\":100.0,\"min\":0.0,\"name\":\"midi_base_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":51,\"max\":127.0,\"min\":0.0,\"name\":\"midi_launch_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":21,\"max\":110.0,\"min\":0.0,\"name\":\"midi_cc_base\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":20,\"max\":127.0,\"min\":0.0,\"name\":\"midi_speed_cc\",\"transient\":false,\"type\":1,\"values\":[]}],\"version\":1}",
+        "preset_state_json": "{\"active\":{},\"version\":1}",
+        "preview_h": "190.000000",
+        "render_budget_us": "2000",
+        "rows_h": "280.000000",
+        "script_path": "scripts/fg_desk.luau",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000004000\",\"version\":1}",
+        "target": "look_switch",
+        "tick_budget_us": "900"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "script"
+    },
+    {
+      "displayName": "look_switch",
+      "enabled": true,
+      "expressions": null,
+      "fitMode": 1,
+      "id": "look_switch",
+      "inputSlotSourceIds": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "look_switch",
+      "panelOpen": false,
+      "parameters": {
+        "fade_time": "1.200000",
+        "inputs": "13",
+        "look_type": "video",
+        "offair_clips": "0",
+        "on_air": "L10_eclipse",
+        "selected": "0",
+        "transition": "0"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "switch"
+    }
+  ],
+  "root": {
+    "parameters": [
+      {
+        "max": 1.0,
+        "min": 0.0,
+        "name": "audio_enable",
+        "type": "float"
+      },
+      {
+        "max": 1.0,
+        "min": 0.0,
+        "name": "audio_depth",
+        "type": "float"
+      },
+      {
+        "max": 1.0,
+        "min": 0.0,
+        "name": "wall_level",
+        "type": "float"
+      },
+      {
+        "max": 1.0,
+        "min": 0.0,
+        "name": "master_speed_unused",
+        "type": "float"
+      },
+      {
+        "default": 1,
+        "max": 3.0,
+        "min": 0.0,
+        "name": "master_speed",
+        "type": "float"
+      }
+    ],
+    "values": {
+      "audio_depth": "1.000000",
+      "audio_enable": "0.000000",
+      "master_speed": "1.000000",
+      "master_speed_unused": "0.000000",
+      "wall_level": "1.000000"
+    }
+  },
+  "saved_at_ms": 1795708711037,
+  "sources": [],
+  "version": 7
+}

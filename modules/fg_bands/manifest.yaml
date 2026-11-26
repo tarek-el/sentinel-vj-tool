@@ -1,0 +1,125 @@
+name: "FG Bands"
+description: "Kick, snare and hat onset detection plus bass/mid/treble readings from an Audio In Spectrum port, for the FairGround wall."
+category: "Analysis"
+version: "1.0"
+mode: generator
+resolution: [1024, 320]
+features: [audio]
+
+# Reimplemented for this show from the Audio Bands architecture in
+# projects/cloth_lab/modules/cloth_bands. Same detection model — band energy,
+# flux against a reference, fire on a local peak past a threshold with a
+# refractory — but the band edges are ordinary Hz parameters here rather than
+# drags on a tuning canvas, because every one of them has to be reachable from
+# OSC and from a MIDI encoder during a set.
+#
+# Counters are the signal to use for per-hit edges. An envelope cannot give an
+# unambiguous edge and re-fires while it decays.
+
+parameters:
+  - { name: kick_lo_hz,  display: "Kick Low (Hz)",   group: "Kick",  type: float, min: 20.0,  max: 400.0,   default: 40.0 }
+  - { name: kick_hi_hz,  display: "Kick High (Hz)",  group: "Kick",  type: float, min: 20.0,  max: 400.0,   default: 110.0 }
+  - { name: kick_thresh_db, display: "Kick Threshold (dB)", group: "Kick", type: float, min: 0.0, max: 48.0, default: 14.0, description: "dB above the reference that this lane must exceed to fire. With Fixed mode the absolute trigger level is Fixed Reference plus this." }
+  - { name: kick_min_gap_ms, display: "Kick Min Gap (ms)", group: "Kick", type: float, min: 10.0, max: 500.0, default: 90.0, description: "After a hit the lane ignores new peaks until this elapses. Raise it to stop one drum registering twice." }
+
+  - { name: snare_lo_hz, display: "Snare Low (Hz)",  group: "Snare", type: float, min: 80.0,  max: 1200.0,  default: 180.0 }
+  - { name: snare_hi_hz, display: "Snare High (Hz)", group: "Snare", type: float, min: 80.0,  max: 2400.0,  default: 480.0 }
+  - { name: snare_thresh_db, display: "Snare Threshold (dB)", group: "Snare", type: float, min: 0.0, max: 48.0, default: 13.0 }
+  - { name: snare_min_gap_ms, display: "Snare Min Gap (ms)", group: "Snare", type: float, min: 10.0, max: 500.0, default: 90.0 }
+
+  - { name: hat_lo_hz,   display: "Hat Low (Hz)",    group: "Hat",   type: float, min: 1000.0, max: 16000.0, default: 6500.0 }
+  - { name: hat_hi_hz,   display: "Hat High (Hz)",   group: "Hat",   type: float, min: 1000.0, max: 16000.0, default: 12000.0 }
+  - { name: hat_thresh_db, display: "Hat Threshold (dB)", group: "Hat", type: float, min: 0.0, max: 48.0, default: 11.0 }
+  - { name: hat_min_gap_ms, display: "Hat Min Gap (ms)", group: "Hat", type: float, min: 10.0, max: 500.0, default: 40.0, description: "Lower than kick and snare because hats run fast; 40 ms still allows 25 hits a second." }
+
+  # Adaptive by default, which is the opposite of Cloth Lab's choice and
+  # deliberate. Measured on a known 132 BPM loop: Fixed fired the kick lane at
+  # 8.5 hits/s against an expected 2.2, because the band sat ~38 dB over the
+  # reference and the local-peak test tripped on every ripple above the line.
+  # Adaptive measured 2.7/s. It is also immune to input gain, which matters when
+  # the interface level is unknown until soundcheck. Switch to Fixed once the
+  # real source level is known and a stable absolute threshold is worth having.
+  - { name: adapt_mode, display: "Threshold Mode", group: "Response", type: enum, options: ["Adaptive", "Fixed"], default: 0, description: "Adaptive measures each threshold against the band's own rolling level: true onset detection, immune to input gain, but the reference drifts with the music. Fixed measures against the constant below, making the threshold an absolute level a quiet passage cannot reach - but it needs the source level known and tuned for." }
+  - { name: fixed_ref_db, display: "Fixed Reference (dB)", group: "Response", type: float, min: -110.0, max: -20.0, default: -62.0, description: "Zero point of every lane's threshold in Fixed mode. Lower it to make all three lanes more sensitive." }
+  - { name: baseline_ms,  display: "Adapt Time (ms)",   group: "Response", type: float, min: 50.0, max: 2000.0, default: 250.0 }
+  - { name: envelope_ms,  display: "Output Decay (ms)", group: "Response", type: float, min: 20.0, max: 1000.0, default: 110.0, description: "How fast the kick/snare/hat envelopes fall from 1.0 after a hit. Output shaping only; detection and counts are unaffected. This is the knob that shapes everything the looks ride on." }
+  - { name: input_gain_db, display: "Input Gain (dB)", group: "Input", type: float, min: -24.0, max: 48.0, default: 0.0, description: "Lifts every band before the -70 dB signal gate and lifts the display to match. It does NOT change sensitivity in Adaptive mode; raise it only when a quiet source has fallen under the gate and the lanes have gone dead." }
+  - { name: db_floor, display: "Display Floor (dB)", group: "View", type: float, min: -120.0, max: -30.0, default: -92.0, description: "Bottom of the spectrum display, and the normalising floor for the bass/mid/treble readings." }
+
+data_inputs:
+  - name: "Spectrum"
+    slot: 0
+    schema:
+      - { name: hop_index,          type: uint }
+      - { name: sample_position,    type: uint }
+      - { name: generation_counter, type: uint }
+      - { name: qpc_ticks_lo,       type: uint }
+      - { name: qpc_ticks_hi,       type: uint }
+      - { name: sample_rate,        type: uint }
+      - { name: fft_size,           type: uint }
+      - { name: hop_size,           type: uint }
+      - { name: value_count,        type: uint }
+      - { name: magnitude,          type: float }
+
+buffers:
+  # [lane*4+0] (base_db, last_fire_hop, hop_count, env)
+  # [lane*4+1] (count, read_cursor, write_idx, peak_flux)
+  # [lane*4+2] (level_peak_db, gated, -, -)
+  # [lane*4+3] (cur_flux, cur_thr, -, -)
+  # [12]       (bass, mid, treble, level)
+  # [13 + lane*256 + k] (flux, thr, fired, level_db)
+  - { name: det,  structured: true, element_size: 16, element_count: 781,  persistent: true }
+  - { name: cols, structured: true, element_size: 16, element_count: 1536, persistent: true }
+
+passes:
+  # One thread per lane so the hat's ~300-bin reduction runs alongside the kick's
+  # ~8-bin one; the fourth thread does the broadband readings.
+  - name: detect
+    shader: detect.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 4
+    thread_group_y: 1
+    inputs:
+      - { slot: 0, source: "data:0" }
+    output: "buffer:det"
+
+  - name: columns
+    shader: cols.hlsl
+    target: cs_5_0
+    dispatch: [24, 1, 1]
+    thread_group_x: 64
+    thread_group_y: 1
+    inputs:
+      - { slot: 0, source: "data:0" }
+    output: "buffer:cols"
+
+  # Preview only: the detection above keeps running when nothing is looking.
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    preview_only: true
+    inputs:
+      - { slot: 0, source: "buffer:cols" }
+      - { slot: 1, source: "buffer:det" }
+
+outputs:
+  - { name: "Bands", pass: render }
+
+control_outputs:
+  - { name: kick,        buffer: det, element: 0,  field_offset: 12, description: "Kick envelope 0..1" }
+  - { name: snare,       buffer: det, element: 4,  field_offset: 12, description: "Snare envelope 0..1" }
+  - { name: hat,         buffer: det, element: 8,  field_offset: 12, description: "Hat envelope 0..1" }
+  - { name: kick_count,  buffer: det, element: 1,  field_offset: 0,  description: "Kick hits since start. The correct signal for a per-hit edge." }
+  - { name: snare_count, buffer: det, element: 5,  field_offset: 0,  description: "Snare hits since start." }
+  - { name: hat_count,   buffer: det, element: 9,  field_offset: 0,  description: "Hat hits since start." }
+  - { name: kick_peak,   buffer: det, element: 1,  field_offset: 12, description: "Recent peak kick flux (dB) — the range a threshold has to live in for this material." }
+  - { name: snare_peak,  buffer: det, element: 5,  field_offset: 12, description: "Recent peak snare flux (dB)." }
+  - { name: hat_peak,    buffer: det, element: 9,  field_offset: 12, description: "Recent peak hat flux (dB)." }
+  - { name: kick_level,  buffer: det, element: 2,  field_offset: 0,  description: "Held kick band level (dB). Answers whether there is anything in the band at all." }
+  - { name: snare_level, buffer: det, element: 6,  field_offset: 0,  description: "Held snare band level (dB)." }
+  - { name: hat_level,   buffer: det, element: 10, field_offset: 0,  description: "Held hat band level (dB)." }
+  - { name: bass,        buffer: det, element: 12, field_offset: 0,  description: "Continuous 24-160 Hz reading 0..1." }
+  - { name: mid,         buffer: det, element: 12, field_offset: 4,  description: "Continuous 160-2000 Hz reading 0..1." }
+  - { name: treble,      buffer: det, element: 12, field_offset: 8,  description: "Continuous 2-12 kHz reading 0..1." }
+  - { name: level,       buffer: det, element: 12, field_offset: 12, description: "Continuous broadband reading 0..1." }

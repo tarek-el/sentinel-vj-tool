@@ -1,0 +1,68 @@
+name: "FG Preview Wall"
+description: "Look-book framing: the show on a virtual 26 x 2 m LED wall, with spill, pixel pitch, a crowd and the DJ to scale. Review tool, never in the show chain."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [1920, 1080]
+features: [noise]
+
+# A REVIEW TOOL, not a look. It takes the show output and puts it back in the
+# room it is going to be in, framed the way the look book frames it.
+#
+# It exists because a 13:1 strip is impossible to judge on its own. At 1920 wide
+# the wall is 134 px tall and every look reads as a smear; the thing that makes
+# the look book legible is the context - the DJ at 1.8 m against a 2 m wall, the
+# crowd for scale, and the spill that tells you how bright the room actually
+# gets. A look that is beautiful in isolation and illegible behind a DJ is a
+# failed look, and this is the only way to see that before the day.
+#
+# Everything is derived from the real dimensions: 26 m by 2 m, DJ 1.8 m, booth
+# 2.4 m wide. `wall_m` and `wall_h_m` are the measurements, so if the wall turns
+# out to be 28 m the framing follows without retuning anything.
+#
+# SPILL is a 1D blur along the wall's own axis, which is what a long thin source
+# actually does: it is effectively a line light, so its spill varies along x and
+# falls off with distance in y. A radial blur would be wrong and much dearer.
+
+parameters:
+  - { name: wall_m,    display: "Wall Width (m)",  group: "Wall", type: float, min: 4.0, max: 60.0, default: 26.0, description: "Real wall width. The whole frame is laid out from this, so the preview follows if the vendor's 28 m turns out to be right." }
+  - { name: wall_h_m,  display: "Wall Height (m)", group: "Wall", type: float, min: 0.5, max: 8.0, default: 2.0 }
+  - { name: wall_y,    display: "Wall Y",          group: "Wall", type: float, min: 0.05, max: 0.8, default: 0.30, description: "Where the wall sits down the frame." }
+  - { name: wall_fill, display: "Wall Fill",       group: "Wall", type: float, min: 0.5, max: 1.0, default: 0.94, description: "Fraction of the frame width the wall spans." }
+  - { name: pitch_mm,  display: "Pixel Pitch (mm)", group: "Wall", type: float, min: 0.0, max: 20.0, default: 4.63, description: "Draws the real pixel grid. At 0 the panel is a perfect image, which no LED wall is - the grid is part of why the look book panels read as LED rather than as render." }
+  - { name: pitch_depth, display: "Grid Depth",    group: "Wall", type: float, min: 0.0, max: 1.0, default: 0.22, description: "How dark the gaps between LEDs are." }
+  - { name: panel_gap, display: "Panel Seams",     group: "Wall", type: float, min: 0.0, max: 1.0, default: 0.18, description: "Faint seams every 500 mm, where the cabinets actually butt together." }
+
+  - { name: spill,       display: "Spill",        group: "Room", type: float, min: 0.0, max: 3.0, default: 1.45, description: "Light the wall throws into the room. A 1D blur along the wall's own axis, because a 26 m strip is a line source." }
+  - { name: spill_reach, display: "Spill Reach",  group: "Room", type: float, min: 0.05, max: 1.0, default: 0.38, description: "How far the spill carries, as a fraction of frame height." }
+  - { name: haze,        display: "Room Haze",    group: "Room", type: float, min: 0.0, max: 1.0, default: 0.38, description: "Haze in the air for the spill to land on. Without it the room goes black a few pixels off the panel and the wall looks pasted on." }
+  - { name: floor_bounce, display: "Floor Bounce", group: "Room", type: float, min: 0.0, max: 1.0, default: 0.16, description: "Light coming back off the floor and the crowd, which is what stops the bottom of the frame being a void." }
+
+  - { name: near_scale,  display: "Near Scale",  group: "Crowd", type: float, min: 1.0, max: 4.0, default: 2.20, description: "Perspective. The crowd and the DJ stand IN FRONT of the wall, so they subtend a larger angle than their true height against it - at 1.0 everyone is drawn as if pressed flat against the panel and the frame reads as a diagram. 2.2 puts the DJ's raised hand near the top edge, which is where the look book has it." }
+  - { name: crowd,       display: "Crowd",       group: "Crowd", type: float, min: 0.0, max: 1.0, default: 1.0, description: "The silhouette band. Off leaves a bare wall, which is the right way to judge a look's own detail." }
+  - { name: crowd_rows,  display: "Crowd Rows",  group: "Crowd", type: float, min: 1.0, max: 5.0, default: 3.0, description: "Floored to an integer. Rows recede up the frame, each smaller and darker than the one in front." }
+  - { name: crowd_y,     display: "Crowd Y",     group: "Crowd", type: float, min: 0.4, max: 1.0, default: 0.78, description: "Where the front row's shoulders sit." }
+  - { name: crowd_arms,  display: "Raised Arms", group: "Crowd", type: float, min: 0.0, max: 1.0, default: 0.22, description: "Fraction of the crowd with an arm up." }
+  - { name: phones,      display: "Phones",      group: "Crowd", type: float, min: 0.0, max: 1.0, default: 0.10, description: "Fraction holding a lit screen. The one place in this frame where a few bright pixels belong." }
+
+  - { name: dj,        display: "DJ",         group: "DJ", type: float, min: 0.0, max: 1.0, default: 1.0 }
+  - { name: dj_x,      display: "DJ X",       group: "DJ", type: float, min: 0.0, max: 1.0, default: 0.50, description: "Where the booth stands across the wall." }
+  - { name: dj_height_m, display: "DJ Height (m)", group: "DJ", type: float, min: 1.2, max: 2.2, default: 1.80, description: "Real height, against the wall's real 2 m. This ratio is the entire point of the preview: it is what tells you whether a look's detail survives having a person in front of it." }
+  - { name: booth_m,   display: "Booth Width (m)", group: "DJ", type: float, min: 0.8, max: 6.0, default: 2.40 }
+
+  - { name: exposure,  display: "Exposure",   group: "Frame", type: float, min: 0.0, max: 3.0, default: 1.00, description: "Preview exposure ONLY. It does not touch the show output - this node is a filter on the way to a window, never to the wall." }
+  - { name: vignette,  display: "Vignette",   group: "Frame", type: float, min: 0.0, max: 1.0, default: 0.35 }
+  - { name: grain,     display: "Grain",      group: "Frame", type: float, min: 0.0, max: 0.15, default: 0.030, description: "Camera grain over the whole frame, as in every panel of the look book." }
+
+inputs:
+  - { name: "In", slot: 0 }
+
+passes:
+  - name: frame
+    shader: frame.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "input:0" }
+
+outputs:
+  - { name: "Out", pass: frame }

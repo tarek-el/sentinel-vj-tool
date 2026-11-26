@@ -1,0 +1,17 @@
+# Sentinel reads these as text and they are authored with LF. Without this, git
+# rewrites every shader and manifest to CRLF on checkout and the first diff on
+# another machine is the whole project.
+* text=auto eol=lf
+
+*.hlsl   text eol=lf
+*.hlsli  text eol=lf
+*.yaml   text eol=lf
+*.luau   text eol=lf
+*.md     text eol=lf
+
+# The project file is JSON that Sentinel rewrites on every save. Keep it LF so a
+# save does not show as a whole-file change.
+*.sentinel text eol=lf
+
+*.png binary
+*.mp4 binary

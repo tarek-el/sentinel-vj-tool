@@ -1,0 +1,90 @@
+name: "FG 03 Pixel Sort"
+description: "Violet field with its bright blocks genuinely sorted by brightness along the 26 m. Snare re-rolls the blocks, bass widens what gets sorted."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 03 from the FairGround look book.
+#
+# This really sorts. Each pixel counts how many pixels in its block are darker
+# than itself and then SCATTERS itself to that index - a rank selection, written
+# through the UAV rather than gathered. Ties break on x, so the mapping is a
+# strict permutation and every destination in a block is written exactly once.
+# No pixel is invented, none is lost, and the result is the block's pixels in
+# brightness order.
+#
+# Blocks are a FIXED grid (jittered per row), not runs found by walking the mask
+# from each pixel. Walking is the usual way and it is subtly broken on a GPU:
+# the walk has to be capped, and two members of a span longer than the cap
+# compute different windows, so they disagree about where the span starts and
+# their destinations collide. A fixed grid means every member of a block agrees
+# by construction, costs nothing to find, and gives the hard block edges that
+# pixel sorting is recognised by anyway.
+#
+# The sort runs at HALF resolution: it is O(block) taps per pixel, and 2808 px
+# of 96-pixel blocks is about 58 M taps rather than 230 M. The streaks it makes
+# are long and smooth, so the upsample costs nothing a viewer can see - only the
+# block edges are crisp, and they survive it.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: band_scale,  display: "Band Scale",  group: "Field", type: float, min: 1.0, max: 60.0, default: 3.0, description: "Size of the colour bands in the unsorted field, in wall heights across. The sort stretches these into the streaks, so this is what sets how many colours a streak can run through." }
+  - { name: field_detail, display: "Detail",     group: "Field", type: float, min: 1.0, max: 6.0, default: 3.0, description: "Floored to an integer. Octaves in the brightness field. The sort needs something to sort: a flat field sorts into a flat field." }
+  - { name: contrast,    display: "Contrast",    group: "Field", type: float, min: 0.5, max: 4.0, default: 1.45, description: "Contrast of the brightness field. High contrast gives long clean runs in the sorted blocks, low gives mush - this matters more than any sort parameter." }
+  - { name: floor_cut, display: "Black Floor", group: "Field", type: float, min: 0.0, max: 0.8, default: 0.34, description: "Where the field goes to black. The colour ramp's dark end is a saturated magenta, so without this every pixel is lit and the look covers the whole wall. Raising it clears the quiet areas to black and leaves the sorted streaks untouched - the wall wants lit areas against dark, not an evenly loaded field." }
+  - { name: drift_speed, display: "Drift",       group: "Field", type: float, min: 0.0, max: 2.0, default: 0.75, description: "Rate the underlying field drifts, which is what makes the sorted streaks migrate. At 0.14 this look was STATIC - the streak clusters sat in identical positions frame to frame, which a still capture cannot show. Judge this one by the accumulation ratio rather than the per-frame figure: the frame is mostly black, so a whole-frame average is diluted and reads low even when the streaks are clearly moving. 0.14 accumulated 1.1x over half a second (nothing); 0.75 accumulates 1.8x." }
+
+  - { name: block_len,  display: "Block (px)",  group: "Sort", type: float, min: 8.0, max: 160.0, default: 150.0, description: "Block length in HALF-RESOLUTION pixels, so 150 here is 300 px of the 5616, about 1.4 m of wall. Measured against 96, which made streaks too short to read against 26 m. This is the cost knob: taps per pixel scale with it." }
+  - { name: threshold,  display: "Threshold",   group: "Sort", type: float, min: 0.0, max: 1.0, default: 0.11, description: "A block is sorted only if its sample brightness clears this. LOW: in the reference the sorted streaks cover nearly the whole wall and the untouched field survives only as dark smoky islands - at 0.30 I had that proportion exactly inverted." }
+  - { name: jitter,     display: "Grid Jitter", group: "Sort", type: float, min: 0.0, max: 1.0, default: 0.85, description: "Offsets each row's block grid, so the block edges do not line up into a column structure down the wall." }
+  - { name: descending, display: "Descending",  group: "Sort", type: bool, default: false, description: "Sorts bright-to-dark instead. Flips which end of every streak is hot." }
+
+  - { name: tint_a,      display: "Tint A",      group: "Colour", type: color, default: [0.55, 0.07, 0.30], description: "Magenta-crimson, the SHADOW end of the value ramp (the reference measures about 317 degrees of hue down there). The look book draws this panel warm - red through amber with pink in the highlights - not violet. Violet was my reading before the book turned up." }
+  - { name: tint_b,      display: "Tint B",      group: "Colour", type: color, default: [1.00, 0.66, 0.30], description: "Amber-gold, the HIGHLIGHT end of the ramp (about 30 degrees in the reference), running up into white above 80 percent. The field crosses between the two, so a sorted streak runs the whole way from deep red to warm highlight - which is what makes a sorted run read as a run." }
+  - { name: field_gain,  display: "Field Gain",  group: "Colour", type: float, min: 0.0, max: 4.0, default: 1.85 }
+  - { name: output_gain, display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: snare,      display: "Snare",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/snare." }
+  - { name: snare_roll, display: "Snare Roll", group: "Audio", type: float, min: 0.0, max: 4.0, default: 2.00, description: "Shifts the block grid on the hit, so every streak re-cuts at once. The sort is instantaneous, so this reads as the whole wall re-shuffling on the snare." }
+  - { name: bass,       display: "Bass",       group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_thresh, display: "Bass Spread", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.30, description: "Lowers the threshold on the low end, so more of the wall is sorted as the track opens up." }
+
+buffers:
+  - { name: st,  structured: true, element_size: 16, element_count: 1, persistent: true }
+  - { name: src, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: srt, format: RGBA16F, scale: 0.5, persistent: false }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: field
+    shader: field.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+    output: "buffer:src"
+
+  - name: sort
+    shader: sort.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:src" }
+      - { slot: 1, source: "buffer:st" }
+    output: "buffer:srt"
+
+  - name: present
+    shader: present.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:srt" }
+
+outputs:
+  - { name: "Out", pass: present }

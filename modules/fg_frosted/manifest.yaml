@@ -1,0 +1,69 @@
+name: "FG 01 Frosted Bloom"
+description: "Five soft colour fields behind frosted glass across the 26 m wall. Kick drives the displace weight."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 01 from the FairGround look book.
+#
+# The fields are rendered into a QUARTER-SCALE buffer and the bilinear upsample
+# does the blurring. A separable gaussian wide enough to match this at 5616 px
+# would cost a large kernel to soften something that is already nothing but low
+# frequencies. The frost displacement then runs at full resolution, so the glass
+# texture stays crisp over a soft image - which is exactly what frosted glass
+# looks like, and what a single blurred-everything pass gets wrong.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: field_1, display: "Field 1", group: "Colour", type: color, default: [0.10, 0.22, 0.85] }
+  - { name: field_2, display: "Field 2", group: "Colour", type: color, default: [0.85, 0.12, 0.55] }
+  - { name: field_3, display: "Field 3", group: "Colour", type: color, default: [0.95, 0.55, 0.10] }
+  - { name: field_4, display: "Field 4", group: "Colour", type: color, default: [0.08, 0.70, 0.62] }
+  - { name: field_5, display: "Field 5", group: "Colour", type: color, default: [0.55, 0.15, 0.80] }
+  - { name: field_gain, display: "Field Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00, description: "Raised with the pools narrowed: a smaller core carries less light through the frost, and this puts the highlight back at its original strength without widening the lit area." }
+
+  - { name: field_width,  display: "Field Width",  group: "Fields", type: float, min: 0.01, max: 0.5, default: 0.055, description: "Pool width in wall widths. At 0.095 the five pools met and lit 55% of the wall; this is what gives each one its own stretch of black. Pool SIZE is what sets coverage - lowering the gain instead just gives a murky wall." }
+  - { name: field_height, display: "Field Height", group: "Fields", type: float, min: 0.1,  max: 3.0, default: 0.24, description: "Pool height in wall heights. Under 1 so a pool sits in the strip rather than filling it top to bottom." }
+  - { name: wander,       display: "Wander",       group: "Fields", type: float, min: 0.0, max: 0.3, default: 0.05, description: "How far each pool drifts from its home. The homes are spread 0.08 / 0.30 / 0.52 / 0.71 / 0.92 so the wall reads as balanced; a wander much past 0.05 lets neighbours bunch into clusters and leave the middle of the wall dead, which the old wide pools hid and the narrow ones expose." }
+  - { name: drift_speed,  display: "Drift",        group: "Fields", type: float, min: 0.0, max: 2.0, default: 0.70, description: "Rate the pools wander about their homes. Raised for a more present drift, but be warned that this look cannot be tuned by the frame-difference metric: the pools are large soft gradients, and translating a soft gradient barely changes any pixel, so the measurement is flat whatever this is set to. It was verified by eye on a filmstrip instead. The AMPLITUDE is `wander`, deliberately kept small at 0.05 - larger values let neighbouring pools bunch and leave the middle of the wall dead." }
+
+  - { name: frost_scale,  display: "Frost Scale",  group: "Glass", type: float, min: 1.0, max: 200.0, default: 42.0 }
+  - { name: frost_amount, display: "Frost Amount", group: "Glass", type: float, min: 0.0, max: 0.08, default: 0.016, description: "Displacement in UV. Small numbers: at 5616 px wide, 0.016 is already ~90 px of travel." }
+  - { name: frost_aniso,  display: "Frost Stretch", group: "Glass", type: float, min: 0.05, max: 1.0, default: 0.55, description: "Squashes the noise horizontally. Nearer round than stretched here: the reference panel's frost is a fine isotropic mottle, and hard stretching turned it into the horizontal brushing that made the fields look wiped rather than frosted." }
+  - { name: dispersion,   display: "Dispersion",   group: "Glass", type: float, min: 0.0, max: 0.6, default: 0.16, description: "Per-channel scaling of the displacement. 0 is a plain smear; this is what makes it read as glass rather than blur." }
+  - { name: output_gain,  display: "Output Gain",  group: "Glass", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick,        display: "Kick",        group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_weight, display: "Kick Weight", group: "Audio", type: float, min: 0.0, max: 3.0, default: 0.85, description: "How much the kick lifts the displacement. The look book drives displace weight rather than brightness, which reads far better at 26 m than a flash." }
+
+buffers:
+  - { name: st,  structured: true, element_size: 16, element_count: 1, persistent: true }
+  - { name: fld, format: RGBA16F, scale: 0.25, persistent: false }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: fields
+    shader: fields.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+    output: "buffer:fld"
+
+  - name: glass
+    shader: glass.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:fld" }
+      - { slot: 1, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: glass }

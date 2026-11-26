@@ -1,0 +1,79 @@
+name: "FG 08 Drifting Lines"
+description: "Thin gold rules drifting across the 26 m with one patch of the wall faulting. The look book asked for stronger digital noise - this answers it with damage, not more grain."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 08 from the FairGround look book, which notes: "make the digital noise
+# stronger".
+#
+# What makes noise read as DIGITAL rather than as grain is that it is quantised
+# twice:
+#
+#   IN SPACE  it lands on a block grid, so a break is a rectangle with hard
+#             edges, not a smudge.
+#   IN TIME   it HOLDS. A new pattern every frame is television static; a
+#             pattern that holds for three or four frames and then jumps is a
+#             dropped packet. Hold Rate is the parameter that does most of the
+#             work in this look, and it is the one that is usually missing.
+#
+# The glitch displaces the lines in Y, not in X. The rules span the full width,
+# so shifting a block sideways would be invisible; shifting it vertically makes
+# the line appear broken into offset segments, which is the artefact itself.
+# Channel split is then the same displacement scaled per channel.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: line_count,     display: "Lines",      group: "Lines", type: float, min: 1.0, max: 32.0, default: 6.0, description: "Floored to an integer, capped at 32. SIX: the reference panel carries about five hairlines across the whole 26 m, and fourteen read as a fence. Each line is evaluated three times, once per channel, so this is the cost knob. Fourteen across 26 m is a line roughly every 1.9 m." }
+  - { name: line_thickness, display: "Thickness (px)", group: "Lines", type: float, min: 0.5, max: 12.0, default: 4.0, description: "In PIXELS of the 5616, because the rules are VERTICAL now - the thickness is measured across the wall, not up it. Under about 2 px a vertical line crawls against the 4.63 mm pitch as it drifts." }
+  - { name: drift_speed,    display: "Drift",      group: "Lines", type: float, min: 0.0, max: 3.0, default: 0.45, description: "Each line drifts at its own rate off one hash, so the set never locks into a single moving comb." }
+  - { name: line_glow,      display: "Glow",       group: "Lines", type: float, min: 0.0, max: 2.0, default: 0.42, description: "The bloom around each rule, and in this look it is most of the image: the book draws these as glowing columns, not as hairlines. A bare line on a dark wall reads as a dead pixel column from the back of the room." }
+
+  - { name: block_x,  display: "Blocks Across", group: "Glitch", type: float, min: 4.0, max: 256.0, default: 90.0, description: "Glitch cells across the 26 m. 90 is a 29 cm block - smaller than before because the fault is now confined to a patch and needs internal detail to read as pixels rather than as bars." }
+  - { name: block_y,  display: "Blocks Down",   group: "Glitch", type: float, min: 1.0, max: 32.0, default: 7.0 }
+  - { name: hold_hz,  display: "Hold Rate (Hz)", group: "Glitch", type: float, min: 0.5, max: 60.0, default: 11.0, description: "How often the glitch pattern re-rolls. THE parameter of this look: at 60 it is television static, at 11 each break holds for five or six frames and reads as a dropped packet." }
+  - { name: tear,     display: "Tear Fraction", group: "Glitch", type: float, min: 0.0, max: 1.0, default: 0.55, description: "Fraction of blocks that displace at all, WITHIN the patch. The intact majority is what the tearing reads AGAINST: at 1.0 no line is continuous anywhere and the look becomes a checkerboard of boxes rather than drifting lines with glitch on them. Dropout applies inside torn blocks only, for the same reason." }
+  - { name: shift,    display: "Shift",         group: "Glitch", type: float, min: 0.0, max: 0.5, default: 0.085, description: "How far a block displaces its lines vertically, as a fraction of the 2 m." }
+  - { name: split,    display: "Channel Split", group: "Glitch", type: float, min: 0.0, max: 0.4, default: 0.14, description: "Scales the displacement per channel, so a break fringes red one way and blue the other. The single most recognisable digital artefact there is, and it costs nothing here because the lines are already evaluated per channel." }
+  - { name: dropout,  display: "Dropout",       group: "Glitch", type: float, min: 0.0, max: 1.0, default: 0.18, description: "Fraction of TORN blocks that go dark. Chops the rules into dashes." }
+  - { name: crush,    display: "Level Crush",    group: "Glitch", type: float, min: 0.0, max: 1.0, default: 0.30, description: "Quantises brightness into steps, so the glow under each rule banks into hard terraces instead of fading. Posterisation is a digital artefact; a smooth falloff is not." }
+
+  - { name: patch_x,  display: "Fault X",      group: "Glitch", type: float, min: 0.0, max: 1.0, default: 0.62, description: "Where the faulting patch sits across the 26 m. It drifts slowly from here and re-cuts on the snare." }
+  - { name: patch_w,  display: "Fault Width",  group: "Glitch", type: float, min: 0.01, max: 1.0, default: 0.13, description: "Patch width as a fraction of the wall - 0.13 is about 3.4 m. The whole point is that it is a PATCH: at 1.0 the fault covers everything and reads as a texture again." }
+  - { name: patch_h,  display: "Fault Height", group: "Glitch", type: float, min: 0.05, max: 1.0, default: 0.62, description: "Patch height as a fraction of the 2 m, so the fault can be a band rather than the full height." }
+
+  - { name: patch_zoom, display: "Fault Zoom", group: "Glitch", type: float, min: 1.0, max: 14.0, default: 7.0, description: "How much wall the fault squashes into its own width. At 1.0 the patch shows the rules that happen to be behind it, which is usually none of them - the lines are 1.9 m apart and the patch is 3.4 m wide, so it lands in a gap and the glitch has nothing but black to corrupt. At 7 it pulls in about 24 m of wall, so the fault is dense with fragments." }
+
+  - { name: ground_color, display: "Ground",    group: "Colour", type: color, default: [0.26, 0.13, 0.03], description: "The warm haze the lines stand in. The look book's panel is dark but not black, and a glowing line on true black reads as a screenshot." }
+  - { name: ground_gain,  display: "Ground Gain", group: "Colour", type: float, min: 0.0, max: 1.0, default: 0.22 }
+  - { name: line_color,  display: "Line Colour", group: "Colour", type: color, default: [1.00, 0.76, 0.34], description: "Gold, as the look book draws it. The channel split still supplies the colour inside the fault, and it reads BECAUSE the clean lines are a single warm hue." }
+  - { name: line_gain,   display: "Line Gain",   group: "Colour", type: float, min: 0.0, max: 4.0, default: 1.30 }
+  - { name: output_gain, display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: snare,       display: "Snare",       group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/snare. The snare, not the kick: glitch is a transient artefact and it belongs on the sharpest transient in the track." }
+  - { name: snare_burst, display: "Snare Burst", group: "Audio", type: float, min: 0.0, max: 4.0, default: 1.60, description: "Multiplies Shift and Dropout on the hit, so the wall tears on the snare and heals between." }
+  - { name: bass,        display: "Bass",        group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_weight, display: "Bass Weight", group: "Audio", type: float, min: 0.0, max: 3.0, default: 0.70, description: "Thickens the rules on the low end." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }

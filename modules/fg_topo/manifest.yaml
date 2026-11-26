@@ -1,0 +1,79 @@
+name: "FG 04 Topo Scan"
+description: "Contour lines over drifting terrain across the 26 m, lit by a survey sweep that leaves a decaying trail. Bass drives the relief."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 04 from the FairGround look book.
+#
+# Contours are drawn the way a contour SHOULD be drawn: the line width is
+# derived from the terrain's own gradient, so every line comes out the same
+# couple of pixels wide whether it crosses a cliff or a plain. The naive
+# version - thresholding frac(h / step) - gives lines that are hairlines on
+# steep ground and fat bands on flat ground, which is the single thing that
+# makes a contour plot look like a shader instead of a map.
+#
+# Compute shaders have NO quad derivatives, so fwidth() is not available here.
+# The gradient is taken by explicit finite differences, two extra samples of the
+# height field, which is also more honest: the width then follows the TERRAIN's
+# slope rather than the screen's sampling rate.
+#
+# Index contours (every fifth line heavier) are how a real map is read, and on a
+# 26 m wall they are what gives the eye a scale to hold on to.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: relief,        display: "Relief",       group: "Terrain", type: float, min: 0.0, max: 4.0, default: 1.30, description: "Height range of the terrain, which is what sets how many contours cross the wall." }
+  - { name: terrain_scale, display: "Terrain Scale", group: "Terrain", type: float, min: 0.2, max: 12.0, default: 2.40, description: "Size of the landforms in wall heights. Small numbers are a few big hills across 26 m; large numbers are a crumpled sheet." }
+  - { name: terrain_aniso, display: "Stretch",      group: "Terrain", type: float, min: 0.05, max: 1.0, default: 0.85, description: "Squashes the terrain horizontally. Nearly round at 0.85: the reference's landforms are roughly circular, and hard stretching smeared them into bands. The wall gets its width from the number of landforms, not from stretching them." }
+  - { name: drift,         display: "Drift",        group: "Terrain", type: float, min: 0.0, max: 2.0, default: 0.50, description: "The terrain itself creeps. Slow - a landscape that moves fast stops reading as ground.", description: "Rate the terrain itself evolves. At 0.10 this look was effectively STATIC: measured on exact 1/8 s frames its per-frame change was 0.013, which is the grain noise floor - the contours were not visibly moving at all. 0.50 puts the motion clearly above the floor while still reading as a slow survey rather than a churn. Scales with the show master." }
+  - { name: octaves,       display: "Detail",       group: "Terrain", type: float, min: 1.0, max: 6.0, default: 2.0, description: "Floored to an integer. Octaves of the height field. TWO: the reference's landforms are large and smooth, and every extra octave at a 0.012 contour step turns elegant nesting into wiggly mush. Shape comes from the domain warp instead." }
+
+  - { name: warp_amount,  display: "Warp",       group: "Terrain", type: float, min: 0.0, max: 2.0, default: 0.85, description: "Domain warp depth. This is where the shape comes from: it bends large smooth landforms into one another so the contours run sparse across the flats and bunch tightly on the slopes, which is the distribution the reference shows. Adding octaves instead just makes every line wiggle." }
+
+  - { name: contour_step,  display: "Contour Step", group: "Contours", type: float, min: 0.004, max: 0.5, default: 0.090, description: "Elevation between contours. Tuned against the output AFTER the camera chain, not the raw look: this is the densest look in the set, and lens scatter gives every one of its thousands of thin lines its own halo, which merge. At 0.068 the raw look measured a fine 31% coverage and then landed at 36.8% on the wall - the only look the camera chain pushed over budget. More edges scatter more light, so a line-dense look has to be sparser than its raw numbers suggest." }
+  - { name: index_every,   display: "Index Every",  group: "Contours", type: float, min: 2.0, max: 10.0, default: 8.0, description: "Every Nth contour is drawn in amber. Eight rather than five: with the step at 0.012 there are far more contours, and the reference's amber lines are sparse - a handful of ridgelines, not a regular stripe." }
+  - { name: line_weight,   display: "Line Weight (px)", group: "Contours", type: float, min: 0.5, max: 6.0, default: 1.3, description: "In PIXELS, and held there by the gradient-derived width. This is the parameter that the naive contour cannot offer at all." }
+  - { name: index_weight,  display: "Index Weight",  group: "Contours", type: float, min: 1.0, max: 4.0, default: 2.60, description: "Multiplier on the weight of an index contour. The reference's amber lines are about twice the thickness of the blue ones and clearly fewer." }
+
+  - { name: index_color,  display: "Index Colour", group: "Contours", type: color, default: [1.00, 0.56, 0.16], description: "Amber, for every Nth contour. On a chart the index lines carry the numbers, so they are the ones drawn in a different ink - and it is the only warm thing in this look, which is what keeps the blue reading as cold." }
+
+  - { name: scan_speed, display: "Scan Speed", group: "Scan", type: float, min: 0.0, max: 2.0, default: 0.0, description: "Wall widths per second. ZERO by default: the client's reference panel has no scan bar, so the sweep ships off and is there as an optional cue only." }
+  - { name: scan_width, display: "Scan Width", group: "Scan", type: float, min: 0.002, max: 0.2, default: 0.012, description: "Width of the sweep bar as a fraction of the 26 m - about 31 cm at the default." }
+  - { name: trail,      display: "Trail",      group: "Scan", type: float, min: 0.01, max: 1.0, default: 0.30, description: "How far behind the bar the contours stay lit, as a fraction of the width. The trail is what makes it read as a SCAN rather than as a bar moving over a static drawing." }
+  - { name: ahead,      display: "Ahead Level", group: "Scan", type: float, min: 0.0, max: 1.0, default: 1.0, description: "How visible the contours are in front of the sweep. 1.0 means the whole chart is drawn, which is the reference reading. The look book draws the WHOLE chart, so the sweep is a highlight passing over a map that is already there rather than a reveal that leaves most of the wall empty. Zero is the pure reveal if a cue ever wants it." }
+
+  - { name: sweep_gain, display: "Sweep Gain", group: "Scan", type: float, min: 0.0, max: 2.0, default: 0.0, description: "Brightness of the sweep bar itself. Zero by default, with Scan Speed, because the reference has no bar - both have to come up together for the cue to exist." }
+
+  - { name: ground_color,  display: "Ground",  group: "Colour", type: color, default: [0.02, 0.05, 0.13], description: "The paper. Deep navy, as in the look book - not near-black. A chart is read against a GROUND, and the navy is what makes the thin blue lines sit in a field rather than float on a void." }
+  - { name: contour_color, display: "Contour", group: "Colour", type: color, default: [0.30, 0.48, 0.78], description: "Pale blue, the minor contours. The look book draws this as a bathymetric chart, not as a survey plot - blue lines on navy with the index lines picked out warm." }
+  - { name: scan_color,    display: "Sweep",   group: "Colour", type: color, default: [0.80, 0.90, 1.00] }
+  - { name: output_gain,   display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: bass,        display: "Bass",        group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_relief, display: "Bass Relief", group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.55, description: "Pushes the relief, so the land rises on the low end and more contours cross the wall. The lines MOVE rather than brighten, which is the honest reading of a height change." }
+  - { name: kick,        display: "Kick",        group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_sweep,  display: "Kick Sweep",  group: "Audio", type: float, min: 0.0, max: 4.0, default: 1.50, description: "Flares the sweep bar on the hit." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }

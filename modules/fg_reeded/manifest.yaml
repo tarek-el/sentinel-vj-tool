@@ -1,0 +1,105 @@
+name: "FG 02 Reeded Glass"
+description: "Broad vertical pools of light behind a fine fluted pane across the 26 m wall, cold white with warm at one end. Each flute carries a squeezed sliver of what is behind it."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 02 from the FairGround look book.
+#
+# The beams pass runs at FULL resolution, unlike look 01's quarter-scale colour
+# fields. Look 01 is nothing but low frequencies and the bilinear upsample does
+# its blurring for free; a beam is the opposite - a hard-edged shaft whose whole
+# character is its edge, and the ribs then compress that edge further. Half-scale
+# beams came out of the glass as soft bands.
+#
+# The glass does two things, and both are needed before it reads as fluted:
+#
+#   DISPLACE  a sawtooth across each rib (fgReedOffset), dispersed per channel.
+#   MAGNIFY   each rib is a half-cylinder lens, so it images a swath WIDER than
+#             itself into its own width. That is what gives fluted glass its
+#             repeated, squeezed slivers of whatever is behind. Displacement
+#             alone just looks like a wobble.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: beam_count, display: "Beams", group: "Beams", type: float, min: 1.0, max: 9.0, default: 5.0, description: "Floored to an integer. Five pools across 26 m, every 5.2 m, which is the spacing the look book draws - wide enough that they overlap into a continuous field rather than sitting as separate spots." }
+  - { name: beam_spread, display: "Spread", group: "Beams", type: float, min: 0.2, max: 1.4, default: 1.0, description: "How far across the wall the emitters sit. Above 1.0 the outer beams start off the ends, so the wall catches only their middles." }
+  - { name: beam_width, display: "Beam Width", group: "Beams", type: float, min: 0.02, max: 3.0, default: 0.55, description: "Pool width in wall heights. Narrowed: at 1.3 the pools overlapped everywhere and every flute was lit, where the reference has BLACK flutes next to white-hot ones. Formerly broad because the look book's pools are several metres across and overlap, which is what makes the rib field read as one lit pane instead of as separate lamps behind slats." }
+  - { name: beam_core,  display: "Core",       group: "Beams", type: float, min: 0.1, max: 1.0, default: 0.42, description: "Width of the hot centre as a fraction of the pool. A pool with no core is a smudge; the core is what makes it read as light rather than as paint." }
+  - { name: beam_atten, display: "Falloff",    group: "Beams", type: float, min: 0.0, max: 3.0, default: 0.55, description: "How fast each pool fades DOWN the wall. Light enters from above, so this gradient is what tells the eye the source is up there rather than behind." }
+  - { name: beam_haze,  display: "Haze Grain", group: "Beams", type: float, min: 0.0, max: 1.0, default: 0.35, description: "Variation along each shaft from the haze it is travelling through. At zero the beams are clean gradients and read as CG." }
+
+  - { name: swing,       display: "Swing",       group: "Motion", type: float, min: 0.0, max: 1.0, default: 0.22, description: "How far each pool wanders sideways, in wall heights. They wander rather than sweep: a travelling fan is never balanced across the wall, and this one has to look composed at every moment." }
+  - { name: swing_speed, display: "Swing Speed", group: "Motion", type: float, min: 0.0, max: 2.0, default: 0.22 }
+  - { name: beam_tilt,   display: "Tilt",        group: "Motion", type: float, min: -1.0, max: 1.0, default: 0.12, description: "Leans the pools off plumb. Deliberately small - past about 0.2 they stop reading as light standing behind glass and start reading as raking beams, which is the version the look book is NOT." }
+  - { name: ground_color, display: "Field Colour", group: "Colour", type: color, default: [0.05, 0.11, 0.26], description: "The lit blue pane itself. The look book's panel is never black: it is a deep blue wall with brighter pools on it, and starting from black is what made the first build read as beams in a void." }
+  - { name: ground_gain,  display: "Field Gain",  group: "Colour", type: float, min: 0.0, max: 2.0, default: 0.55 }
+
+  - { name: travel,        display: "Travel",        group: "Motion", type: float, min: -1.0, max: 1.0, default: 0.035, description: "Pools travel ALONG the wall, in wall widths per second, wrapping at both ends. Signed, so negative runs the other way. This is the pass-by reading - light going past behind a fluted window - and it is the one motion that makes a 26 m strip feel like it continues past both ends. Separate from Swing on purpose: Swing keeps each pool near its home so the wall stays balanced, Travel deliberately does not. The reeded look shipped with every motion AMOUNT at zero while all six of its clocks ran, so the animation options existed and drove nothing - measured on exact frames it was static at the grain floor. These are the defaults that make it move out of the box; zero still switches each off independently." }
+  - { name: pane_slide,    display: "Pane Slide",    group: "Motion", type: float, min: -1.0, max: 1.0, default: 0.0, description: "The GLASS ITSELF travels, in wall widths per second, while the light behind it stays put. Each flute re-images as it passes, so the structure slides over a stationary picture - the shimmer of a sliding shower screen, and the one motion here that reads unmistakably as glass rather than as slats. Try it against Travel at the opposite sign." }
+  - { name: breathe_amount, display: "Depth Breathe", group: "Motion", type: float, min: 0.0, max: 0.8, default: 0.30, description: "Oscillates the lens magnification, so the swath each flute images widens and narrows and the scene behind appears to advance and recede. Nothing else in this show has depth that moves. Past about 0.4 the flutes start to read as zooming rather than breathing. The reeded look shipped with every motion AMOUNT at zero while all six of its clocks ran, so the animation options existed and drove nothing - measured on exact frames it was static at the grain floor. These are the defaults that make it move out of the box; zero still switches each off independently." }
+  - { name: breathe_rate,  display: "Breathe Rate",  group: "Motion", type: float, min: 0.0, max: 2.0, default: 0.18, description: "Cycles per second for the breathe. Slow: this is the motion that most rewards patience." }
+  - { name: chase_amount,  display: "Chase",         group: "Motion", type: float, min: 0.0, max: 3.0, default: 0.85, description: "Brightens flutes in sequence along the wall. Not a property of glass at all - but the wall is 26 m of ready-made vertical slats, and a chase down them is the most obvious good idea on it. Drive Kick Flare with it for a chase that punches on the beat. The reeded look shipped with every motion AMOUNT at zero while all six of its clocks ran, so the animation options existed and drove nothing - measured on exact frames it was static at the grain floor. These are the defaults that make it move out of the box; zero still switches each off independently." }
+  - { name: chase_speed,   display: "Chase Speed",   group: "Motion", type: float, min: -4.0, max: 4.0, default: 0.65, description: "Wall widths per second, signed. The chase is measured in FLUTES and wrapped, so it runs off one end and arrives at the other without a seam." }
+  - { name: chase_width,   display: "Chase Width",   group: "Motion", type: float, min: 0.5, max: 24.0, default: 3.0, description: "Width of the chase head, in flutes." }
+  - { name: chase_tail,    display: "Chase Tail",    group: "Motion", type: float, min: 0.01, max: 1.0, default: 0.12, description: "Length of the trail behind the head, as a fraction of the wall. Without a tail the chase reads as a blinking band rather than as something travelling." }
+  - { name: ripple_amount, display: "Ripple",        group: "Motion", type: float, min: 0.0, max: 2.0, default: 0.18, description: "A wave travelling through the rib phase, bending the flute boundaries themselves. Scaled per FLUTE rather than per wall, so the number means the same thing at 20 ribs as at 200. Cast glass is never perfectly straight, and at a low amount this reads as the pane being handmade. The reeded look shipped with every motion AMOUNT at zero while all six of its clocks ran, so the animation options existed and drove nothing - measured on exact frames it was static at the grain floor. These are the defaults that make it move out of the box; zero still switches each off independently." }
+  - { name: ripple_freq,   display: "Ripple Length", group: "Motion", type: float, min: 0.2, max: 12.0, default: 2.2, description: "Wavelengths across the full 26 m." }
+  - { name: ripple_speed,  display: "Ripple Speed",  group: "Motion", type: float, min: -3.0, max: 3.0, default: 0.4 }
+  - { name: streak_sweep,  display: "Streak Sweep",  group: "Motion", type: float, min: -2.0, max: 2.0, default: 0.0, description: "Carries the two diagonal refraction streaks across the wall and wraps them. At zero they still drift on their own slow unrest rather than freezing." }
+
+  - { name: beam_color, display: "Beam Colour", group: "Colour", type: color, default: [0.80, 0.90, 1.00], description: "Cold white, the colour of a discharge source through haze - most of the wall." }
+  - { name: beam_warm,  display: "Alternate",   group: "Colour", type: color, default: [1.00, 0.72, 0.38], description: "Every second pool takes this, so the wall has two temperatures on it as the look book does. Set it equal to Beam Colour for a single-temperature pane." }
+  - { name: beam_gain,  display: "Beam Gain",   group: "Colour", type: float, min: 0.0, max: 4.0, default: 0.72, description: "Pulled below 1.0 deliberately. At 1.0 the pane is brighter than the look book draws it, and on a 26 m wall at close range that is the difference between a lit surface and a light source." }
+
+  - { name: streak_gain,  display: "Streaks",      group: "Glass", type: float, min: 0.0, max: 2.0, default: 0.65, description: "Two bright diagonals smearing across the flutes. They are a reflection sliding over the glass at an angle to the ribs - the only element in the reference panel that crosses the rib structure instead of lying along it, which is exactly why it reads as glass and not as slats." }
+  - { name: streak_x,     display: "Streak X",     group: "Glass", type: float, min: 0.0, max: 1.0, default: 0.55 }
+  - { name: streak_lean,  display: "Streak Lean",  group: "Glass", type: float, min: 0.0, max: 3.0, default: 1.30, description: "How far the streak leans off vertical. It has to cut across several flutes to read." }
+  - { name: streak_width, display: "Streak Width", group: "Glass", type: float, min: 0.01, max: 0.5, default: 0.085 }
+  - { name: dot_gain,     display: "Bokeh",        group: "Glass", type: float, min: 0.0, max: 2.0, default: 0.40, description: "Small round out-of-focus highlights, something bright far behind the pane. Round rather than flute-shaped, because at that distance the ribs no longer resolve them." }
+  - { name: dot_size,     display: "Bokeh Size",   group: "Glass", type: float, min: 0.005, max: 0.2, default: 0.030 }
+
+  - { name: ribs,        display: "Ribs",        group: "Glass", type: float, min: 8.0, max: 256.0, default: 79.0, description: "Rib count across the full 26 m. 79 is a 33 cm flute, measured straight off the reference panel. Measured against 64 and 150: 64 reads as a graphic comb, 150 as real glass but it starts eating the shafts, and 120 keeps the beams legible while the flutes are unmistakable. A real 25 mm fluted panel would be 1040 ribs, which is 5 px each: below roughly 30 px per rib the seam speculars alias against the 4.63 mm pitch and the wall sparkles." }
+  - { name: rib_mag,     display: "Rib Lens",    group: "Glass", type: float, min: 1.0, max: 6.0, default: 4.2, description: "How wide a swath each rib images into its own width. High: this is what makes NEIGHBOURING flutes differ, and flute-to-flute contrast is the whole look - the reference runs each flute anywhere from black to white-hot. 1.0 is flat glass with a wobble; this is the parameter that makes it fluted." }
+  - { name: reed_amount, display: "Reed Bend",   group: "Glass", type: float, min: 0.0, max: 0.04, default: 0.010, description: "Sawtooth displacement in UV. Small numbers: at 5616 px wide, 0.010 is already ~56 px of travel." }
+  - { name: dispersion,  display: "Dispersion",  group: "Glass", type: float, min: 0.0, max: 0.6, default: 0.18, description: "Per-channel scaling of the displacement. 0 is a plain smear; this is what makes it read as glass rather than a lens flare." }
+  - { name: seam_gain,   display: "Seam Catch",  group: "Glass", type: float, min: 0.0, max: 3.0, default: 0.75, description: "How DARK the hairline where two flutes meet. I had this inverted as a bright specular; the seam is the steepest part of the surface, so it refracts light away from the viewer. Scaled by the light actually behind each seam, so a dark rib does not get a bright edge - that is the difference between a specular and a drawn-on grid." }
+  - { name: seam_sharp,  display: "Seam Sharpness", group: "Glass", type: float, min: 1.0, max: 40.0, default: 14.0 }
+  - { name: output_gain, display: "Output Gain", group: "Glass", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick,       display: "Kick",       group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_flare, display: "Kick Flare", group: "Audio", type: float, min: 0.0, max: 3.0, default: 0.9, description: "Lifts the beam cores on the hit. Unlike look 01 this look DOES punch the brightness, because a hard-edged shaft can take it where a soft wash cannot." }
+  - { name: bass,       display: "Bass",       group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_flex,  display: "Bass Flex",  group: "Audio", type: float, min: 0.0, max: 3.0, default: 0.7, description: "Lifts the reed bend, so the glass itself flexes with the low end." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 2, persistent: true }
+  - { name: bm, format: RGBA16F, persistent: false }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: beams
+    shader: beams.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+    output: "buffer:bm"
+
+  - name: reed
+    shader: reed.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:bm" }
+      - { slot: 1, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: reed }

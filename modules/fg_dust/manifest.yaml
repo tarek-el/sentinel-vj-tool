@@ -1,0 +1,78 @@
+name: "FG 06 Dust Storm"
+description: "Three layers of wind-stretched dust crossing the 26 m at different speeds, with gusts that white the wall out. Bass drives the density."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 06 from the FairGround look book, which notes: "redo the noise scale".
+#
+# So the scales here are in METRES OF WALL, not in frequency numbers. The wall
+# is 26 m by 2 m, y spans one unit, so one unit is 2 m and a layer whose cells
+# are S metres across runs at 2/S cycles per unit. The three defaults are 9 m,
+# 3.2 m and 0.85 m, chosen against the room rather than against the texture:
+#
+#   9 m    one or two masses across the whole wall - the body of the storm.
+#   3.2 m  the clumps you can see moving.
+#   0.85 m streaks near the camera. At 4.63 mm pitch this is about 180 px, so it
+#          is still well clear of the point where dust turns into dither.
+#
+# Dust is an EXTINCTION medium, so the colour comes from optical depth and not
+# from a palette lookup: thin dust is deep ochre, thick dust goes pale and
+# desaturated because it is forward-scattering the light rather than absorbing
+# it. That ramp is why this reads as air full of sand instead of as brown noise.
+#
+# The layers travel at different speeds - far slowest - which is parallax, and
+# it is the only cue that makes a flat noise field read as depth.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: scale_far,  display: "Far Cells (m)",  group: "Layers", type: float, min: 1.0, max: 30.0, default: 9.00, description: "Cell size of the slow background mass, in metres across the 26 m wall." }
+  - { name: scale_mid,  display: "Mid Cells (m)",  group: "Layers", type: float, min: 0.5, max: 12.0, default: 3.20, description: "The clumps you can actually see moving." }
+  - { name: scale_near, display: "Near Cells (m)", group: "Layers", type: float, min: 0.1, max: 4.0,  default: 0.45, description: "Streaks close to the camera. Finer than my first reading: the book's near layer is a fine filamentary texture, not clumps. Below about 0.2 m this lands near the 4.63 mm pitch and the dust turns into dither." }
+  - { name: aniso,      display: "Wind Stretch",   group: "Layers", type: float, min: 0.02, max: 1.0, default: 0.09, description: "Cell HEIGHT as a fraction of cell width. At 0.09 the 9 m layer is 9 m by 0.8 m, so the masses are drawn into long filaments rather than clumps - which is what the look book's panel shows and what wind actually does to dust: wind-driven dust is drawn out along the wind, and round cells are the one thing that makes a dust shader read as fog instead. It divides the Y frequency rather than scaling X, so the metre figures above stay true." }
+  - { name: speed,      display: "Wind Speed",     group: "Layers", type: float, min: 0.0, max: 4.0,  default: 0.85, description: "Base travel rate. The far layer runs at a quarter of this and the near layer at twice it, which is the parallax." }
+  - { name: detail,     display: "Detail",         group: "Layers", type: float, min: 1.0, max: 6.0,  default: 5.0, description: "Floored to an integer. Octaves per layer. Five, because the book's dust has structure at every scale down to the pitch." }
+
+  - { name: density,    display: "Density",    group: "Storm", type: float, min: 0.0, max: 4.0, default: 1.05, description: "Optical depth multiplier. Around 1.0 the wall is clumped dust with clear gaps between the masses; past about 2 it is a white-out. Measured after the density field was centred - before that the wall went uniformly opaque at any setting above about 0.4." }
+  - { name: gust_rate,  display: "Gust Rate",  group: "Storm", type: float, min: 0.0, max: 2.0, default: 0.22, description: "How often a gust front crosses. A gust is a travelling density envelope, not a brightness pump: it arrives from one end and leaves at the other." }
+  - { name: gust_depth, display: "Gust Depth", group: "Storm", type: float, min: 0.0, max: 2.0, default: 0.85, description: "How much a gust adds to the density. At full depth the wall whites out as the front passes and clears behind it." }
+  - { name: light_side, display: "Light Side", group: "Storm", type: float, min: -1.0, max: 1.0, default: 0.65, description: "Which end the sun is behind. Dust is strongly forward-scattering, so the end nearer the light is brighter AND paler, and that gradient is most of the depth in the image." }
+
+  - { name: dens_floor, display: "Density Floor", group: "Storm", type: float, min: 0.0, max: 1.5, default: 0.06, description: "Minimum optical depth anywhere on the wall. The REFERENCE panel has no black in it - a storm fills the air - and 0.42 reproduced that faithfully, lighting 100% of the wall. The brief for this show overrides the reference: a bright 26 m wall wants lit AREAS against dark, not an evenly loaded field. So this is now a whisper of haze for depth, and the beam and filaments carry the look. Put it back to 0.42 for the reference reading." }
+  - { name: filaments,  display: "Filaments",     group: "Storm", type: float, min: 0.0, max: 2.0, default: 0.65, description: "Thin bright streaks of grain caught in the light, 1-3 px tall and metres long. This is the reference's whole texture, and it has to be its own term at its own scale: a smooth density field cannot make streaks this much finer than its own masses." }
+  - { name: core_gain,  display: "Sun Core",      group: "Storm", type: float, min: 0.0, max: 3.0, default: 0.85, description: "The sun burning through the storm. The reference puts a hot white-amber core at about 0.70 across, and without it the panel has no focus." }
+  - { name: core_x,     display: "Core X",        group: "Storm", type: float, min: 0.0, max: 1.0, default: 0.70 }
+  - { name: core_y,     display: "Core Y",        group: "Storm", type: float, min: -0.5, max: 0.5, default: 0.05 }
+  - { name: core_size,  display: "Core Size",     group: "Storm", type: float, min: 0.02, max: 1.0, default: 0.30 }
+
+  - { name: dust_thin,  display: "Thin Dust",  group: "Colour", type: color, default: [0.46, 0.17, 0.03], description: "Deep ochre, more saturated than my first reading: the look book's panel is a strong orange, and a desaturated thin end turns the whole wall brown." }
+  - { name: dust_thick, display: "Thick Dust", group: "Colour", type: color, default: [1.00, 0.55, 0.15], description: "Hot saturated orange. Measured against the reference, whose saturation is 0.87 where mine came out at 0.48 - a pale tan at half opacity turns the whole wall khaki: dust so dense it is scattering the light forward rather than absorbing it. The two together are the whole palette." }
+  - { name: output_gain, display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: bass,         display: "Bass",         group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_density, display: "Bass Density", group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.60, description: "Thickens the air on the low end. Density rather than brightness, so the wall gets HEAVIER instead of louder." }
+  - { name: kick,         display: "Kick",         group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_gust,    display: "Kick Gust",    group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.45, description: "Punches the gust envelope on the hit, so the front surges forward in steps with the track." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }

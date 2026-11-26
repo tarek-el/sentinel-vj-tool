@@ -1,0 +1,70 @@
+name: "FG 05 Caustics"
+description: "Water caustics across the 26 m, from the real refraction map rather than from noise. Bass drives the chop."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 05 from the FairGround look book.
+#
+# This is the actual optics, not a noise field with a bright threshold on it.
+#
+#   A wave surface h(x) refracts a vertical ray sideways in proportion to the
+#   SLOPE of the surface, so light lands at R(x) = x + k * grad(h). The pool
+#   floor gets bright where that map COMPRESSES area and dark where it spreads
+#   it, and the brightness is 1 / |det J| of the map. Where the map folds, det
+#   passes through zero and you get the thin bright line that is a caustic.
+#
+# So the shader needs the Hessian of h, which is why the wave field is a sum of
+# ANALYTIC sinusoids rather than fbm: the gradient and the second derivatives
+# come out exactly and for free. A noise height field would need nine samples
+# per pixel of finite differences to get the same thing approximately.
+#
+# Dispersion is a different refraction constant per channel - which is what
+# water actually does, and why real caustic lines are fringed.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: wave_count, display: "Waves",      group: "Water", type: float, min: 2.0, max: 7.0, default: 6.0, description: "Floored to an integer. Each wave is one sinusoid on a frequency ladder; five is enough to stop the pattern reading as a weave and few enough to stay crisp." }
+  - { name: wave_scale, display: "Wave Scale", group: "Water", type: float, min: 1.0, max: 40.0, default: 3.3, description: "Base spatial frequency in wall heights. Measured three times: at 7 the folds came out a pixel wide and broke into a dotted line, 4.5 gave 40 cm cells that still read as a wire net, and 2.9 gives roughly 65 cm cells - which is the size the look book draws, and big enough for the fold to have a soft inside as well as an edge. The ladder multiplies up from here, so this sets the size of the largest cells." }
+  - { name: wave_speed, display: "Wave Speed", group: "Water", type: float, min: 0.0, max: 3.0, default: 0.55, description: "Each wave travels at its own rate, scaled by its own frequency the way real deep-water waves do - short waves move slower, which is what keeps the pattern churning instead of sliding." }
+  - { name: chop,       display: "Chop",       group: "Water", type: float, min: 0.0, max: 0.3, default: 0.105, description: "Wave amplitude. Past about 0.15 the refraction map folds everywhere at once and the caustics turn into a bright mess - which is also what a pool looks like when somebody dives in." }
+  - { name: aniso,      display: "Stretch",    group: "Water", type: float, min: 0.1, max: 1.0, default: 0.82, description: "Squashes wave directions toward the horizontal. Nearly round at 0.82: the look book's cells are roughly circular, and hard stretching turned them into diagonal ribbons. On a 13:1 wall an isotropic swell reads as a narrow band of churn; stretched, the cells draw out along the wall." }
+
+  - { name: focus,      display: "Focus",      group: "Caustics", type: float, min: 0.0, max: 3.0, default: 1.00, description: "The refraction constant: how far a given slope throws the light. This is depth, physically - a deeper floor is further from the surface, so the same wave focuses harder." }
+  - { name: sharpness,  display: "Sharpness",  group: "Caustics", type: float, min: 0.5, max: 6.0, default: 1.00, description: "Contrast on the fold. Low is a soft dappling, high is the hard filigree you get in shallow bright water." }
+  - { name: dispersion, display: "Dispersion", group: "Caustics", type: float, min: 0.0, max: 0.4, default: 0.03, description: "Per-channel refraction constant. Kept small because a fringe on a one-pixel line is just speckle - it only reads once the folds have width. Water disperses, which is why a real caustic line has a coloured edge; at 0 the net is monochrome and reads as a projected gobo." }
+  - { name: bloom,        display: "Scatter Bloom", group: "Caustics", type: float, min: 0.0, max: 2.0, default: 0.45, description: "The soft glow around every fold: a fold is concentrated light sitting IN water, and water scatters. Computed from the same determinant with a much larger epsilon, so the halo is the same geometry at a wider tolerance. At 0 the net is a wire diagram on black. Pulled back to 0.32 after seeing it on the virtual wall: the reference's cell interiors are near-black, and a bloom that fills them is what blew the panel out." }
+  - { name: caustic_gain, display: "Caustic Gain", group: "Caustics", type: float, min: 0.0, max: 4.0, default: 1.25 }
+
+  - { name: water_color,   display: "Water",   group: "Colour", type: color, default: [0.22, 0.10, 0.02], description: "The lit floor between the caustics. Deep amber: the look book renders this look as warm gold on near-black, not as a swimming pool. Teal was my reading before the book turned up and it was wrong." }
+  - { name: caustic_color, display: "Caustic", group: "Colour", type: color, default: [1.00, 0.78, 0.40], description: "The fold itself, warm gold. A caustic is the same light as the water, concentrated - so it goes toward white rather than toward a different hue." }
+  - { name: floor_gain,    display: "Floor",   group: "Colour", type: float, min: 0.0, max: 2.0, default: 0.16, description: "How much light reaches the floor away from any fold. Zero puts the caustics on black, which reads as projection rather than as water." }
+  - { name: output_gain,   display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: bass,      display: "Bass",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_chop, display: "Bass Chop", group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.75, description: "Drives the chop, so the surface roughens on the low end and the net tightens with it. Amplitude rather than brightness: the caustics get busier, not louder." }
+  - { name: kick,      display: "Kick",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_focus, display: "Kick Focus", group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.40, description: "Pushes Focus on the hit, which snaps the folds tighter for a frame or two - the floor appears to drop away and come back." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }

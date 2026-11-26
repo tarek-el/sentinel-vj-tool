@@ -1,0 +1,85 @@
+name: "FG 10 Eclipse"
+description: "A bright amber sun embers down to dark red as the moon crosses the 26 m wall, pearly corona at totality. The hero moment."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 10 from the FairGround look book. Totality sits at 66 % of the wall
+# width so the discs clear the DJ, who stands at the lower centre.
+#
+# Coverage is real circle-circle overlap AREA rather than centre distance. That
+# is what makes the glow and the haze dim correctly: at first contact the centres
+# are already a full diameter apart but almost none of the photosphere is hidden,
+# and a distance-based fade would have dimmed the sun far too early.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: play,    display: "Play",    group: "Run", type: bool,  default: true, flags: button, description: "Advance the run clock. Off holds the discs wherever they are." }
+  - { name: restart, display: "Restart", group: "Run", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Hold above 0.5 to send the run back to the start. A float, not a button, because button parameters always read 1.0 in HLSL and cannot express a press." }
+  - { name: run_seconds, display: "Run Length (s)", group: "Run", type: float, min: 2.0, max: 240.0, default: 90.0, description: "THE WHOLE RUN, start to totality, in seconds, at master speed 1.0. Not a speed multiplier: set the time the eclipse is supposed to take and every phase inside it rescales. The run is a phase accumulator, so changing this mid-run bends the remainder rather than jumping. Totality HOLDS here until Moon Off releases it, and Corona Life is what keeps the hold alive. 11.6 was a value left over from a tuning sweep and it made the look a twelve-second event followed by a still frame, which on a 26 m centrepiece is almost certainly not what you want. 90 s lets the partial-to-totality arc play across a track while still landing inside one. Shorten it to use the look as a stinger." }
+  - { name: moon_off, display: "Moon Off (drop)", group: "Run", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Slides the moon back the way it came and lets the sun blaze out. The drop trigger." }
+  - { name: manual,   display: "Manual Scrub", group: "Run", type: bool, default: false, description: "Ignore the clock and drive the run from Progress instead, for cueing and for rehearsal." }
+  - { name: progress, display: "Progress", group: "Run", type: float, min: 0.0, max: 1.0, default: 0.0, show_when: { manual: true } }
+
+  - { name: contact_frac, display: "Contact At", group: "Timing", type: float, min: 0.05, max: 0.95, default: 0.483, description: "Where first contact falls inside the run, as a fraction of Run Length. A FRACTION rather than a second count so that changing the run length cannot push first contact past the end of the eclipse: 0.483 is the measured 5.6 s of an 11.6 s run. Travel is fast up to here and drops sharply after it, and the partial phase is everything between here and 1.0." }
+  - { name: totality_x, display: "Totality X",   group: "Timing", type: float, min: 0.0, max: 1.0, default: 0.50, description: "Where on the wall totality happens, as a fraction of width. CENTRED: the two discs travel equal distances from the ends and meet in the middle, which is the symmetrical read and makes the hero moment the centre of the room. It was 0.66 to clear the DJ, who stands at the lower centre - if the deck position turns out to matter on the day, that is the number to go back to." }
+
+  - { name: disc_scale,   display: "Sun Size",      group: "Discs", type: float, min: 0.3, max: 3.0, default: 1.62, description: "Sun diameter as a fraction of the 2 m wall height. ABOVE 1.0 on purpose, measured off the reference: its disc is at least 3.2 m across, so the limb runs off the top and the bottom of the strip. A disc that fits inside the 2 m with margin reads as a logo on a banner; one that overflows reads as something enormous and close. Below 1.0 the disc fits with margin; above 1.0 it is cropped top and bottom and reads monumental. The look book left this open - this is the fitted reading." }
+  - { name: moon_oversize, display: "Moon Oversize", group: "Discs", type: float, min: 1.0, max: 1.2, default: 1.025, description: "Moon radius relative to the sun. Above 1.0 so totality is complete rather than annular." }
+  - { name: sun_color, display: "Sun Colour", group: "Discs", type: color, default: [1.00, 0.52, 0.13], description: "The UNECLIPSED disc, which is the one moment the whole sun is on the wall. Bright amber rather than the dark red it was: a sun at full strength through dust reads hot, and opening on the ember it is supposed to become later threw away the only wide shot in the run." }
+  - { name: sun_ember, display: "Ember Colour", group: "Discs", type: color, default: [0.44, 0.05, 0.015], description: "What the disc becomes as the moon covers it. The look book's dark red, now arriving where it belongs. Set this equal to Sun Colour to hold the amber all the way to totality." }
+  - { name: ember_shift, display: "Ember Shift", group: "Discs", type: float, min: 0.0, max: 1.0, default: 0.80, description: "How far toward the ember the disc travels as coverage grows. Physically honest as well as dramatic: a crescent is all limb, and the limb of a star is its coolest, reddest part." }
+  - { name: sun_gain,  display: "Sun Gain",   group: "Discs", type: float, min: 0.0, max: 4.0, default: 2.10, description: "Above 1.0 ON PURPOSE. The core is meant to clip - an uneclipsed sun overexposes anything pointed at it, and a disc that sits politely inside the range reads as a paper circle. Pull it down for a hazier, flatter sun." }
+  - { name: core_white, display: "Core Bleach", group: "Discs", type: float, min: 0.0, max: 1.0, default: 0.55, description: "How far the overexposed centre bleaches toward white while the limb stays amber. This is an EXPOSURE effect, not a temperature one: the sun has much the same spectrum across its face, and what you are seeing is the top of the range clipping from the middle outward." }
+  - { name: moon_gain, display: "Moon Gain",  group: "Discs", type: float, min: 0.0, max: 4.0, default: 1.0, description: "The moon is a 1-2 % grey disc with a cold rim. Raising this past about 2 stops it reading as a hole in the sky." }
+  - { name: moon_rim,  display: "Moon Rim",   group: "Discs", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Strength of the cold rim during the approach. The brief is 'barely there', so this is deliberately low: raise it if the moon vanishes entirely on a wall dimmed to 10-20 %." }
+  - { name: granulation, display: "Granulation", group: "Discs", type: float, min: 0.0, max: 0.6, default: 0.16, description: "Convective mottling on the photosphere, at two scales, in SUN-LOCAL coordinates so the cells travel with the surface instead of the disc sliding through a fixed noise field. Fades toward the limb, where the line of sight crosses the cells sideways. Still restrained: at 4.63 mm and 10-20 % brightness anything stronger reads as noise rather than surface." }
+  - { name: spot_gain,   display: "Sunspots",    group: "Discs", type: float, min: 0.0, max: 1.5, default: 1.0, description: "Three sunspot groups with umbra, penumbra and a ragged edge, plus the bright faculae network near the limb. The disc spends most of the run as a plain crescent, and a featureless crescent reads as a red gel however good the limb darkening is. The largest group is about 0.17 of a disc diameter, roughly 32 px of the 432, so it survives the wall. Zero for a clean quiet sun." }
+
+  - { name: corona_color,   display: "Corona Tint", group: "Corona", type: color, default: [1.00, 0.52, 0.20], description: "An overall TINT on a corona that is warm throughout. Measured against the reference, whose corona sits near 12 degrees of hue (deep red-orange) where mine was at 24 (orange-amber): warm at the collar, faintly cool out in the streamers. Near-white is the physical answer to the look book's open question - the corona is scattered photospheric light, and the amber it had before (1.00, 0.62, 0.26) was the main reason totality read as a sunburst graphic rather than an eclipse. Set it back to amber if the set wants the graphic." }
+  - { name: corona_gain,    display: "Corona Gain",    group: "Corona", type: float, min: 0.0, max: 4.0, default: 1.0 }
+  - { name: corona_life, display: "Corona Life", group: "Corona", type: float, min: 0.0, max: 6.0, default: 3.0, description: "Rate the corona structure and the surface granulation evolve. This matters most AFTER the run finishes: the discs clamp at totality and stop, and this clock is then the only thing still moving in the frame. At the original rates a filmstrip of the hold was indistinguishable from a still - the module promised a breathing corona and delivered a frozen one. Also scales with the show master, so a frozen eclipse at master 0 stays frozen." }
+  - { name: corona_reach,   display: "Corona Reach",   group: "Corona", type: float, min: 0.05, max: 3.0, default: 0.85, description: "How far the streamers extend, in moon radii." }
+  - { name: corona_breathe, display: "Corona Breathe", group: "Corona", type: float, min: 0.0, max: 2.0, default: 0.45, description: "How hard the streamers swell on the Bass input." }
+  - { name: corona_fringe,  display: "Rim Fringing",   group: "Corona", type: float, min: 0.0, max: 0.25, default: 0.055, description: "Per-channel radial scale about the centre: red reaches further than blue, giving the rim its red/blue fringe." }
+  - { name: corona_tilt,    display: "Magnetic Tilt",  group: "Corona", type: float, min: -90.0, max: 90.0, default: 18.0, description: "Degrees from horizontal for the dipole's equatorial axis. Streamers crowd this axis and short fine plumes fill the poles at right angles to it. The asymmetry is most of what separates a corona from a star logo, so it is deliberately off-horizontal: at 0 the streamers run straight along the wall and the structure stops reading as a sphere seen edge-on." }
+
+  - { name: diamond_gain,   display: "Diamond Ring",   group: "Corona", type: float, min: 0.0, max: 8.0, default: 3.0, description: "The hot point that flares at the last sliver of limb, between 93 and 100 % covered." }
+  - { name: beads_gain,     display: "Baily's Beads",  group: "Corona", type: float, min: 0.0, max: 4.0, default: 1.2, description: "The last light through the lunar valleys, broken into discrete points along the limb instead of fading evenly. Shares the diamond ring's window." }
+  - { name: chromo_gain,    display: "Chromosphere",   group: "Corona", type: float, min: 0.0, max: 3.0, default: 1.0, description: "The pink H-alpha flash at second and third contact: a 1 %-thick arc hugging the limb on the side the sun is leaving. Closes before totality, because a 2.5 % oversize moon really does cover it." }
+  - { name: prom_gain,      display: "Prominences",    group: "Corona", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Three H-alpha loops standing off the limb, up from 93 % covered and held through the whole of totality. At 4.63 mm pitch the largest is about 13 px tall, so this is the one small detail on the wall worth keeping: it is the difference between a lit ring and a star with a hole in it." }
+
+  - { name: glow_gain,  display: "Glow",  group: "Atmosphere", type: float, min: 0.0, max: 2.0, default: 0.42, description: "Tight halo on the sun. Dims with the uncovered fraction." }
+  - { name: dust,       display: "Dust",  group: "Atmosphere", type: float, min: 0.0, max: 1.0, default: 0.45, description: "Airborne dust between the sun and the room. It softens the limb a few pixels and adds the broad forward-scattered halo that a hard vacuum does not have - the difference between a sun in space and a sun over a desert. Zero gives the astronomical read back." }
+  - { name: glow_reach, display: "Glow Reach", group: "Atmosphere", type: float, min: 0.05, max: 2.0, default: 0.5 }
+  - { name: haze_gain,  display: "Ambient Haze", group: "Atmosphere", type: float, min: 0.0, max: 1.0, default: 0.160, description: "Broad wash either side of the discs, so the wall is not dead black during the approach. Also dims with the uncovered fraction." }
+
+  - { name: bass, display: "Bass", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive this from fg_bands/control_outputs/bass. Swells the corona streamers." }
+
+buffers:
+  # [0] (clock_seconds, prev_restart, held, -)
+  - { name: st, structured: true, element_size: 16, element_count: 1, persistent: true }
+
+passes:
+  - name: clock
+    shader: clock.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: render
+    shader: render.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: render }
+
+control_outputs:
+  - { name: run_time, buffer: st, element: 0, field_offset: 0, description: "Seconds into the run." }
+  - { name: held,     buffer: st, element: 0, field_offset: 8, description: "1 once the run has reached totality and is holding." }

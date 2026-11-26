@@ -1,0 +1,106 @@
+name: "FG Post"
+description: "Camera chain for the FairGround wall: lens scatter and halation, lateral chromatic aberration, optical low-pass, vignette, a sensor shoulder and signal-dependent sensor noise, then the encode to 8-bit for Spout."
+category: "FairGround"
+version: "2.0"
+mode: filter
+
+# EVERY LOOK READS AS A RECORDING, NOT A RENDERING.
+#
+# This node is the one place in the show where that can be done once and apply
+# to all twelve looks, because the whole graph funnels through it on its way to
+# the wall and to the preview.
+#
+# What makes an image read as photographed is not a grain overlay. It is that
+# the light went through GLASS and landed on a SENSOR, and each of those leaves
+# a specific, physical signature:
+#
+#   GLASS      scatters a fraction of all light into a broad halo (veiling
+#              glare); focuses each wavelength at a slightly different
+#              magnification (lateral chromatic aberration); passes less light
+#              at the edges of the field (vignetting); and cannot resolve
+#              arbitrarily fine detail (its MTF).
+#   FILM       additionally reflects light off the back of the base into the
+#              emulsion, warm because the red layer is deepest (halation).
+#   SENSOR     responds with a smooth shoulder rather than a cliff; carries a
+#              fixed read-noise floor in the blacks; and adds photon shot noise
+#              whose amplitude grows as the SQUARE ROOT of the signal.
+#
+# The passes run in that physical order, and the order is most of the effect.
+# Grain made in the sensor cannot be blurred by glass in front of it, so putting
+# the grain before the glare reads instantly as a filter stack.
+#
+# working_format is 16-bit so the whole chain stays in float; only the final
+# pass writes RGBA8, which is what goes to Spout.
+
+working_format: RGBA16F
+
+parameters:
+  - { name: camera, display: "Camera Amount", group: "Camera", type: float, min: 0.0, max: 1.5, default: 1.0, description: "Master for every lens and sensor artefact at once - scatter, aberration, softening, vignette, shoulder and weave all scale from here. At 0 the chain is a clean render with only level, gamma, lift and the noise floor; at 1 it is the tuned camera. Pull it down if a venue's own cameras start to fight the wall." }
+
+  - { name: glare_gain,  display: "Lens Scatter", group: "Lens", type: float, min: 0.0, max: 2.0, default: 0.38, description: "How much of the scattered light is added back. This is the single strongest cue that something was photographed: a rendered highlight stops at its own edge, while a real one veils the frame around it because glass scatters at every boundary." }
+  - { name: glare_spread, display: "Scatter Spread", group: "Lens", type: float, min: 0.05, max: 4.0, default: 1.30, description: "Width of the scatter kernel. The kernel is Lorentzian rather than Gaussian, so it keeps a long faint tail across the wall instead of stopping dead - that tail is what the eye reads as glass." }
+  - { name: glare_aniso, display: "Scatter Anisotropy", group: "Lens", type: float, min: 0.02, max: 1.0, default: 0.30, description: "Vertical spread as a fraction of horizontal. The wall is 13:1 and only 432 px tall, so an isotropic halo reaches the top and bottom edges and flattens into a band; pulling the vertical in keeps it a halo. It is also the anamorphic signature - a horizontal streak on a bright source." }
+  - { name: glare_curve, display: "Scatter Bias",  group: "Lens", type: float, min: 0.1, max: 4.0, default: 1.60, description: "How strongly the scatter favours bright areas. Deliberately a smooth power, never a threshold: a hard bright-pass gives the tell-tale look of bloom switching on at some level, which no lens does." }
+
+  - { name: halation,   display: "Halation",  group: "Lens", type: float, min: 0.0, max: 1.0, default: 0.45, description: "Tints the scatter toward the halation colour. On film, light passes the emulsion, reflects off the back of the base and re-exposes from behind; the red layer sits deepest, so the halo is warm. The orange bloom around a practical lamp in any film frame is this." }
+  - { name: halation_r, display: "Halation R", group: "Lens", type: float, min: 0.0, max: 2.0, default: 1.00 }
+  - { name: halation_g, display: "Halation G", group: "Lens", type: float, min: 0.0, max: 2.0, default: 0.42 }
+  - { name: halation_b, display: "Halation B", group: "Lens", type: float, min: 0.0, max: 2.0, default: 0.18 }
+
+  - { name: ca_amount, display: "Chromatic Aberration", group: "Lens", type: float, min: 0.0, max: 1.0, default: 0.16, description: "Lateral CA, as a percentage of frame magnification. Each channel is imaged at a slightly DIFFERENT SCALE, so the error is exactly zero on the optical axis and grows toward the edges - unlike the usual flat RGB offset, which reads as 3D glasses. On a 13:1 frame that puts the fringing on the far ends of the wall, which is where a real ultra-wide puts it." }
+  - { name: soften_px, display: "Optical Softness (px)", group: "Lens", type: float, min: 0.0, max: 2.0, default: 0.45, description: "Sub-pixel low-pass. Between the lens MTF, the optical low-pass filter and the demosaic, no camera resolves a single pixel; a render resolves every one of them and looks electronically crisp because of it." }
+  - { name: vignette,  display: "Vignette", group: "Lens", type: float, min: 0.0, max: 1.0, default: 0.22, description: "Falloff toward the edges of the field, following roughly the cos^4 law. Kept gentle: on a 26 m wall a heavy vignette just looks like the ends have failed." }
+  - { name: weave_px,  display: "Gate Weave (px)", group: "Lens", type: float, min: 0.0, max: 2.0, default: 0.35, description: "Sub-pixel wander between frames. A rendered frame is welded to the pixel grid; anything that physically moved film or a sensor past a lens never is. A third of a pixel is invisible as motion and removes the machined stillness." }
+
+  - { name: highlight_knee, display: "Highlight Knee", group: "Sensor", type: float, min: 0.30, max: 0.99, default: 0.72, description: "Where the sensor's shoulder begins. Above it the response bends smoothly and asymptotes to 1.0, so NOTHING ever clips flat. The old chain ended in a hard saturate, and several looks peaked at exactly 1.000 - a flat clipped plateau is the loudest CG tell there is." }
+
+  - { name: read_noise, display: "Read Noise", group: "Sensor", type: float, min: 0.0, max: 0.12, default: 0.016, description: "The signal-INDEPENDENT noise floor that lives in the blacks. It is also the dither that stops this wall's dark gradients banding at 10-20% brightness, so it should never go to zero." }
+  - { name: shot_noise, display: "Shot Noise", group: "Sensor", type: float, min: 0.0, max: 0.25, default: 0.055, description: "Photon noise, scaled by the square root of the signal because photon arrival is Poisson. This is the term that was the wrong way round before: grain must GROW with brightness. Grain that fades out as things get brighter is an overlay, not a sensor." }
+  - { name: grain_cell, display: "Grain Cell (px)", group: "Sensor", type: float, min: 1.0, max: 8.0, default: 2.0, description: "NEVER 1. A single-pixel grain on a 4.63 mm pitch shimmers in the room and beats against every camera in front of the stage. 2 px is the smallest cell that sits still." }
+  - { name: grain_rate, display: "Grain Rate (Hz)", group: "Sensor", type: float, min: 1.0, max: 60.0, default: 24.0, description: "How often the noise is redrawn. Below the frame rate it holds for a frame or two instead of crawling." }
+  - { name: grain_chroma, display: "Chroma Noise", group: "Sensor", type: float, min: 0.0, max: 1.0, default: 0.12, description: "A real sensor's colour channels are independent, so its noise has a chroma component. Kept low because on an LED wall strong chroma noise reads as dead pixels." }
+
+  - { name: level, display: "Level", group: "Output", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Global master. The one fader to pull if the wall is too hot for the room." }
+  - { name: gamma_out, display: "Gamma", group: "Output", type: float, min: 0.4, max: 2.5, default: 1.0 }
+  - { name: black_lift, display: "Black Lift", group: "Output", type: float, min: 0.0, max: 0.08, default: 0.006, description: "Keeps the bottom of the range off absolute zero, where LED drivers are least well behaved - and where a recording never sits either, because there is always a little flare and sensor bias." }
+
+inputs:
+  - { name: "In", slot: 0 }
+
+buffers:
+  # The scatter chain runs at an eighth, which is both cheap and the right
+  # resolution for it: glare has no fine detail by definition.
+  - { name: bp, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: bh, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: bv, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: bright
+    shader: bright.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "input:0" }
+    output: "buffer:bp"
+
+  - name: blur_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:bp" }
+    output: "buffer:bh"
+
+  - name: blur_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:bh" }
+    output: "buffer:bv"
+
+  - name: post
+    shader: post.hlsl
+    target: cs_5_0
+    format: RGBA8
+    inputs:
+      - { slot: 0, source: "input:0" }
+      - { slot: 1, source: "buffer:bv" }
+    output: output

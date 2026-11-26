@@ -1,0 +1,94 @@
+name: "FG 09 Light Behind Glass"
+description: "Lamps drifting behind a thin frosted pane across the 26 m. The gap behind the glass sets how wide each one blooms."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [noise]
+
+# Look 09 from the FairGround look book. Look 01 is the same shared frost on a
+# THICK setting over five colour fields; this is the thin pane over point
+# sources, and the difference that matters is not the amount of frost but what
+# is behind it.
+#
+# The look is built on the diffuser transfer function, which has two terms:
+#
+#   BALLISTIC  light that goes straight through without being scattered. A tight
+#              hot core, and the thing that says "there is a LAMP back there"
+#              rather than "this area is brighter".
+#   SCATTERED  light that bounced inside the diffuser. A wide soft pool whose
+#              radius is set by the GAP between the lamp and the glass, because
+#              that gap is the only length scale in the geometry.
+#
+# So Gap is the real control: pushed close it is a hard bright point under the
+# surface, pulled back it is a wash with no source in it. Nothing else in the
+# look needs touching to go between those two readings.
+#
+# Lights render at half scale (they are nothing but low frequencies, and the
+# bilinear upsample is free blur); the frost runs at full resolution, so the
+# surface texture stays crisp over a soft image. That ordering is the whole
+# point of a thin pane - a single blur-everything pass gets it backwards.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from the show master (root.master_speed) by expression, so one fader scales the whole wall and each look keeps its own rates underneath. It scales the PHASE ACCUMULATORS, which carry the primary motion; a little secondary texture drift still runs off _Time and does not follow it." }
+  - { name: pool_x,      display: "Pool X",       group: "Lamps", type: float, min: 0.0, max: 1.0, default: 0.72, description: "Where the hot pool sits across the 26 m. The reference puts it at about 0.72 - well right of centre, with a long dark run-up behind it." }
+  - { name: pool_y,      display: "Pool Y",       group: "Lamps", type: float, min: -0.5, max: 0.5, default: 0.06, description: "Height of the pool on the 2 m wall, just above centre as the reference has it." }
+  - { name: cool_offset, display: "Cool Offset",  group: "Lamps", type: float, min: -0.4, max: 0.4, default: 0.100, description: "Where the cool pool sits relative to the hot one, as a fraction of the wall height. The reference puts it immediately to the right, close enough that the two halos touch." }
+  - { name: cool_gain,   display: "Cool Gain",    group: "Lamps", type: float, min: 0.0, max: 2.0, default: 0.70, description: "The cool pool is clearly dimmer than the hot one in the reference - it reads as the same light further away, not as a second lamp of equal strength." }
+  - { name: smear_gain,  display: "Smear",        group: "Lamps", type: float, min: 0.0, max: 2.0, default: 0.85, description: "The dusty shaft running up to the hot pool from low and to the left. It is the element that gives the panel its diagonal and its depth, and no arrangement of pools alone will produce it." }
+  - { name: smear_len,   display: "Smear Length", group: "Lamps", type: float, min: 0.05, max: 1.0, default: 0.46, description: "How far back the shaft reaches, as a fraction of the wall width." }
+  - { name: smear_drop,  display: "Smear Drop",   group: "Lamps", type: float, min: -0.5, max: 0.5, default: 0.30, description: "How far below the pool the far end of the shaft sits, which is what sets the diagonal." }
+  - { name: dark_end,    display: "Dark End",     group: "Lamps", type: float, min: 0.0, max: 0.8, default: 0.22, description: "Where the wall stops being black, as a fraction of the width. The reference's left third carries no light at all, and that long dark run-up is most of why the pool reads as distant." }
+  - { name: dark_amount, display: "Dark Amount",  group: "Lamps", type: float, min: 0.0, max: 1.0, default: 0.92 }
+  - { name: gap,          display: "Gap",     group: "Lamps", type: float, min: 0.02, max: 1.20, default: 0.30, description: "Distance from each lamp to the back of the glass, in wall heights. THE control: it is the only length scale in the geometry, so it sets the bloom radius on its own. Close in gives a hard point under the surface, far back gives a wash with no source in it." }
+  - { name: pool_stretch, display: "Pool Stretch", group: "Lamps", type: float, min: 0.5, max: 8.0, default: 1.20, description: "How much wider than tall each pool spreads. A diffuser lit at a grazing angle spreads along the pane, and on a 13:1 wall that spread is almost all horizontal - which is why the look book's panel reads as one long amber smear rather than a row of discs. At 1.0 the pools are circular, which is the lamp-rack reading." }
+  - { name: core_pass,    display: "Ballistic", group: "Lamps", type: float, min: 0.0, max: 1.0, default: 0.42, description: "How much light goes straight through unscattered. This is what makes a lamp read as a lamp instead of as a bright area, and it is the first thing a thick diffuser takes away." }
+  - { name: wander,       display: "Wander",  group: "Lamps", type: float, min: 0.0, max: 0.4, default: 0.085, description: "How far each lamp drifts around its home position. They wander rather than travel, so the wall stays balanced at any moment." }
+  - { name: drift_speed,  display: "Drift",   group: "Lamps", type: float, min: 0.0, max: 2.0, default: 0.18 }
+
+  - { name: light_color, display: "Lamp Colour", group: "Colour", type: color, default: [1.00, 0.78, 0.52], description: "Tungsten. Warm, because every other light in this show that sits behind glass is cold and the pair needs to read apart at a glance." }
+  - { name: light_alt,   display: "Alternate",   group: "Colour", type: color, default: [0.55, 0.72, 1.00], description: "Every second lamp takes this. Two temperatures along the wall, which is also what makes the frost's dispersion visible - it has something to disagree about." }
+  - { name: light_gain,  display: "Lamp Gain",   group: "Colour", type: float, min: 0.0, max: 4.0, default: 0.85, description: "Pulled below 1.0: with the pools stretched into a continuous smear the pane lights edge to edge, and at 1.3 that was brighter than the look book draws it." }
+
+  - { name: frost_scale,  display: "Frost Scale",  group: "Glass", type: float, min: 1.0, max: 400.0, default: 210.0, description: "Finer than look 01's 42: a thin pane is a fine etch, and the coarse cells of a thick frost would read as a different material." }
+  - { name: frost_amount, display: "Frost Amount", group: "Glass", type: float, min: 0.0, max: 0.04, default: 0.0045, description: "Displacement in UV. A quarter of look 01's, which is what thin means here. At 5616 px wide this is still about 25 px of travel." }
+  - { name: frost_aniso,  display: "Frost Stretch", group: "Glass", type: float, min: 0.05, max: 1.0, default: 0.16 }
+  - { name: dispersion,   display: "Dispersion",   group: "Glass", type: float, min: 0.0, max: 0.6, default: 0.22, description: "Higher than look 01 even though the displacement is smaller: a thin pane disperses what little it bends MORE visibly, because the image behind it is still sharp enough to show the fringe." }
+  - { name: surface,      display: "Surface Catch", group: "Glass", type: float, min: 0.0, max: 2.5, default: 1.25, description: "Fine etch picked out where light is actually behind it. HIGH: the look book's panel is heavily grainy, and that grain is the pane itself, like the seam catch in look 02. Scaled by local brightness, so the texture appears over the lamps and the dark pane stays plain glass rather than being sprayed with noise." }
+  - { name: grain_px,     display: "Grain Cell (px)", group: "Glass", type: float, min: 1.0, max: 12.0, default: 3.0, description: "Size of one speckle in output pixels. Three keeps it visible on a 4.63 mm pitch without crawling; at 1 px it shimmers in the room and beats against every camera in front of the stage, which is the same reason fg_post's grain is never 1 px." }
+  - { name: output_gain,  display: "Output Gain",  group: "Glass", type: float, min: 0.0, max: 3.0, default: 1.00 }
+
+  - { name: kick,      display: "Kick",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick." }
+  - { name: kick_core, display: "Kick Core", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.20, description: "Punches the BALLISTIC term only. The pool stays the same size and the lamp inside it flares, which reads as the source pulsing rather than the level being pushed." }
+  - { name: bass,      display: "Bass",      group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/bass." }
+  - { name: bass_gap,  display: "Bass Gap",  group: "Audio", type: float, min: 0.0, max: 2.0, default: 0.45, description: "Pushes the lamps back from the glass on the low end, so the pools breathe wider as they dim." }
+
+buffers:
+  - { name: st,  structured: true, element_size: 16, element_count: 1, persistent: true }
+  - { name: lit, format: RGBA16F, scale: 0.5, persistent: false }
+
+passes:
+  - name: phase
+    shader: phase.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: lights
+    shader: lights.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+    output: "buffer:lit"
+
+  - name: glass
+    shader: glass.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:lit" }
+      - { slot: 1, source: "buffer:st" }
+
+outputs:
+  - { name: "Out", pass: glass }
