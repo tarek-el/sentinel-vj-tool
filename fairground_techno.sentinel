@@ -1598,7 +1598,7 @@
         "field_gain": "1.000000",
         "field_height": "0.240000",
         "field_width": "0.055000",
-        "frost_amount": "0.016000",
+        "frost_amount": "0.045000",
         "frost_aniso": "0.550000",
         "frost_scale": "42.000000",
         "kick": "0.000000",
@@ -2080,7 +2080,7 @@
         "render_budget_us": "2000",
         "rows_h": "280.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e0100000000000008400303000000637565010000000000001c4000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000004000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -2119,8 +2119,8 @@
         "inputs": "13",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L05_caustics",
-        "selected": "6",
+        "on_air": "L01_frosted",
+        "selected": "1",
         "transition": "0"
       },
       "running": true,
@@ -2142,7 +2142,7 @@
       "panelAnchorId": "fg_loupe",
       "panelOpen": false,
       "parameters": {
-        "crop_x": "0.000000",
+        "crop_x": "1848.000000",
         "project_dir": "modules/fg_loupe",
         "resolution_height": "432",
         "resolution_width": "1920"
@@ -2194,7 +2194,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795710698574,
+  "saved_at_ms": 1795711005415,
   "sources": [],
   "version": 7
 }
