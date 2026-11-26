@@ -1464,7 +1464,7 @@
       "panelOpen": true,
       "parameters": {
         "black_lift": "0.004000",
-        "ca_amount": "0.160000",
+        "ca_amount": "0.030000",
         "camera": "1.000000",
         "gamma_out": "1.000000",
         "glare_aniso": "0.300000",
@@ -2119,8 +2119,8 @@
         "inputs": "13",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L04_topo",
-        "selected": "7",
+        "on_air": "L05_caustics",
+        "selected": "6",
         "transition": "0"
       },
       "running": true,
@@ -2142,7 +2142,7 @@
       "panelAnchorId": "fg_loupe",
       "panelOpen": false,
       "parameters": {
-        "crop_x": "1848.000000",
+        "crop_x": "3696.000000",
         "project_dir": "modules/fg_loupe",
         "resolution_height": "432",
         "resolution_width": "1920"
@@ -2194,7 +2194,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795710291277,
+  "saved_at_ms": 1795710478956,
   "sources": [],
   "version": 7
 }
