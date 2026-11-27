@@ -6,6 +6,21 @@ mode: generator
 resolution: [5616, 432]
 features: [noise]
 
+# SCENE-REFERRED OUTPUT. The render pass already writes unclamped radiance
+# (max(col * output_gain, 0.0) with no saturate), but an 8-bit UNORM output
+# texture threw everything above 1.0 away on the write. So the caustic folds -
+# which are literally concentrated light, the brightest thing in the look -
+# arrived at fg_post already flattened to the same 1.0 as a mid grey.
+#
+# That silently defeated the whole camera chain downstream: `highlight_knee`
+# exists to roll off a shoulder so NOTHING clips flat, and it had no headroom
+# to roll off; and `glare_curve` biases lens scatter toward bright areas, so a
+# fold at a true 6.0 veiled the frame exactly as hard as paper at 1.0.
+#
+# Publishing RGBA16F hands fg_post the real radiance. No shader change is
+# needed, because the values were being computed all along.
+output_format: RGBA16F
+
 # Look 05 from the FairGround look book.
 #
 # This is the actual optics, not a noise field with a bright threshold on it.
