@@ -6,6 +6,20 @@ mode: generator
 resolution: [5616, 432]
 features: [noise]
 
+# SCENE-REFERRED OUTPUT. This look already writes unclamped radiance - its final
+# pass floors at 0 with max() and never saturates - and every intermediate
+# buffer here is RGBA16F. Only the PUBLISH was 8-bit, so everything above 1.0
+# was flattened to 1.0 on the way out, and fg_post received an image whose
+# highlights had already been destroyed.
+#
+# That left two of fg_post's controls inert: highlight_knee, which exists so
+# nothing clips flat, had no headroom to roll off; and glare_curve, a plain
+# pow(lum, 1.6) with no clamp, scattered a true 6.0 highlight no harder than
+# paper at 1.0 - when it should scatter about 17x harder.
+#
+# No shader change: the values were being computed all along.
+output_format: RGBA16F
+
 # Look 01 from the FairGround look book.
 #
 # The fields are rendered into a QUARTER-SCALE buffer and the bilinear upsample
