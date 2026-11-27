@@ -77,13 +77,39 @@ void main(uint3 DTid : SV_DispatchThreadID) {
         // The epsilon is what gives the fold a finite width. Without it the line
         // is a division by zero one pixel wide, which on a 4.63 mm pitch is a
         // flickering dotted line rather than a caustic.
-        // NUMERATOR vs EPSILON sets the PLATEAU WIDTH, and the plateau is what
-        // you actually see as the line. At 0.42/0.090 everything inside
-        // |det| < 0.33 saturates to full white, so each fold was a broad flat
-        // band and the net covered the wall. Dropping the numerator shrinks the
-        // saturated core without touching its brightness - the fold still peaks
-        // at white, it is just a line again instead of a stripe.
-        caus[c] = saturate(0.15 / (abs(det) + 0.090));
+
+        // WHICH SIDE OF THE FOLD. det < 0 is the side the map has FOLDED ONTO,
+        // where the surface has turned over and two extra ray branches land on
+        // the same point; det > 0 is the plain single-branch side. Taking
+        // abs(det) threw that sign away and gave every fold an identical
+        // falloff on both sides. Nothing in nature does that: a real caustic is
+        // bright on its lit side and drops off fast into its shadow side, and
+        // the missing asymmetry is most of why this read as line art rather
+        // than as light in water.
+        // The ramp has to leave the CORE alone. Writing this as
+        // saturate(-det / (abs(det) + eps)) is the obvious form and is wrong:
+        // it goes to 0 as det -> 0, so it dims hardest exactly AT the fold,
+        // which is the one place the light is concentrated. Measured, that cost
+        // 39% of the look's mean luminance and pulled the peak down from 248 to
+        // 224 - it darkened the caustics instead of shaping them.
+        //
+        // This form is 1.0 at the core and across the whole folded side, and
+        // falls to fold_shadow only as det goes POSITIVE, away from the fold on
+        // the single-branch side. Width is 2x the epsilon, so the shadow tracks
+        // whatever width the fold itself has.
+        float asym = lerp(fold_shadow, 1.0, saturate(1.0 - det / 0.18));
+
+        // NO saturate. A fold IS concentrated light and is MEANT to exceed 1.0 -
+        // that is exactly what fg_post's sensor shoulder exists to roll off.
+        // Clamping here handed every strong fold the SAME flat white core of the
+        // SAME width, so a fold's brightness could not vary along its length and
+        // the net came out as even hairlines with flat tops. It also made the
+        // look's own highlights immune to the scene-referred output: the float
+        // publish carried a number that had already been destroyed here.
+        //
+        // The peak now rides up to 0.15/0.090 = 1.67 before caustic_gain and
+        // varies with how hard each point along the fold actually focuses.
+        caus[c] = (0.15 / (abs(det) + 0.090)) * asym;
     }
     caus = pow(caus, sharpness);
 
