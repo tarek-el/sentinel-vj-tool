@@ -1,0 +1,151 @@
+name: "FG 26 Axial Series"
+description: "The same spinal column as G25, projected the other way: every vertebra turned axis-to-camera and laid out as a travelling series of transverse sections. A lateral view draws a stack; an axial series draws the conduit, and the body and canal shapes that separate cervical from thoracic from lumbar exist only in this plane."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+output_format: RGBA16F
+
+# NATIVE INTERNAL CAMERA, exactly as G25. The plates are placed in WORLD space
+# as an exploded row and each is turned axis-to-camera there; there is no
+# per-plate orthographic camera and no shader-local view matrix. One injected
+# view serves the marcher and the annotation pass, so a plate code cannot drift
+# off its plate.
+#
+# The 13:1 strip earns its keep here. At fov 14 the horizontal field is about
+# 115 degrees, so a plate at frame centre is seen face-on and a plate at the
+# edge nearly edge-on. Every plate travels through that whole gradient as the
+# series scrolls, which is a continuous change of shape that costs nothing and
+# that no orthographic contact sheet could produce.
+features: [camera, math3d, sdf, noise]
+
+viewport:
+  hint: "Fly camera: RMB look, WASD move, wheel adjusts speed"
+  interactions: [camera]
+
+assets:
+  # IBM Plex Sans Condensed + IBM Plex Mono, SIL OFL 1.1 (../_shared/type/IBM_PLEX_OFL.txt)
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is." }
+
+  - { name: pitch, display: "Plate Pitch", group: "Series", type: float, min: 0.25, max: 1.40, default: 0.74, description: "World units between plate centres. The visible frame is 7 units wide at the composed camera, so 0.74 puts about nine plates on the wall at once. This has a hard floor set by the geometry, not by taste: a thoracic rib ring is about 0.62 units across, and at 0.56 neighbouring cages interpenetrated into one bright thicket over the right-hand half of the wall." }
+  - { name: scroll_rate, display: "Scroll", group: "Series", type: float, min: 0.0, max: 1.2, default: 0.142, description: "Plates per second the series travels. THE LOOK'S PRIMARY CONTINUOUS ACTION. At 0.142 a plate takes 7 s to reach its neighbour's place and the whole 25-vertebra series takes 176 s to come round, which is longer than anyone will watch one look." }
+  - { name: spin_rate, display: "Spin", group: "Series", type: float, min: 0.0, max: 1.0, default: 0.062, description: "Radians per second every plate turns in its own plane. The second continuous action, and deliberately incommensurate with the scroll so the series never returns to a state it has held." }
+  - { name: helix, display: "Helix Turns", group: "Series", type: float, min: 0.0, max: 4.0, default: 1.0, description: "Whole turns of twist distributed along the 25-plate series, so the row reads as a helix rather than as a rank. WHOLE turns only is not a stylistic choice: the series wraps every 25 slots, and a twist per plate that is not an exact 2*pi/25 multiple makes the wrap jump by the remainder. A fractional value here will show as a visible seam travelling across the wall." }
+
+  - { name: plate_thick, display: "Plate Thickness", group: "Series", type: float, min: 0.01, max: 0.25, default: 0.055, description: "Half-thickness of a section in world units. Thin enough to read as a slice, thick enough that an obliquely seen plate shows its edge and the canal reads as a hole with depth rather than as a cut-out." }
+  - { name: rib_sweep, display: "Ribs", group: "Series", type: float, min: 0.0, max: 1.6, default: 0.92, description: "Reach of the thoracic rib ring. In the transverse plane a rib pair is an open ring sweeping from the costal facet round to the sternal gap - the shape a chest section shows and the lateral view cannot, where the same ribs are two short dashes." }
+  - { name: breathe, display: "Breathe", group: "Series", type: float, min: 0.0, max: 1.0, default: 0.80, description: "Depth of the slow rib expansion, acting on the shared records so every consumer sees the same cage. Not locked to the scroll or the spin." }
+  - { name: breathe_rate, display: "Breathe Rate", group: "Series", type: float, min: 0.0, max: 0.6, default: 0.071, description: "Breaths per second. About one every 14 s: slow enough to still be interesting after a minute." }
+
+  - { name: scan_dwell, display: "Scan Dwell", group: "Scanner", type: float, min: 0.2, max: 6.0, default: 2.2, description: "Seconds the reader holds on a vertebra before moving on. The dwell is the point: a reader that advances at a constant rate is a bar crossing the wall on a fixed period, which is exactly the 1.6 s loop the time audit caught on L04." }
+  - { name: scan_travel, display: "Scan Travel", group: "Scanner", type: float, min: 0.1, max: 4.0, default: 0.9, description: "Seconds to move between targets." }
+  - { name: scan_jump, display: "Scan Jump", group: "Scanner", type: float, min: 0.0, max: 1.0, default: 0.6, description: "How far the reader is willing to jump. Between a neighbour walk and a free jump the order never repeats inside a set." }
+  - { name: scan_gain, display: "Scan Gain", group: "Scanner", type: float, min: 0.0, max: 3.0, default: 1.3, description: "How hard the plate under the reader lights up. This is the only place hue is spent, because it carries the one thing nothing else in the frame carries: which vertebra is being read." }
+  - { name: ghost, display: "Ghost", group: "Scanner", type: float, min: 0.0, max: 1.0, default: 0.22, description: "How far a plate is let through as a translucent slab. At 0 the series is a row of silhouettes; at 1 everything is x-ray at once and the reader stops meaning anything." }
+
+  - { name: bone_gain, display: "Bone", group: "Finish", type: float, min: 0.0, max: 2.0, default: 0.72, description: "Brightness of the bone itself. Lower than G25's because a plate presents a broad flat slab face to the key where a vertebra presents a curved one, so the same gain lands a far larger lit area on the wall: measured mean luminance 0.135 against G25's 0.082 before this was pulled back." }
+  - { name: rim, display: "Rim", group: "Finish", type: float, min: 0.0, max: 2.0, default: 0.62, description: "Edge light. On a near-black ground the rim is what gives a plate its shape; the reference is monochrome and brutalist and the form has to come from the edge rather than from colour." }
+  - { name: grid_gain, display: "Grid", group: "Finish", type: float, min: 0.0, max: 2.0, default: 0.55, description: "The measurement grid behind the series." }
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 0.85, description: "Phosphor halo around every lit stroke." }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Output Gain" }
+
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The annotation layer as a whole." }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 15.0, description: "Cap height in native pixels, about 7 cm on this wall - texture rather than reading matter." }
+  - { name: line_width, display: "Line Width (px)", group: "Instrument", type: float, min: 1.0, max: 8.0, default: 2.6, description: "Native pixels. The shared kit floors every stroke at 2.5 regardless, because on a 4.63 mm pitch a thinner line crawls." }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. One number from clean instrument to coming apart. At 0 the look is exactly as designed." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick envelope on top of the CHAOS fader. Off by default: it is a strong effect and it should be a decision." }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Flares the read plate and tightens every rim." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Audio Depth" }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Momentary: the reader jumps to a new vertebra immediately and the plate flares. The desk's HIT button writes it and takes it back." }
+
+buffers:
+  - { name: rec, structured: true, element_size: 16, element_count: 64, persistent: false }
+  - { name: st,  structured: true, element_size: 16, element_count: 16, persistent: true }
+  # scale IS NOT OPTIONAL on these - a pass whose GetDimensions disagrees with
+  # another pass's _Resolution computes a different grid.
+  - { name: beauty, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: img,    format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5,   persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5,   persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  # THE PLAN AUTHORITY, shared with G25 through ../_shared/fg_spine.hlsli.
+  # Both looks derive their anatomy from fgSpineNode, so the two projections
+  # are of the SAME column and cannot disagree about it.
+  - name: records
+    shader: records.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 32
+    thread_group_y: 1
+    inputs:
+      - { slot: 1, source: "buffer:st" }
+    output: "buffer:rec"
+
+  - name: march
+    shader: march.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:rec" }
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:beauty"
+
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:beauty" }
+      - { slot: 1, source: "asset:type" }
+      - { slot: 2, source: "buffer:st" }
+      - { slot: 3, source: "buffer:rec" }
+    output: "buffer:img"
+
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

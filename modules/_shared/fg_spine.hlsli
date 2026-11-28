@@ -226,4 +226,133 @@ float fgSpineIndexAt(float x, float len)
     return saturate((x / max(len, 1e-5)) + 0.5) * (float)(FG_SPINE_N - 1);
 }
 
+// ===========================================================================
+// THE AXIAL SECTION - a SECOND PROJECTION of the same records.
+//
+// Added beside fgSdVertebra, never in place of it: G25 Spine Scan is committed
+// on that function and nothing here may change what it draws.
+//
+// Why a second projection at all. The lateral elevation G25 draws shows the
+// column's curve, its spacing and its processes, and it cannot show the one
+// thing that actually distinguishes a cervical from a thoracic from a lumbar
+// vertebra: the shape of the body and the shape of the canal it carries. Those
+// live entirely in the transverse plane. A lateral view of a spine is a
+// drawing of a stack; an axial series is a drawing of a conduit.
+//
+// Section coordinates are s = (lateral, posterior-up), matching the lateral
+// view's convention that the processes comb upward. The section is mirror
+// symmetric, so everything paired is evaluated once on abs(s.x).
+// ===========================================================================
+
+float fgSd2Seg(float2 p, float2 a, float2 b, float r)
+{
+    float2 pa = p - a, ba = b - a;
+    float h = saturate(dot(pa, ba) / max(dot(ba, ba), 1e-6));
+    return length(pa - ba * h) - r;
+}
+
+float fgSd2Box(float2 p, float2 b, float r)
+{
+    float2 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+// Fillet union. A vertebra is one casting, not an assembly: where a pedicle
+// leaves the body there is a visible radius, and a plain min() leaves a crease
+// that reads as two parts touching.
+float fgSMin(float a, float b, float k)
+{
+    float h = saturate(0.5 + 0.5 * (b - a) / max(k, 1e-5));
+    return lerp(b, a, h) - k * h * (1.0 - h);
+}
+
+// Transverse section of one vertebra, as a 2D distance in world units.
+float fgSpineSection(float2 s, float4 A, float4 B, float rib)
+{
+    int   reg = (int)B.x;
+    float r   = A.w;
+    float2 m  = float2(abs(s.x), s.y);        // mirrored half
+
+    // --- body --------------------------------------------------------------
+    // THIS is the payload of the projection. Lateral width, antero-posterior
+    // depth and the posterior concavity all differ by region, and no lateral
+    // view can show any of it.
+    float hw, hh, kid;
+    if (reg == 0)      { hw = r * 1.12; hh = r * 0.44; kid = 0.10; }  // cervical: wide, shallow
+    else if (reg == 1) { hw = r * 0.86; hh = r * 0.86; kid = 0.16; }  // thoracic: heart, deep
+    else if (reg == 2) { hw = r * 1.34; hh = r * 0.78; kid = 0.62; }  // lumbar: big kidney
+    else               { hw = r * 1.70; hh = r * 0.72; kid = 0.34; }  // sacrum: broad wedge
+
+    float by   = -(hh + r * 0.16);            // body centre, anterior of origin
+    float2 bp  = float2(s.x, s.y - by);
+    float body = fgSd2Box(bp, float2(hw * 0.58, hh * 0.52), min(hw, hh) * 0.44);
+
+    // Posterior concavity. Carved with a circle sitting behind the body, so
+    // the notch is exactly where the canal floor is, not an arbitrary dent.
+    if (kid > 0.02) {
+        float cr   = hh * kid * 1.55;
+        float dent = length(bp - float2(0.0, hh * 0.98 + cr * 0.52)) - cr;
+        body = max(body, -dent);
+    }
+
+    float d = body;
+
+    // --- pedicles ----------------------------------------------------------
+    // Two short bars running posterolaterally off the body. They and the
+    // laminae are what ENCLOSE the canal; the canal itself is never drawn.
+    float pedW = r * (reg == 0 ? 0.11 : 0.15);
+    float ped  = fgSd2Seg(m, float2(hw * 0.74, by + hh * 0.30),
+                             float2(hw * 0.80, r * 0.34), pedW);
+    d = fgSMin(d, ped, r * 0.10);
+
+    // --- laminae -----------------------------------------------------------
+    float lam = fgSd2Seg(m, float2(hw * 0.80, r * 0.34),
+                            float2(0.0,       r * 0.80), r * 0.11);
+    d = fgSMin(d, lam, r * 0.10);
+
+    // --- spinous process ---------------------------------------------------
+    // End-on this is a short stub, not the long blade the lateral view shows:
+    // the blade rakes along the column axis, which is straight at the camera
+    // in this projection. Drawing it long here would be inventing length the
+    // records do not carry.
+    float spL = B.y * 0.42;
+    float sp1 = fgSd2Seg(m, float2(0.0, r * 0.74), float2(0.0, r * 0.74 + spL), r * 0.13);
+    d = fgSMin(d, sp1, r * 0.08);
+
+    // --- transverse processes ----------------------------------------------
+    float tw  = r * (reg == 1 ? 1.45 : (reg == 0 ? 0.80 : 1.05));
+    float trp = fgSd2Seg(m, float2(hw * 0.80, r * 0.30),
+                            float2(hw * 0.80 + tw, r * 0.18), r * 0.11);
+    if (reg != 3) d = fgSMin(d, trp, r * 0.09);
+
+    // --- ribs, thoracic only ------------------------------------------------
+    // In the transverse plane a rib pair is an open ring sweeping from the
+    // costal facet round to the front, with the sternal gap left open. This is
+    // the shape a chest CT shows and the lateral view cannot: there the same
+    // ribs are two short dashes.
+    if (B.z > 0.5 && rib > 0.001) {
+        // 2.6, not 3.1. At 3.1 the ring diameter exceeded the plate pitch and
+        // neighbouring cages interpenetrated into one bright thicket across
+        // the right-hand half of the wall.
+        float R   = r * 2.6 * rib;
+        float2 c  = float2(0.0, by - hh * 0.35);
+        float arc = abs(length(m - c) - R) - r * 0.085;
+        arc = max(arc, -(m.x - r * 0.20));            // open at the sternum
+        arc = max(arc, m.y - (r * 0.36));             // stop at the facet
+        d = min(d, arc);
+    }
+
+    return d;
+}
+
+// The axial section extruded to a plate of half-thickness `hx`, with a rounded
+// edge so the plate catches a rim rather than reading as a cut-out card.
+float fgSdVertebraAxial(float3 lp, float4 A, float4 B, float rib, float hx)
+{
+    float d2 = fgSpineSection(float2(lp.z, lp.y), A, B, rib);
+    float2 w = float2(d2, abs(lp.x) - hx);
+    float  e = A.w * 0.06;
+    return min(max(w.x, w.y), 0.0) + length(max(w + e, 0.0)) - e;
+}
+
 #endif // FG_SPINE_HLSLI
