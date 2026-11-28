@@ -79,7 +79,20 @@ void main(uint3 id : SV_DispatchThreadID)
             // the drawing a slow-motion street rather than a wrong one: the
             // spacing-to-diameter ratio is what changes, not the physics of
             // any single eddy.
-            v.x += dt * U * 0.80 * 2.75;
+            // EACH VORTEX CONVECTS AT ITS OWN SPEED, set by how far off the
+            // wake axis it was born. A wake has a velocity profile, so an
+            // eddy nearer the axis is carried faster - and because the birth
+            // offset already varies per shed, every eddy gets a slightly
+            // different speed and the street's spacing drifts apart as it
+            // travels instead of marching as a rigid train.
+            //
+            // This is the other half of the 1.0 s loop fix. A uniform
+            // convection speed plus an alternating sign makes the whole wake
+            // pattern repeat every TWO sheds, which at 120 BPM is exactly the
+            // 1.0 s dip measured on the lag curve - 0.0127 against 0.0411 at
+            // half the lag, a 69% dip and the deepest in the show.
+            float off = abs(v.y - 0.5) / max(a * 0.72, 1e-4);
+            v.x += dt * U * 0.80 * 2.75 * (1.12 - 0.26 * saturate(off));
             v.w += dt;
             v.z *= pow(max(vortex_decay, 0.001), dt);
             // Retire it once it is off the right-hand end of the wall.
@@ -96,8 +109,13 @@ void main(uint3 id : SV_DispatchThreadID)
         float sgn  = (fmod(g.z, 2.0) < 0.5) ? 1.0 : -1.0;
         float seed = frac(sin(g.z * 12.9898) * 43758.5453);
 
+        // The separation point wanders, so births are not evenly spaced.
+        // With a fixed birth point and a fixed cadence the street is a ruler;
+        // a real separation point oscillates along the body.
+        float seed2 = frac(sin(g.z * 78.233 + 3.7) * 24634.6345);
+
         St[1 + slot] = float4(
-            cylinder_x + a * 1.15,
+            cylinder_x + a * (1.15 + 0.55 * (seed2 - 0.5)),
             0.5 - sgn * a * (0.62 + 0.10 * seed),
             sgn * wake_strength * (0.80 + 0.35 * seed),
             0.0001);

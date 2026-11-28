@@ -366,8 +366,28 @@ void main(uint3 DTid : SV_DispatchThreadID)
     {
         float dist = length(d);
         float dpxBest = 1e4;
+
+        // THE GRATICULE BREATHES. This look's whole fault in the time audit
+        // is that the globe turns and nothing else happens - motion in 19% of
+        // the width over 64 s, the lowest novelty in the show at 0.0016. The
+        // range arcs are the only thing here that spans the 26 m, and they
+        // were perfectly static.
+        //
+        // Rescaling them is the right second action because it is what a plot
+        // does, and because it moves content across the WHOLE width: a 5.5%
+        // change on the 5.9 H arc is about 150 px of travel at the far end.
+        //
+        // Read at WHOLE TURNS off the two moon accumulators, per this file's
+        // own rule, and not off a new clock: the moons run at 20 s and 45 s,
+        // so the pair returns to the same relative phase only after 180 s -
+        // three times the one-minute bar. A rotating graticule was the
+        // obvious alternative and is wrong: with ticks every 10 degrees it
+        // would repeat every 10 degrees of turn, which is about a second.
+        float gm = 1.0 + 0.055 * sin(s0.y * 6.2831853)
+                       + 0.035 * sin(s0.z * 6.2831853);
+
         [unroll] for (int i = 0; i < 5; ++i) {
-            float Ri = 1.3 + 1.15 * (float)i;            // 1.3 .. 5.9 H
+            float Ri = (1.3 + 1.15 * (float)i) * gm;     // 1.3 .. 5.9 H
             dpxBest = min(dpxBest, abs(dist - Ri) * Hf);
         }
         col += AMBER * arc_gain * 0.30 * hudLine(dpxBest, lw * 0.75);
@@ -386,7 +406,9 @@ void main(uint3 DTid : SV_DispatchThreadID)
             float dLab = 1e4;
             float labE = 0.0;   // per-label intensity, so each faults alone
             [unroll] for (int li = 0; li < 5; ++li) {
-                float Ri = 1.3 + 1.15 * (float)li;
+                // SAME breathing factor as the arcs, or the labels detach
+                // from the rings they name.
+                float Ri = (1.3 + 1.15 * (float)li) * gm;
                 // Where this circle crosses y = 0.20 H, on the right side.
                 float dy = 0.20 - 0.5;
                 float dx2 = Ri * Ri - dy * dy;

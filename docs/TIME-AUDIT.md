@@ -429,3 +429,68 @@ fault is the one the audit named, motion in 19 % of the width.
 **Note the tempo.** The root transport is at **120 BPM**; the supplied pack
 is written for **150**. Worth settling before the set.
 
+---
+
+# G17 improved, G20 improved but periodic by nature, G21 explained
+
+## G17 orbital: the second action, and it worked
+
+The audit's complaint was exact - "the globe turns and nothing else happens",
+motion in 19 % of the width, the lowest novelty in the show. The range arcs
+are the only thing in the look that spans the 26 m and they were static.
+
+They now BREATHE: radii modulate 5.5 % and 3.5 % off the two moon
+accumulators, read at whole turns. A 5.5 % change on the 5.9 H arc is about
+150 px of travel at the far end, and the labels follow the same factor so
+they stay on their rings.
+
+| | before | after |
+|---|---|---|
+| active width | 19 % | **45 %** |
+| novelty | 0.0016 | **0.0034** |
+| churn | 0.42 | 0.31 |
+
+The moons run at 20 s and 45 s, so the pair repeats only after 180 s - three
+times the one-minute bar. **A rotating graticule was the obvious alternative
+and is wrong**: with ticks every 10 degrees it would repeat every 10 degrees
+of turn, about a second.
+
+Still the lowest novelty in the show, and still carrying a LOW NOVELTY
+verdict. Better, not fixed.
+
+## G20 flow: improved, and periodic because of what it is
+
+Two fixes landed. The pulse wave was one pure sine wrapping every 0.476 s;
+it is now two incommensurate trains. The vortex street was a rigid train;
+each eddy now convects at a speed set by its birth offset (a wake has a
+velocity profile) and the separation point wanders, so the spacing drifts
+apart instead of marching.
+
+| | before | after |
+|---|---|---|
+| churn | 0.31 | **0.46** |
+| novelty | 0.0137 | 0.0164 |
+| 1.0 s dip | to 31 % of shoulder | to 39 % |
+
+**It still loops, and the reason is the subject.** A von Karman street is
+periodic by definition - alternating shedding at a fixed cadence is what the
+thing IS - and this look sheds on `floor(_Beat)` deliberately, because its
+state pass says it "has to lock to the music". At 120 BPM the alternation
+gives a two-beat, 1.0 s spatial period.
+
+**This is now a creative decision, not a bug.** Either G20 joins G19 as a
+loop-exempt look, or it stops depicting a vortex street. Both are the user's
+call and no amount of shader work resolves it.
+
+## G21 tracks: the near-zero novelty is explained
+
+Its measured novelty of 0.0001 and global mean of 0.0068 looked like a
+regression from the drift removal. It is not. G21 is EVENT-DRIVEN - the
+audit's own original verdict was "thin; event-driven, provisional" - and the
+audio feeding it is at level 0.078 with no kick currently detected. Captured
+live it is a nearly empty frame with a faint comb and the register readouts,
+because almost no track events have fired.
+
+**G21 cannot be judged by this audit without audio playing.** Its numbers in
+every table here, before and after, are measurements of a look with no input.
+
