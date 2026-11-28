@@ -68,3 +68,28 @@ material. Tune it on the real feed: `fg_bands` Kick Threshold around
   the window mid-set.
 - The GAIN knob is click-to-position. It is not broken; it was reading
   `audio_depth` at 0.06 on a 0-2 range.
+
+## The TUBE master fader - checked, and it had a hole
+
+`root.tube_amount` drives every look's analogue stage. Verified by driving
+it to 0 and reading a look back on air: `G23_circuit/parameters/tube` goes
+to 0.000. It works.
+
+**It did not reach three looks.** G27 schlieren, G28 arc and G29 focal -
+the three newest - had no `tube` parameter at all, so they had no analogue
+stage and sat beside seven looks that did. They now carry the DISPLAY terms
+(uneven drawing, chroma lag, spot growth) and are bound to the master.
+Verified: each compiles, is healthy, and renders unchanged in substance -
+arc still draws its electrode stars and discharges, schlieren its wakes,
+focal its depth field.
+
+Per-element faults were deliberately NOT added to those three. They need
+element ids plumbed through the draw pass, and inventing that an hour
+before doors is how a look breaks on stage. So: ten looks have the display
+stage, seven have per-element faults.
+
+**Note on off-air looks:** an expression only re-evaluates when its node
+cooks, and off-air looks are held. So after moving TUBE, a look that was
+off air catches up the moment it comes on. Harmless, but do not read an
+off-air look's value and think the fader is broken.
+

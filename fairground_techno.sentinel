@@ -2673,12 +2673,12 @@
         "aniso": "0.820000",
         "bass": "0.000000",
         "bass_chop": "0.750000",
-        "bloom": "0.504000",
+        "bloom": "0.710000",
         "caustic_color_b": "0.400000",
         "caustic_color_g": "0.780000",
         "caustic_color_r": "1.000000",
         "caustic_gain": "1.250000",
-        "chop": "0.105000",
+        "chop": "0.147000",
         "dispersion": "0.065000",
         "floor_gain": "0.249000",
         "focus": "1.000000",
@@ -2695,8 +2695,8 @@
         "water_color_g": "0.000000",
         "water_color_r": "0.000000",
         "wave_count": "6.000000",
-        "wave_scale": "2.040000",
-        "wave_speed": "0.550000"
+        "wave_scale": "1.585000",
+        "wave_speed": "0.225000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -2731,8 +2731,8 @@
         "camera_move_speed": "3.000000",
         "camera_near": "0.100000",
         "camera_pitch": "0.000000",
-        "camera_pos_x": "-0.359178",
-        "camera_pos_y": "0.256434",
+        "camera_pos_x": "0.000000",
+        "camera_pos_y": "0.788000",
         "camera_pos_z": "-3.100000",
         "camera_target_x": "0.000000",
         "camera_target_y": "1.000000",
@@ -3067,7 +3067,7 @@
         "render_budget_us": "2000",
         "rows_h": "170.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000000000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000364000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3120,8 +3120,8 @@
         "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L05_caustics",
-        "selected": "6",
+        "on_air": "G28_arc",
+        "selected": "24",
         "transition": "0"
       },
       "running": true,
@@ -3205,7 +3205,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G29_focal",
@@ -3221,6 +3222,8 @@
         "bloom": "0.750000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "drift": "0.115000",
         "filament_width": "2.600000",
         "focus_centre": "0.460000",
@@ -3235,7 +3238,10 @@
         "project_dir": "modules/fg_focal",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000"
+        "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
+        "tube": "0.350000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3472,8 +3478,7 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")",
-        "tube": "ref(\"root.tube_amount\")"
+        "speed_mul": "ref(\"root.master_speed\")"
       },
       "fitMode": 1,
       "id": "G23_circuit",
@@ -3487,15 +3492,15 @@
         "audio_depth": "1.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
-        "chroma_px": "4.000000",
-        "chroma_trail": "0.700000",
-        "density": "0.642000",
+        "chroma_px": "12.098000",
+        "chroma_trail": "1.294000",
+        "density": "0.668000",
         "flicker": "0.130000",
         "ghost": "0.060000",
         "glow": "1.000000",
         "hat": "0.000000",
         "hit": "0.000000",
-        "hud_gain": "1.000000",
+        "hud_gain": "1.900000",
         "kick": "0.000000",
         "label_size": "38.407001",
         "lane_count": "39.000000",
@@ -3504,13 +3509,13 @@
         "project_dir": "modules/fg_circuit",
         "pulse_gain": "1.000000",
         "pulse_rate": "2.000000",
-        "pulse_speed": "1.900000",
-        "reroute": "384.075012",
+        "pulse_speed": "0.534500",
+        "reroute": "1000.000000",
         "resolution_height": "432",
         "resolution_width": "5616",
         "speed_mul": "1.000000",
-        "spot": "0.500000",
-        "spot_power": "1.600000",
+        "spot": "2.000000",
+        "spot_power": "0.100000",
         "trace_gain": "0.740000",
         "tube": "0.350000"
       },
@@ -3656,7 +3661,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G27_schlieren",
@@ -3673,6 +3679,8 @@
         "body_size": "0.105000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "dissipation": "0.330000",
         "flow_speed": "1.450000",
         "grain": "0.550000",
@@ -3688,6 +3696,9 @@
         "shedding": "0.850000",
         "shock": "0.540000",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
+        "tube": "0.350000",
         "turb_rate": "0.210000",
         "turb_scale": "2.300000",
         "turbulence": "0.620000",
@@ -3702,7 +3713,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G28_arc",
@@ -3719,6 +3731,8 @@
         "branches": "2.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "core_width": "2.200000",
         "corona": "0.800000",
         "electrode_heat": "0.900000",
@@ -3731,9 +3745,12 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "streamers": "1.000000",
         "strike_rate": "1.250000",
         "trail_decay": "3.400000",
+        "tube": "0.350000",
         "wander": "1.000000"
       },
       "running": true,
@@ -3791,7 +3808,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795878177293,
+  "saved_at_ms": 1795878472325,
   "sources": [],
   "version": 7
 }

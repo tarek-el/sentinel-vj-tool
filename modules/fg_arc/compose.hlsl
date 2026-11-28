@@ -6,6 +6,7 @@
 // a look that is already flickering reads as a failing projector.
 
 #include "../_shared/fg_chaos_post.hlsli"
+#include "../_shared/fg_tube.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t3);
@@ -26,6 +27,30 @@ void main(uint3 DTid : SV_DispatchThreadID)
     float3 g2 = _Tex2.SampleLevel(LinearSampler, uv, 0).rgb;
 
     c += (0.50 * g1 + 0.30 * g2) * glow;
+
+    // --- the tube, after the phosphor and before the camera ----------------
+    //
+    // The DISPLAY stage only - uneven drawing, chroma lag, spot growth. This
+    // look was built after the analogue pass went in and never received it,
+    // so it sat beside seven looks that had it and read as a different
+    // house. Caught by checking whether the master TUBE fader reached every
+    // look: this one had no `tube` parameter at all.
+    //
+    // Per-element faults are deliberately NOT added here. Those need element
+    // ids wired through the draw pass, and inventing them an hour before
+    // doors is how a look breaks on stage. The display terms are pure post
+    // and carry no such risk.
+    //
+    // Every term is local by construction - one follows edges, one follows
+    // light - so none can breach the "individual elements, not the whole
+    // scene" clause however hard it is driven.
+    float tubeA = saturate(tube);
+    if (tubeA > 0.0001) {
+        c *= fgTubeUneven(uv, res, _Time, tubeA);
+        c += tubeA * chroma_trail
+             * fgTubeChromaTrail(_Tex0, LinearSampler, uv, res, chroma_px);
+        c = fgTubeSpot(c, g1, tubeA * spot, spot_power);
+    }
 
     OutputUAV[pix] = float4(max(c * output_gain, 0.0), 1.0);
 }
