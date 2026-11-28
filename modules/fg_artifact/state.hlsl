@@ -33,9 +33,32 @@ void main(uint3 id : SV_DispatchThreadID)
     v2.z = frac(v2.z + dt * rate * 2.1);         // core pitch
     St[2] = v2;
 
-    // The scan plane sweeps through and back, locked to the transport.
-    b.y = sin(6.2831853 * _Beat / 4.0 / max(scan_rate, 1.0));
-    b.x = frac(b.x + dt * 0.041 * speed_mul);
+    // The scan plane sweeps through and back, locked to the transport - and
+    // NO TWO SWEEPS ARE THE SAME, which is the whole of this look's loop fix.
+    //
+    // It was a bare sine on the beat. A bare sine is exactly periodic, so the
+    // plane retraced the same path every 4 * scan_rate beats: at the live
+    // scan_rate of 11.891 and 120 BPM that is 47.56 beats, 23.78 s, and the
+    // time audit measured the repeat at 23.8 s in two separate runs. The
+    // arithmetic and the measurement agree to two decimal places, so there
+    // was nothing else to look for.
+    //
+    // The TIMING stays locked to the transport - that was deliberate and it
+    // still is. What changes is the GEOMETRY: the sweep's extent and its
+    // centre drift on two slow accumulators that share no period with the
+    // beat or with each other (57.8 s and 90.1 s), so each pass cuts a
+    // different slice. The plane still arrives on the beat; it just never
+    // arrives at the same place twice.
+    //
+    // b.x used to accumulate at 0.041 and WAS NEVER READ - dead code whose
+    // 24.4 s period happened to sit right next to the real one, which is
+    // exactly the kind of coincidence that sends you chasing the wrong term.
+    // It is now the amplitude drift.
+    b.x = frac(b.x + dt * 0.0173 * speed_mul);
+    b.z = frac(b.z + dt * 0.0111 * speed_mul);
+    float scanAmp = 0.78 + 0.22 * sin(6.2831853 * b.x);
+    float scanCen = 0.10 * sin(6.2831853 * b.z);
+    b.y = scanCen + scanAmp * sin(6.2831853 * _Beat / 4.0 / max(scan_rate, 1.0));
 
     St[0] = a;
     St[1] = b;

@@ -40,7 +40,15 @@ void main(uint3 DTid : SV_DispatchThreadID) {
     float t  = St[0].x;
     float t2 = St[0].y;
 
-    float slitX = (slit_x - 0.5) * aspect;
+    // Slit X is now the CENTRE the slit travels about, not a fixed post.
+    // The excursion is scaled by `traverse`; at 0 the look is exactly the
+    // fixed-slit version it used to be, so the old framing is one slider
+    // away. Two incommensurate terms, so the path is a wander rather than a
+    // pendulum - a pendulum would simply trade a still image for a metronome.
+    float4 tphase = St[0];
+    float travel = 0.62 * sin(6.2831853 * tphase.z)
+                 + 0.38 * sin(6.2831853 * tphase.w + 1.7);
+    float slitX = (saturate(slit_x + traverse * travel * 0.5) - 0.5) * aspect;
     float halfH = slit_height * 0.5;
 
     // ---- distance to the slit, as a segment -------------------------------

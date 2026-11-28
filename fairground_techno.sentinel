@@ -1885,7 +1885,7 @@
   "input": {
     "activeSource": ""
   },
-  "layout": "[Window][Terminal]\nPos=0,25\nSize=421,1032\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=423,808\nSize=410,249\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=423,808\nSize=410,249\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=1638,25\nSize=282,1032\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=835,808\nSize=801,249\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,25\nSize=1920,1032\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=423,25\nSize=1213,781\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G12_water]\nPos=1088,760\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=1088,760\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=2880,755 Size=1920,1032 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=421,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1497,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1213,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,781 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,249 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=410,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=801,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
+  "layout": "[Window][Terminal]\nPos=0,25\nSize=421,1032\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=423,957\nSize=410,100\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=423,957\nSize=410,100\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=1638,25\nSize=282,1032\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=835,957\nSize=801,100\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,25\nSize=1920,1032\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=423,25\nSize=1213,930\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G12_water]\nPos=1088,760\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=1088,760\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=2880,755 Size=1920,1032 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=421,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1497,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1213,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,930 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,100 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=410,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=801,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
   "name": "fairground_techno",
   "nodePresets": [
     {
@@ -2140,6 +2140,7 @@
         "slit_width": "0.012000",
         "slit_x": "0.500000",
         "speed_mul": "1.000000",
+        "traverse": "0.800000",
         "wedge_gain": "1.100000"
       },
       "running": true,
@@ -2675,7 +2676,7 @@
         "bass_chop": "0.750000",
         "bloom": "0.710000",
         "caustic_color_b": "0.400000",
-        "caustic_color_g": "0.780000",
+        "caustic_color_g": "0.607843",
         "caustic_color_r": "1.000000",
         "caustic_gain": "1.250000",
         "chop": "0.147000",
@@ -3053,7 +3054,7 @@
         "display_budget_us": "1000",
         "dynamic_state_json": "{\"values\":{},\"version\":1}",
         "error_after_misses": "512",
-        "fade_time": "2.824074",
+        "fade_time": "1.200000",
         "live_preview": "fg_post",
         "memory_limit_mb": "64",
         "midi_base_note": "36.000000",
@@ -3067,7 +3068,7 @@
         "render_budget_us": "2000",
         "rows_h": "170.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000364000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000324000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3120,8 +3121,8 @@
         "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L05_caustics",
-        "selected": "6",
+        "on_air": "G22_starchart",
+        "selected": "18",
         "transition": "0"
       },
       "running": true,
@@ -3451,10 +3452,10 @@
         "glow": "2.000000",
         "grid_gain": "1.564000",
         "hit": "0.000000",
-        "hud_gain": "2.000000",
+        "hud_gain": "0.589000",
         "kick": "0.000000",
         "label_size": "39.124001",
-        "line_width": "2.600000",
+        "line_width": "5.186000",
         "min_radius": "1.600000",
         "output_gain": "2.237000",
         "project_dir": "modules/fg_starchart",
@@ -3739,7 +3740,7 @@
         "glow": "0.900000",
         "glow_tight": "1.000000",
         "hit": "0.000000",
-        "kick": "0.233506",
+        "kick": "0.000000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_arc",
         "resolution_height": "432",
@@ -3808,7 +3809,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795879399916,
+  "saved_at_ms": 1795880127621,
   "sources": [],
   "version": 7
 }
