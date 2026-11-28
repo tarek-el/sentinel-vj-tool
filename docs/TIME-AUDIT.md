@@ -230,3 +230,45 @@ many decorrelated motions. Measure it.
   defects; the detector should skip the opening frames.
 - Nothing here judges whether a look is REALISTIC or PHOTOGRAPHIC. That is the
   other half of the goal and it needs stills at 1:1 through `fg_loupe`.
+
+## 2026-11-28, later still: the bone looks restyled, and re-measured
+
+The user supplied new references and the bone material changed from pale
+matte to wet black lacquer. That changes every pixel, so the earlier rows for
+G25 and G26 no longer describe what is on the wall and are superseded here.
+
+| Look | novelty | churn | active (thumb) | mean | verdict |
+|---|---|---|---|---|---|
+| G26 axial | 0.058 | 0.41 | 82 % | 0.057 | no repeat found |
+| G25 spine | 0.025 | 0.25 | **40 %** | 0.087 | no repeat found; see below |
+
+Both lost novelty against their matte versions (G26 0.070 -> 0.058, G25 0.033
+-> 0.025) for a reason that is not a regression in the looks: the metric
+normalises each frame and measures how far frames get from one another, and a
+frame that is now 30-54 % true black with its content carried by thin
+highlights gives the comparison less to work with. Neither has a detected
+repeat, which is the criterion that matters.
+
+### G25's 40 % active width is a measurement artefact, checked not assumed
+
+`docs/timelapse.py` measures per-column motion on a 256x20 thumbnail, a 22x
+box average. That average is what produced the wrong STATIC verdicts
+corrected at the head of this file, and it fails the same way here: thin
+bright highlights on black average away to nothing.
+
+`docs/native_active.py` measures the same quantity at NATIVE resolution with
+no averaging, over 150 frames. The per-sixteenth motion profile is:
+
+```
+1e-02 8e-03 1e-02 1e-02 2e-02 1e-02 8e-03 7e-03
+9e-03 1e-02 1e-02 7e-03 7e-03 6e-03 2e-03 3e-03
+```
+
+Motion is spread evenly across the first fourteen sixteenths and only falls
+away in the last two, the sacrum end: **about 87 % of the width, not 40 %.**
+
+That tool's own headline figure, "active 50.2 %", is worth distrusting as
+well. It counts columns above three times the tenth percentile, and on a
+distribution this flat the threshold lands near the median, so the percentage
+says more about the threshold than about the look. The PROFILE above is the
+evidence; the single number is not.
