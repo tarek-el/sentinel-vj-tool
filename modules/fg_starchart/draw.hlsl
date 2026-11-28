@@ -7,9 +7,80 @@
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t0);
 
-static const float3 STAR = float3(0.86, 0.92, 1.00);
-static const float3 AMB  = float3(1.00, 0.62, 0.16);
-static const float3 LINK = float3(0.52, 0.72, 1.00);
+// ---------------------------------------------------------------------------
+// PALETTE. Five sets, chosen with `palette`, each returning the three colours
+// this look spends plus the two ends of the stellar class ramp.
+//
+// They are PRESETS rather than five colour pickers on purpose: the three
+// colours have to agree with each other or the chart stops reading as one
+// instrument, and the star ramp has to stay a plausible blue-white-to-orange
+// spread or the field reads as confetti. Two trims are exposed for taste -
+// `star_warmth` slides the whole field along its own ramp, `accent_sat`
+// pulls the instrument accent toward grey - and those cannot break the set.
+//
+// `scPal` returns: .star = bright point, .amb = instrument accent,
+// .link = constellation line, .c0/.c1 = cool and warm ends of the star ramp.
+struct ScPal { float3 star; float3 amb; float3 link; float3 c0; float3 c1; };
+
+ScPal scPalette(int which, float warmth, float sat)
+{
+    ScPal p;
+    if (which == 1) {
+        // MONOCHROME - a printed plate. The accent is barely warm rather
+        // than neutral, because a chart with no hue at all loses the
+        // distinction between a star and a drawn mark.
+        p.star = float3(1.00, 1.00, 1.00);
+        p.amb  = float3(1.00, 0.94, 0.86);
+        p.link = float3(0.78, 0.80, 0.84);
+        p.c0   = float3(0.88, 0.90, 0.94);
+        p.c1   = float3(1.00, 0.96, 0.88);
+    } else if (which == 2) {
+        // BLUEPRINT - cyan instrument on cool stars. The accent is the
+        // coldest of the five, so it reads as drawn rather than as lit.
+        p.star = float3(0.90, 0.97, 1.00);
+        p.amb  = float3(0.36, 0.86, 1.00);
+        p.link = float3(0.30, 0.62, 0.92);
+        p.c0   = float3(0.62, 0.84, 1.00);
+        p.c1   = float3(0.86, 0.94, 1.00);
+    } else if (which == 3) {
+        // EMBER - everything warm, nothing cool. Darkest of the five on a
+        // wall because the blue end of the star ramp is gone, so it sits
+        // under a bright look without competing.
+        p.star = float3(1.00, 0.88, 0.74);
+        p.amb  = float3(1.00, 0.44, 0.12);
+        p.link = float3(0.84, 0.36, 0.18);
+        p.c0   = float3(1.00, 0.80, 0.56);
+        p.c1   = float3(1.00, 0.56, 0.26);
+    } else if (which == 4) {
+        // AURORA - green instrument against cool stars. The one set where
+        // the accent is not on the warm side of the stars, so the links
+        // read as a separate system rather than as dimmer starlight.
+        p.star = float3(0.88, 0.96, 1.00);
+        p.amb  = float3(0.40, 1.00, 0.72);
+        p.link = float3(0.26, 0.76, 0.60);
+        p.c0   = float3(0.66, 0.90, 1.00);
+        p.c1   = float3(0.92, 1.00, 0.88);
+    } else {
+        // OBSERVATORY - the original, and still the reference.
+        p.star = float3(0.86, 0.92, 1.00);
+        p.amb  = float3(1.00, 0.62, 0.16);
+        p.link = float3(0.52, 0.72, 1.00);
+        p.c0   = float3(0.58, 0.74, 1.00);
+        p.c1   = float3(1.00, 0.76, 0.48);
+    }
+
+    // Accent saturation, toward its own luminance so brightness is held.
+    float la = dot(p.amb, float3(0.2126, 0.7152, 0.0722));
+    p.amb = lerp(float3(la, la, la), p.amb, saturate(sat));
+
+    // Warmth slides the ramp ENDS toward each other, so 0 is an all-cool
+    // field and 1 an all-warm one without either end leaving the set.
+    float w = saturate(warmth);
+    float3 mid = lerp(p.c0, p.c1, 0.5);
+    p.c0 = lerp(p.c0, mid, saturate((w - 0.5) * 2.0));
+    p.c1 = lerp(mid, p.c1, saturate(w * 2.0));
+    return p;
+}
 
 float sHash(float2 p)
 {
@@ -34,6 +105,13 @@ void main(uint3 DTid : SV_DispatchThreadID)
     OutputUAV.GetDimensions(W, H);
     uint2 pix = DTid.xy;
     if (pix.x >= W || pix.y >= H) return;
+
+    // Resolved once per pixel; the three named colours below are macros onto
+    // it so every existing use site picks up the chosen set unchanged.
+    ScPal SCPAL = scPalette((int)(palette + 0.5), star_warmth, accent_sat);
+    #define STAR (SCPAL.star)
+    #define AMB  (SCPAL.amb)
+    #define LINK (SCPAL.link)
 
     // --- the tube's per-element scheduler ----------------------------------
     //
@@ -135,9 +213,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
                 // star a spectral class from its own hash costs one lerp and
                 // is the single biggest thing separating this from noise.
                 float sc = sHash(key + float2(23.0, 47.0));
-                float3 tint = lerp(float3(0.58, 0.74, 1.00),
-                                   float3(1.00, 0.76, 0.48),
-                                   pow(sc, 1.6));
+                float3 tint = lerp(SCPAL.c0, SCPAL.c1, pow(sc, 1.6));
                 // CHROMATIC FRINGING, per channel.
                 //
                 // Measured chroma was 0.007 against the reference's 0.023 -
