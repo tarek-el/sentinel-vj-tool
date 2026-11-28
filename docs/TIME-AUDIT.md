@@ -2,6 +2,42 @@
 
 2026-11-28. The first evidence in this project that is not a still.
 
+> ## CORRECTION, same day - read this before the table
+>
+> **The "STATIC" verdicts below are wrong.** They came from a 256x20 thumbnail,
+> which is a 22x box average of a 5616x432 frame, and that average destroys
+> exactly the motion these looks have: a rotating 8-degree graticule, shimmer
+> at `shimmer_scale` 43.7, a probe glyph, scrolling hairlines. Re-measured at
+> NATIVE resolution on a centre crop with no averaging:
+>
+> | look | native adj | native 1 s | native 15 s | thumb adj | 15 s / adj |
+> |---|---|---|---|---|---|
+> | G17 orbital | 0.0067 | 0.0058 | 0.0072 | 0.0010 | **1.08** |
+> | G24 artifact | 0.0066 | 0.0117 | 0.0123 | 0.0007 | 1.85 |
+> | L07 slit | 0.0111 | 0.0222 | 0.0226 | 0.0032 | 2.03 |
+> | L11 horizon | 0.0080 | 0.0091 | 0.0206 | 0.0005 | 2.58 |
+> | G21 tracks | 0.0163 | 0.0330 | 0.0843 | 0.0091 | 5.16 |
+> | L09 behind | 0.00034 | 0.0014 | 0.0155 | 0.0004 | **45.7** |
+>
+> **L11 horizon is not static** - the thumbnail understated it 15x. Only L09
+> is frame-to-frame still, and even it progresses steadily over 15 s; it is the
+> slowest look in the show (`drift_speed` 0.18), not a frozen one.
+>
+> **The real metric is the last column: `d(15 s) / d(0.1 s)`, how far a look
+> gets versus how much it twitches.** Near 1.0 means it oscillates in place.
+>
+> **G17 orbital scores 1.08.** After fifteen seconds it is no more different
+> from where it started than after a tenth of a second. The globe turns and
+> nothing else happens. That is the precise, measured form of the user's
+> standing "the planet is too boring" complaint - and it survives the
+> correction, where the other static verdicts do not.
+>
+> Two further corrections: **audio DOES advance during `render_sequence`** (the
+> G18 filmstrip's ROW readout steps 40-48-8-17-25-32, driven by `snare_count`),
+> so the caveat below is wrong - audio runs on wall clock while content steps
+> on fps, so the two are decoupled but both live. And `layout_churn` rewards
+> noise; prefer the saturation ratio above.
+
 The goal:
 
 > Every scene looks realistic, high def, detailed and has more than just one
