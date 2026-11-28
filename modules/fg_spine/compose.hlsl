@@ -8,6 +8,7 @@
 // than as a scanner.
 
 #include "../_shared/fg_chaos_post.hlsli"
+#include "../_shared/fg_tube.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t3);
@@ -34,6 +35,26 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // strokes slightly, which is what makes a panel read as glowing rather
     // than as white ink on black paper.
     c += (0.45 * g1 + 0.22 * g2) * glow;
+
+    // --- the tube, after the phosphor and before the camera ----------------
+    //
+    // Both terms are local by construction - one follows edges, the other
+    // follows light - so neither can breach the clause however hard it is
+    // driven. Scaled by the same `tube` amount as the per-element faults, so
+    // one fader takes the whole display stage out.
+    float tubeA = saturate(tube);
+    if (tubeA > 0.0001) {
+        // Colour lags luminance. ADDED, not substituted, so the amber keeps
+        // its saturation and only gains a trail to the right of it.
+        c += tubeA * chroma_trail
+             * fgTubeChromaTrail(_Tex0, LinearSampler, uv, res, chroma_px);
+
+        // Spot growth: a brighter signal does not only raise the value on a
+        // tube, it widens the spot. Driven off g1, which is already a
+        // blurred copy, so the widening follows the light and dim areas do
+        // not grow.
+        c = fgTubeSpot(c, g1, tubeA * spot, spot_power);
+    }
 
     OutputUAV[pix] = float4(max(c * output_gain, 0.0), 1.0);
 }

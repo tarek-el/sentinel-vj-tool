@@ -167,34 +167,41 @@ float fgTubeDwell(float2 p, float2 a, float2 b, float px)
 // COMPOSE-SIDE, and local by construction.
 // ---------------------------------------------------------------------------
 
-// CHROMA BLEED. Composite video carries colour at somewhere between a quarter
-// and a seventh of the horizontal bandwidth of luminance - sources differ on
-// the figure, they agree on the ratio (docs/ANALOG.md). So colour runs
-// HORIZONTALLY past the edges of the shape it belongs to, and not vertically.
+// CHROMA TRAIL. Composite video carries colour at somewhere between a
+// quarter and a seventh of the horizontal bandwidth of luminance - sources
+// differ on the figure and agree on the ratio (docs/ANALOG.md). So colour
+// runs HORIZONTALLY past the edge of the shape it belongs to, and not
+// vertically.
 //
-// Implemented as it is caused: split into luma and chroma, blur the chroma
-// along x only, recombine. Blurring the colour of a finished picture is not
-// the same thing and does not produce the one-sided smear.
-float3 fgTubeChromaBleed(Texture2D tex, SamplerState samp, float2 uv,
+// ONE-SIDED AND ADDITIVE, for two reasons.
+//
+// Physically, the colour LAGS: a band-limited chroma channel cannot keep up
+// with the luma edge, so the smear trails the scan rather than straddling
+// the edge symmetrically.
+//
+// Practically, a symmetric low-pass that REPLACES the colour would dilute it
+// - our amber strokes are about 2.6 px wide, so spreading their chroma over
+// eight would leave the accent pale, and the accent is the only hue this
+// show spends. Adding a trail taken from pixels EARLIER in the scan leaves
+// the source at full saturation and extends colour to the right of it.
+//
+// Returns the trail to be added, not the finished colour, so the caller
+// keeps whatever the chaos stage did to the image.
+float3 fgTubeChromaTrail(Texture2D tex, SamplerState samp, float2 uv,
                          float2 res, float px)
 {
-    float3 c0 = tex.SampleLevel(samp, uv, 0).rgb;
-    if (px <= 0.01) return c0;
+    if (px <= 0.01) return float3(0.0, 0.0, 0.0);
 
-    float y0 = dot(c0, float3(0.299, 0.587, 0.114));
-
-    float3 acc = 0.0;
+    float3 acc = float3(0.0, 0.0, 0.0);
     float  wsum = 0.0;
-    [unroll] for (int i = -4; i <= 4; ++i) {
-        float w = exp(-(float)(i * i) * 0.18);
+    [unroll] for (int i = 1; i <= 8; ++i) {
+        float w = exp(-(float)i * 0.42);
         float2 o = float2((float)i * px / res.x, 0.0);
-        float3 s = tex.SampleLevel(samp, uv + o, 0).rgb;
-        acc  += (s - dot(s, float3(0.299, 0.587, 0.114))) * w;   // chroma only
+        float3 s = tex.SampleLevel(samp, uv - o, 0).rgb;   // earlier in the scan
+        acc  += (s - dot(s, float3(0.299, 0.587, 0.114))) * w;
         wsum += w;
     }
-    // Luma stays sharp, chroma is the smeared part. That is the whole point:
-    // the edge of the shape is where the luma says, and the colour is late.
-    return y0 + acc / max(wsum, 1e-5);
+    return acc / max(wsum, 1e-5);
 }
 
 // SPOT GROWTH. On a tube a brighter signal does not only raise the value, it

@@ -232,3 +232,56 @@ reason, so the root fader at zero returns exactly the signed-off look.
 whole tick just brightened, which is gain and not dwell. The radius is now
 the stroke width, so the boost falls off within a stroke of the end.
 
+# Tier 2 results, G25
+
+Both terms are local by construction - one follows edges, one follows light -
+so neither can breach the clause however hard it is driven. Both are scaled
+by the same `tube` amount, so one fader removes the whole display stage.
+
+## Spot growth stays inside its light budget
+
+Measured through `fg_post`, on air:
+
+| | mean | p99 | > 0.9 | true black |
+|---|---|---|---|---|
+| tube 0.00 | 0.0866 | 0.811 | 0.38 % | 24.3 % |
+| tube 0.35 | 0.0889 | 0.675 | 0.21 % | 18.7 % |
+
+**Mean +2.7 %, against a +/-10 % budget.** Note p99 FELL and blown pixels
+halved: widening the spot spreads peak energy instead of piling onto it,
+which is what a tube does and is also better for the wall.
+
+## Chroma trail: correct in direction, weak in asymmetry, and that is honest
+
+Made one-sided and ADDITIVE rather than a symmetric low-pass that replaces
+the colour. A replacing filter would have spread a 2.6 px amber stroke over
+eight pixels and left the accent pale, and the accent is the only hue this
+look spends. Measured at 1:1 with the geometry frozen: the amber stays fully
+saturated.
+
+Direction, measured on a frozen step render so the accent is at the same
+pixel in both halves:
+
+```
+mean chroma delta  LEFT +0.2367   RIGHT +0.2535   -> trails right (lag)
+```
+
+**The asymmetry is only about 6 %, and the reason is worth recording rather
+than tuning away:** the accent here is already a wide phosphor glow, not a
+hard colour edge, so a 32 px trail is smearing something that is hundreds of
+pixels across. Composite chroma lag reads strongly on hard-edged colour; on a
+bloomed accent it is a subtle warm lean. At show settings it contributes
+about +0.06 of warm shift near the accent. It is not doing nothing, and it is
+not doing as much as the name suggests.
+
+## A measurement trap, hit twice
+
+Comparing two LIVE captures of an animating look measures the animation, not
+the parameter. The first chroma attempt compared captures two seconds apart,
+by which time the scanner had moved to a different vertebra, so the profile
+was "accent minus background" and said the trail led to the LEFT. The frozen
+step render says the opposite, and it is the one with a control.
+
+**Any A/B on these looks goes through `docs/tube_step.py` or it is not
+evidence.**
+
