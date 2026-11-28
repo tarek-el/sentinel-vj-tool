@@ -86,6 +86,14 @@ void main(uint3 DTid : SV_DispatchThreadID)
     float cr = cos(rollT), sr = sin(rollT);
     float2x2 Rinv = float2x2(cr, sr, -sr, cr);
 
+    // The marcher transforms a ray by N . R (roll in yz, then nod in xy), so a
+    // record goes back the other way: N-inverse first, then R-inverse. Get the
+    // order wrong and the labels drift off their vertebrae whenever the nod is
+    // away from zero, which is most of the time.
+    float nodA = radians(nod) * sin(St[3].x * 6.2831853);
+    float cn = cos(nodA), sn = sin(nodA);
+    float2x2 Ninv = float2x2(cn, sn, -sn, cn);
+
     float dInk = 1e4;      // pale annotation
     float dHot = 1e4;      // the accent, reserved for the active vertebra
 
@@ -93,6 +101,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
     [loop] for (int i = 0; i < FG_SPINE_N; ++i) {
         float4 A = Rec[i * 2 + 0];
         float3 wp = A.xyz;
+        wp.xy = mul(Ninv, wp.xy);
         wp.yz = mul(Rinv, wp.yz);
 
         float4 cp = mul(_ViewProjMatrix, float4(wp, 1.0));
@@ -123,6 +132,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         float4 A = Rec[si * 2 + 0];
         float4 B = Rec[si * 2 + 1];
         float3 wp = A.xyz;
+        wp.xy = mul(Ninv, wp.xy);
         wp.yz = mul(Rinv, wp.yz);
         float4 cp = mul(_ViewProjMatrix, float4(wp, 1.0));
         if (cp.w > 0.0) {

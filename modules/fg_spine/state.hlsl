@@ -52,6 +52,12 @@ void main(uint3 id : SV_DispatchThreadID)
     b.w = b.w;                                   // (travel, untouched here)
     c.w = frac(c.w + dt * roll_rate / 6.2831853);
 
+    // NOD, on its own accumulator in the previously unused St[3]. Kept in
+    // turns and wrapped at a whole turn, so the wrap is exactly continuous.
+    float4 e = St[3];
+    e.x = frac(e.x + dt * nod_rate);
+    St[3] = e;
+
     float last = (float)(FG_SPINE_N - 1);
 
     // First frame: seed the machine rather than starting at a wall of zeros.
@@ -94,10 +100,17 @@ void main(uint3 id : SV_DispatchThreadID)
         float farT  = h2 * last;
         float tgt   = lerp(nearT, farT, step(1.0 - scan_jump * 0.55, h));
         // Reflect off the ends instead of clamping: clamping parks the scanner
-        // on the last vertebra and it visibly sticks there.
-        if (tgt < 0.0)  tgt = -tgt;
-        if (tgt > last) tgt = 2.0 * last - tgt;
-        b.y = clamp(tgt, 0.0, last);
+        // on the end vertebra and it visibly sticks there.
+        //
+        // The ends here are the ends of what is ON THE WALL, not of the
+        // column. The column deliberately runs out past both edges of the
+        // frame, so a scanner free to pick any vertebra regularly parks on one
+        // nobody can see - and the accent is the only hue in the picture.
+        float lo = (1.0 - scan_span) * 0.5 * last;
+        float hi = last - lo;
+        if (tgt < lo) tgt = 2.0 * lo - tgt;
+        if (tgt > hi) tgt = 2.0 * hi - tgt;
+        b.y = clamp(tgt, lo, hi);
         b.w = 0.0;
     }
 

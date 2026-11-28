@@ -114,6 +114,17 @@ void main(uint3 DTid : SV_DispatchThreadID)
     ro.yz = mul(R, ro.yz);
     rd.yz = mul(R, rd.yz);
 
+    // NOD: a slow tilt of the whole column in the picture plane, applied to
+    // the ray AFTER the roll, so the composite operator on a ray is N . R and
+    // the annotation pass must undo it as R-inverse . N-inverse. This is the
+    // look's LAYOUT action - see the manifest note on `nod`. Its clock is
+    // deliberately incommensurate with the roll's.
+    float nodA = radians(nod) * sin(St[3].x * 6.2831853);
+    float cn = cos(nodA), sn = sin(nodA);
+    float2x2 N = float2x2(cn, -sn, sn, cn);
+    ro.xy = mul(N, ro.xy);
+    rd.xy = mul(N, rd.xy);
+
     float scanIdx = St[0].x;
     float kickE   = St[2].y;
     float hitE    = St[0].z;
