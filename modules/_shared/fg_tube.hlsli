@@ -217,4 +217,42 @@ float3 fgTubeSpot(float3 sharp, float3 blurred, float amount, float power)
     return sharp + blurred * w;
 }
 
+// UNEVEN DRAWING. The supplied analog pack's step 1, and the replacement for
+// the whole-frame brightness drift that was deleted from eight looks.
+//
+// Why this is allowed where the old drift was not. The old one modulated the
+// WHOLE picture with a pattern the size of the wall, so every element dimmed
+// and brightened together - a scene-wide flicker. This has features about
+// 90 x 40 px on a 5616 px wall, which is sixty-odd across the width and far
+// smaller than the spacing between HUD elements, so one readout can be dim
+// while its neighbour is bright. Same mechanism, opposite scale, and the
+// scale is the entire difference the goal's clause turns on.
+//
+// Measured need, not taste: deleting the old drift cost G21 its large-scale
+// motion outright (novelty 0.025 -> 0.000, churn 0.39 -> 0.12) and halved
+// G23's churn. Those looks were leaning on it.
+//
+// Drifts at 30 px/s, so a given stroke's brightness wanders rather than
+// sitting at one value.
+float fgTubeN2(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = frac(sin(dot(i + float2(0.0, 0.0), float2(127.1, 311.7))) * 43758.5453);
+    float b = frac(sin(dot(i + float2(1.0, 0.0), float2(127.1, 311.7))) * 43758.5453);
+    float c = frac(sin(dot(i + float2(0.0, 1.0), float2(127.1, 311.7))) * 43758.5453);
+    float d = frac(sin(dot(i + float2(1.0, 1.0), float2(127.1, 311.7))) * 43758.5453);
+    return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
+}
+
+float fgTubeUneven(float2 uv, float2 res, float t, float amount)
+{
+    if (amount <= 0.0001) return 1.0;
+    float2 p = uv * res - float2(t * 30.0, 0.0);
+    float n = fgTubeN2(p / float2(90.0, 40.0));
+    float n2 = fgTubeN2(p / float2(37.0, 19.0) + 11.3);
+    n = saturate(n * 0.72 + n2 * 0.28);
+    return lerp(1.0, lerp(0.78, 1.0, n), saturate(amount));
+}
+
 #endif // FG_TUBE_HLSLI

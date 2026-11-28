@@ -65,6 +65,8 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // a camera and serves all 26 looks including three that must not get it.
     float tubeA = saturate(tube);
     if (tubeA > 0.0001) {
+        // Uneven drawing, at element scale rather than wall scale.
+        c *= fgTubeUneven(uv, res, _Time, tubeA);
         c += tubeA * chroma_trail
              * fgTubeChromaTrail(_Tex0, LinearSampler, uv, res, chroma_px);
         c = fgTubeSpot(c, _Tex1.SampleLevel(LinearSampler, uv, 0).rgb,

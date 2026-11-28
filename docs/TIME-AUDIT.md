@@ -316,3 +316,63 @@ the dip is deep, and (b) the lag is STABLE across runs. G20 at 29 s and G23
 at 30 s in the original table should be re-checked against both tests before
 anyone acts on them.
 
+---
+
+# The 29 s and 30 s "loops" were the whole-frame drift, and G20's real one is 1 s
+
+Removing the shared whole-frame brightness drift from the eight HUD looks
+(for the goal's per-element clause) turned out to be a loop fix as well, and
+it exposed a worse loop the original audit had misreported.
+
+## The drift WAS the 29-30 s loop
+
+Both looks the audit flagged near 30 s drive that compose flicker from a
+drift accumulator, and the accumulator's wrap is the period:
+
+| look | accumulator | period | audit said |
+|---|---|---|---|
+| fg_flow | `dr.x += dt * 0.037` | **27.0 s** | loops at 29 s |
+| fg_circuit | `b.x = frac(b.x + dt * 0.041)` | **24.4 s** | loops at 30 s |
+
+The compose read `St[1].x * 6.2831853` straight off that accumulator, so the
+whole picture brightened and dimmed on a 24 to 27 second cycle. That is what
+the audit was detecting. It is gone.
+
+## G20's actual period is about 1 second, not 29
+
+Its cached PRE-PATCH thumbnails show the truth, so this is not something the
+patch caused:
+
+```
+ 0.5s 0.0346   1.0s 0.0114   1.5s 0.0375   2.0s 0.0156   2.5s 0.0395   3.0s 0.0192
+```
+
+Deep dips at 1.0, 2.0 and 3.0 s against high shoulders - a strong ~1 s
+fundamental with every multiple dipping. That is why the detector reported
+2.0 s on one run and 29.0 s on another: both are multiples. `pulse_rate` is
+2.1, so the pulse wave wraps every 0.476 s and the pattern repeats in about
+0.95 s. **G20 needs its pulse period broken, and that is still outstanding.**
+
+## Removing the drift cost two looks real motion
+
+Honest cost, measured, and the reason the replacement below exists:
+
+| look | original | drift removed | + uneven field |
+|---|---|---|---|
+| G21 tracks | 0.0248 / 0.39 | 0.0000 / **0.12** | 0.0001 / **0.43** |
+| G23 circuit | 0.0032 / 0.30 | 0.0023 / **0.16** | 0.0026 / 0.19 |
+| G18 terrain | 0.0189 / 0.70 | 0.0229 / 0.77 | 0.0218 / 0.75 |
+| G24 artifact | 0.0024 / 0.42 | 0.0025 / 0.38 | 0.0024 / 0.39 |
+
+G21 and G23 were leaning on the drift for their large-scale motion. The
+replacement is the supplied pack's step 1 - an uneven-drawing field at
+ELEMENT scale (90 x 40 px features on a 5616 px wall, drifting 30 px/s)
+rather than wall scale, so one readout can be dim while its neighbour is
+bright. Same mechanism as the thing removed, opposite scale, and the scale
+is the whole difference the clause turns on.
+
+It restores G21's churn past its original (0.43 against 0.39) and recovers
+part of G23's. **G21's novelty does not come back** - 0.0001 against 0.0248 -
+and that is unexplained and outstanding; the audit always called G21 "thin,
+event-driven, provisional".
+

@@ -23,3 +23,6 @@ desktop.ini
 # Compiled DXBC, written by the shader compiler next to each Module. Binary and
 # fully reproducible from the HLSL beside it.
 modules/*/.sentinel/shader_cache/
+
+# Supplied reference packs: large binaries, not project source.
+refs/

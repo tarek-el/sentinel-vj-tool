@@ -44,6 +44,8 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // one fader takes the whole display stage out.
     float tubeA = saturate(tube);
     if (tubeA > 0.0001) {
+        // Uneven drawing, at element scale rather than wall scale.
+        c *= fgTubeUneven(uv, res, _Time, tubeA);
         // Colour lags luminance. ADDED, not substituted, so the amber keeps
         // its saturation and only gains a trail to the right of it.
         c += tubeA * chroma_trail

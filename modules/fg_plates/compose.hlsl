@@ -41,6 +41,8 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // the same monitor as well as made of the same bone.
     float tubeA = saturate(tube);
     if (tubeA > 0.0001) {
+        // Uneven drawing, at element scale rather than wall scale.
+        c *= fgTubeUneven(uv, res, _Time, tubeA);
         c += tubeA * chroma_trail
              * fgTubeChromaTrail(_Tex0, LinearSampler, uv, res, chroma_px);
         c = fgTubeSpot(c, g1, tubeA * spot, spot_power);
