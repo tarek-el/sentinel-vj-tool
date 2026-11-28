@@ -1,0 +1,134 @@
+name: "FG 18 Terrain Scan"
+description: "Wireframe ridgelines in perspective under a slow forward flight, with hidden-line removal, peak markers reading real elevations, and an amber scan line."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 18 from the client pack (BUILD_GUIDE 4.18).
+#
+# THE ENVELOPE IS PRECOMPUTED, AND IT HAS TO BE. Fifty depth rows evaluated
+# per pixel would be 120 million noise lookups a frame. Computed once per
+# COLUMN instead it is 280,000, which is nothing, and the draw pass becomes
+# fifty buffer reads per pixel of a result that neighbouring pixels share.
+#
+# HIDDEN-LINE REMOVAL IS THE WHOLE LOOK. Without it, far ridges draw straight
+# through near ones and the frame turns into a wire ball with no depth at all.
+# The test is a running minimum of screen height from the near row outward: a
+# distant ridge is visible only where it rises above everything in front of
+# it. That is a serial scan along depth, which is why the envelope pass runs
+# ONE THREAD PER COLUMN rather than one per cell.
+#
+# BRIGHTNESS COMES FROM LOCAL RELIEF, not from depth alone. The guide is
+# emphatic about this and it is right: lit by fog alone, the flat ground draws
+# fifty evenly spaced parallel lines across a 26 m wall, which is exactly the
+# repeating pattern the show rules forbid. Fading a ridge out where it is flat
+# makes the plains go black and leaves only the mountains drawn.
+
+output_format: RGBA16F
+
+assets:
+  # IBM Plex Sans Condensed + IBM Plex Mono, SIL OFL 1.1 (../_shared/type/IBM_PLEX_OFL.txt)
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression." }
+  - { name: flight_speed, display: "Flight", group: "Terrain", type: float, min: 0.0, max: 4.0, default: 1.0, description: "How fast the viewer flies forward. Ridges are born at the horizon, grow and pass beneath - at 0 the landscape freezes, which is a usable hold but not a look to leave running." }
+  - { name: relief, display: "Relief", group: "Terrain", type: float, min: 0.0, max: 6.0, default: 1.6, description: "Vertical scale of the terrain. Measured against the native reference: above about 1.2 the near ridges throw peaks ABOVE the horizon line, the sky fills with wire and the frame loses the clean dark band the reference keeps over the top third. Vertical scale of the terrain. Also drives how much of the frame goes black, because a flat stretch is drawn dark on purpose." }
+  - { name: terrain_scale, display: "Terrain Scale", group: "Terrain", type: float, min: 0.20, max: 12.0, default: 3.5, description: "Features per world unit - HIGHER is finer. Measured: the near rows span less than two world units across the whole wall, so at the first guess of 0.42 they covered under half a noise cell and the foreground drew as three smooth arcs with no mountains in it at all. Size of the landform. Low values give long rolling ranges, high values a crowded massif that reads as noise at 26 m." }
+  - { name: wave_speed, display: "Wave Drift", group: "Terrain", type: float, min: 0.0, max: 3.0, default: 0.85, description: "How fast the surface detail crosses the landscape, INDEPENDENT of Flight. Flight moves the camera forward; this moves the ground's own texture across it. One motion alone reads as noise streaming past - two at unrelated rates read as weather over terrain, and they never come back into phase, so the scene does not visibly loop." }
+  - { name: fog, display: "Fog", group: "Terrain", type: float, min: 0.0, max: 2.0, default: 1.3, description: "How fast the ridgelines fade with distance. It is what separates the horizon from the foreground on a strip this wide." }
+  - { name: line_width, display: "Line Width (px)", group: "Terrain", type: float, min: 1.0, max: 8.0, default: 2.6, description: "Native pixels; the shared kit floors every stroke at 2.5 regardless." }
+  - { name: ridge_gain, display: "Ridge Gain", group: "Terrain", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: scan_rate, display: "Scan (bars)", group: "Instrument", type: float, min: 0.5, max: 16.0, default: 4.0, description: "Bars for the amber scan line to cross the wall once, locked to the project transport so the sweep lands on the music." }
+  - { name: profile_gain, display: "Profile", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The single amber ridgeline picked out of the set. It steps one row forward on a snare, so the highlighted contour walks toward the viewer with the track." }
+  - { name: peak_gain, display: "Peak Markers", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Markers on the highest summits, labelled with the elevation actually sampled at that point - not a number chosen to look plausible." }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 14.0 }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. One number from clean instrument to coming apart: frame tears, channel separation and blocky jitter all ride on it. At 0 the look is exactly as designed. Ride it into a build and drop it on the one." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick envelope on top of the CHAOS fader, so the look breaks up in time with the track without anyone touching it. Off by default: it is a strong effect and it should be a decision." }
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Pumps the terrain height on a spring." }
+  - { name: snare_count, display: "Snare Count", group: "Audio", type: float, min: 0.0, max: 100000.0, default: 0.0, description: "Drive from fg_bands/control_outputs/snare_count. Steps the highlighted profile one row forward per hit - a counter, so one drum is one step." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Momentary: the terrain surges and the frame tears. The desk's HIT button writes it and takes it back." }
+
+buffers:
+  # 5616 columns x 50 depth rows: (screen y, visible, local relief, elevation)
+  - { name: env, structured: true, element_size: 16, element_count: 280800, persistent: false }
+  - { name: st,  structured: true, element_size: 16, element_count: 16, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  # ONE THREAD PER COLUMN. The hidden-line test is a running minimum along
+  # depth, which is serial, so the parallel axis has to be the column.
+  - name: envelope
+    shader: envelope.hlsl
+    target: cs_5_0
+    dispatch: [88, 1, 1]
+    thread_group_x: 64
+    thread_group_y: 1
+    inputs:
+      - { slot: 1, source: "buffer:st" }
+    output: "buffer:env"
+
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:env" }
+      - { slot: 1, source: "asset:type" }
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:img"
+
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

@@ -1,10 +1,10 @@
 {
   "display": {
-    "fpsLimit": 60.0,
+    "fpsLimit": 58.0,
     "vsyncEnabled": false
   },
   "graph": {
-    "canvasZoom": 3.042980194091797,
+    "canvasZoom": 0.36244651675224304,
     "links": [
       {
         "endPinId": 19,
@@ -12,19 +12,24 @@
         "startPinId": 5
       },
       {
+        "endPinId": 122,
+        "id": 33,
+        "startPinId": 62
+      },
+      {
         "endPinId": 74,
         "id": 13,
         "startPinId": 53
       },
       {
-        "endPinId": 108,
-        "id": 28,
-        "startPinId": 38
-      },
-      {
         "endPinId": 109,
         "id": 29,
         "startPinId": 42
+      },
+      {
+        "endPinId": 108,
+        "id": 28,
+        "startPinId": 38
       },
       {
         "endPinId": 110,
@@ -40,11 +45,6 @@
         "endPinId": 121,
         "id": 32,
         "startPinId": 60
-      },
-      {
-        "endPinId": 122,
-        "id": 33,
-        "startPinId": 62
       },
       {
         "endPinId": 123,
@@ -85,11 +85,71 @@
         "endPinId": 135,
         "id": 43,
         "startPinId": 53
+      },
+      {
+        "endPinId": 120,
+        "id": 44,
+        "startPinId": 138
+      },
+      {
+        "endPinId": 139,
+        "id": 45,
+        "startPinId": 142
+      },
+      {
+        "endPinId": 54,
+        "id": 47,
+        "startPinId": 53
+      },
+      {
+        "endPinId": 143,
+        "id": 48,
+        "startPinId": 149
+      },
+      {
+        "endPinId": 152,
+        "id": 49,
+        "startPinId": 4
+      },
+      {
+        "endPinId": 154,
+        "id": 50,
+        "startPinId": 5
+      },
+      {
+        "endPinId": 150,
+        "id": 51,
+        "startPinId": 153
+      },
+      {
+        "endPinId": 155,
+        "id": 52,
+        "startPinId": 158
+      },
+      {
+        "endPinId": 159,
+        "id": 53,
+        "startPinId": 162
+      },
+      {
+        "endPinId": 163,
+        "id": 54,
+        "startPinId": 166
+      },
+      {
+        "endPinId": 167,
+        "id": 55,
+        "startPinId": 170
+      },
+      {
+        "endPinId": 171,
+        "id": 56,
+        "startPinId": 174
       }
     ],
-    "nextLinkId": 44,
-    "nextNodeId": 27,
-    "nextPinId": 137,
+    "nextLinkId": 57,
+    "nextNodeId": 37,
+    "nextPinId": 177,
     "nodes": [
       {
         "displayName": "show_audio",
@@ -97,16 +157,36 @@
         "id": 2,
         "logicalPreview": [
           8.0,
-          39.20000076293945,
+          39.79999923706055,
           140.0,
           52.5
         ],
         "logicalSize": [
           156.0,
-          108.80000305175781
+          111.0
         ],
         "posX": -700.0,
         "posY": 0.0,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "L07_slit",
+        "entityId": "L07_slit",
+        "id": 10,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          67.80000305175781
+        ],
+        "posX": -150.0,
+        "posY": 293.72412109375,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -117,13 +197,13 @@
         "id": 3,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          39.79999923706055,
           140.0,
           43.79999923706055
         ],
         "logicalSize": [
           156.0,
-          91.0999984741211
+          91.5
         ],
         "posX": -504.0,
         "posY": 0.0,
@@ -137,13 +217,13 @@
         "id": 4,
         "logicalPreview": [
           8.0,
-          38.70000076293945,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          66.80000305175781
+          67.69999694824219
         ],
         "posX": -150.0,
         "posY": -341.3409423828125,
@@ -157,13 +237,13 @@
         "id": 5,
         "logicalPreview": [
           8.0,
-          39.0,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.4000015258789
+          68.69999694824219
         ],
         "posX": -150.0,
         "posY": -80.0,
@@ -177,16 +257,16 @@
         "id": 7,
         "logicalPreview": [
           8.0,
-          39.0,
+          38.70000076293945,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.5999984741211
+          67.0999984741211
         ],
-        "posX": 450.0,
-        "posY": -180.0,
+        "posX": 874.7621459960938,
+        "posY": 745.475341796875,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -195,12 +275,18 @@
         "displayName": "FairGround Wall",
         "entityId": "FairGround_Wall",
         "id": 8,
-        "logicalSize": [
-          98.19999694824219,
-          89.30000305175781
+        "logicalPreview": [
+          8.0,
+          38.70000076293945,
+          140.0,
+          10.800000190734863
         ],
-        "posX": 236.78240966796875,
-        "posY": -335.65765380859375,
+        "logicalSize": [
+          156.0,
+          66.80000305175781
+        ],
+        "posX": 1149.293701171875,
+        "posY": 623.7679443359375,
         "positionSet": true,
         "previewVisible": true,
         "type": 2
@@ -211,36 +297,16 @@
         "id": 9,
         "logicalPreview": [
           8.0,
-          39.0,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.4000015258789
+          67.80000305175781
         ],
         "posX": -150.0,
         "posY": 167.49432373046875,
-        "positionSet": true,
-        "previewVisible": true,
-        "type": 1
-      },
-      {
-        "displayName": "L07_slit",
-        "entityId": "L07_slit",
-        "id": 10,
-        "logicalPreview": [
-          8.0,
-          38.900001525878906,
-          140.0,
-          10.800000190734863
-        ],
-        "logicalSize": [
-          156.0,
-          66.9000015258789
-        ],
-        "posX": -150.0,
-        "posY": 293.72412109375,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -251,13 +317,13 @@
         "id": 11,
         "logicalPreview": [
           8.0,
-          39.29999923706055,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.80000305175781
+          69.5999984741211
         ],
         "posX": -150.0,
         "posY": 420.1776123046875,
@@ -271,13 +337,13 @@
         "id": 12,
         "logicalPreview": [
           8.0,
-          39.5,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.19999694824219
+          67.5999984741211
         ],
         "posX": -150.0,
         "posY": 548.3423461914063,
@@ -291,13 +357,13 @@
         "id": 13,
         "logicalPreview": [
           8.0,
-          39.5,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.0
+          68.0999984741211
         ],
         "posX": -150.0,
         "posY": 676.0309448242188,
@@ -311,13 +377,13 @@
         "id": 14,
         "logicalPreview": [
           8.0,
-          39.5,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.9000015258789
+          68.69999694824219
         ],
         "posX": -150.0,
         "posY": 803.6774291992188,
@@ -331,13 +397,13 @@
         "id": 15,
         "logicalPreview": [
           8.0,
-          38.79999923706055,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.30000305175781
+          69.30000305175781
         ],
         "posX": -150.0,
         "posY": 931.3239135742188,
@@ -351,13 +417,13 @@
         "id": 16,
         "logicalPreview": [
           8.0,
-          39.20000076293945,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          67.80000305175781
+          67.9000015258789
         ],
         "posX": -150.0,
         "posY": 1058.97021484375,
@@ -371,16 +437,16 @@
         "id": 17,
         "logicalPreview": [
           8.0,
-          38.900001525878906,
+          38.70000076293945,
           140.0,
-          78.80000305175781
+          78.69999694824219
         ],
         "logicalSize": [
           156.0,
-          125.5999984741211
+          125.5
         ],
-        "posX": 449.3665771484375,
-        "posY": -32.35546875,
+        "posX": 1122.142333984375,
+        "posY": 887.7214965820313,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -391,13 +457,13 @@
         "id": 18,
         "logicalPreview": [
           8.0,
-          39.400001525878906,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.19999694824219
+          68.0
         ],
         "posX": -150.0,
         "posY": 1187.004638671875,
@@ -411,13 +477,13 @@
         "id": 19,
         "logicalPreview": [
           8.0,
-          39.20000076293945,
+          39.79999923706055,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          68.19999694824219
+          68.0999984741211
         ],
         "posX": -150.0,
         "posY": 1315.187744140625,
@@ -430,11 +496,11 @@
         "entityId": "fg_desk",
         "id": 21,
         "logicalSize": [
-          143.5,
-          123.5999984741211
+          143.1999969482422,
+          144.3000030517578
         ],
-        "posX": 452.8125,
-        "posY": 398.9123840332031,
+        "posX": 681.4786376953125,
+        "posY": 385.13421630859375,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -445,13 +511,13 @@
         "id": 22,
         "logicalPreview": [
           8.0,
-          39.5,
+          38.599998474121094,
           140.0,
           10.800000190734863
         ],
         "logicalSize": [
           156.0,
-          320.70001220703125
+          664.5999755859375
         ],
         "posX": 216.8125,
         "posY": 822.3658447265625,
@@ -463,12 +529,198 @@
         "displayName": "fg_loupe",
         "entityId": "fg_loupe",
         "id": 26,
-        "logicalSize": [
-          121.69999694824219,
-          88.5999984741211
+        "logicalPreview": [
+          8.0,
+          38.70000076293945,
+          140.0,
+          31.5
         ],
-        "posX": 645.9999389648438,
-        "posY": -180.0,
+        "logicalSize": [
+          156.0,
+          78.19999694824219
+        ],
+        "posX": 1139.823974609375,
+        "posY": 741.158935546875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G12_water",
+        "entityId": "G12_water",
+        "id": 27,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.4000015258789
+        ],
+        "posX": -150.0,
+        "posY": 1423.3876953125,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G20_flow",
+        "entityId": "G20_flow",
+        "id": 28,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.19999694824219
+        ],
+        "posX": -150.0,
+        "posY": 1532.02685546875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G17_orbital",
+        "entityId": "G17_orbital",
+        "id": 30,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.30000305175781
+        ],
+        "posX": -150.0,
+        "posY": 1640.3961181640625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G19_signal",
+        "entityId": "G19_signal",
+        "id": 31,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          91.19999694824219
+        ],
+        "posX": -150.0,
+        "posY": 1747.6767578125,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G18_terrain",
+        "entityId": "G18_terrain",
+        "id": 32,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          69.0999984741211
+        ],
+        "posX": -150.0,
+        "posY": 1874.3294677734375,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G21_tracks",
+        "entityId": "G21_tracks",
+        "id": 33,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          68.80000305175781
+        ],
+        "posX": -150.0,
+        "posY": 2000.8551025390625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G22_starchart",
+        "entityId": "G22_starchart",
+        "id": 34,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.5,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.5,
+          68.30000305175781
+        ],
+        "posX": -150.0,
+        "posY": 2107.916015625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G23_circuit",
+        "entityId": "G23_circuit",
+        "id": 35,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          67.69999694824219
+        ],
+        "posX": -150.0,
+        "posY": 2214.97607421875,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G24_artifact",
+        "entityId": "G24_artifact",
+        "id": 36,
+        "logicalPreview": [
+          8.0,
+          39.79999923706055,
+          140.0,
+          10.800000190734863
+        ],
+        "logicalSize": [
+          156.0,
+          69.19999694824219
+        ],
+        "posX": -150.0,
+        "posY": 2322.03662109375,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -916,6 +1168,14 @@
         "type": 9
       },
       {
+        "id": 145,
+        "kind": 1,
+        "name": "hits",
+        "nodeId": 21,
+        "slotIndex": 2,
+        "type": 9
+      },
+      {
         "id": 100,
         "kind": 0,
         "name": "Input 0",
@@ -1124,6 +1384,150 @@
         "type": 12
       },
       {
+        "id": 139,
+        "kind": 0,
+        "name": "Input 13",
+        "nodeId": 22,
+        "slotIndex": 13,
+        "type": 0
+      },
+      {
+        "id": 140,
+        "kind": 0,
+        "name": "Input 13",
+        "nodeId": 22,
+        "slotIndex": 13,
+        "type": 12
+      },
+      {
+        "id": 143,
+        "kind": 0,
+        "name": "Input 14",
+        "nodeId": 22,
+        "slotIndex": 14,
+        "type": 0
+      },
+      {
+        "id": 144,
+        "kind": 0,
+        "name": "Input 14",
+        "nodeId": 22,
+        "slotIndex": 14,
+        "type": 12
+      },
+      {
+        "id": 150,
+        "kind": 0,
+        "name": "Input 15",
+        "nodeId": 22,
+        "slotIndex": 15,
+        "type": 0
+      },
+      {
+        "id": 151,
+        "kind": 0,
+        "name": "Input 15",
+        "nodeId": 22,
+        "slotIndex": 15,
+        "type": 12
+      },
+      {
+        "id": 155,
+        "kind": 0,
+        "name": "Input 16",
+        "nodeId": 22,
+        "slotIndex": 16,
+        "type": 0
+      },
+      {
+        "id": 156,
+        "kind": 0,
+        "name": "Input 16",
+        "nodeId": 22,
+        "slotIndex": 16,
+        "type": 12
+      },
+      {
+        "id": 159,
+        "kind": 0,
+        "name": "Input 17",
+        "nodeId": 22,
+        "slotIndex": 17,
+        "type": 0
+      },
+      {
+        "id": 160,
+        "kind": 0,
+        "name": "Input 17",
+        "nodeId": 22,
+        "slotIndex": 17,
+        "type": 12
+      },
+      {
+        "id": 163,
+        "kind": 0,
+        "name": "Input 18",
+        "nodeId": 22,
+        "slotIndex": 18,
+        "type": 0
+      },
+      {
+        "id": 164,
+        "kind": 0,
+        "name": "Input 18",
+        "nodeId": 22,
+        "slotIndex": 18,
+        "type": 12
+      },
+      {
+        "id": 167,
+        "kind": 0,
+        "name": "Input 19",
+        "nodeId": 22,
+        "slotIndex": 19,
+        "type": 0
+      },
+      {
+        "id": 168,
+        "kind": 0,
+        "name": "Input 19",
+        "nodeId": 22,
+        "slotIndex": 19,
+        "type": 12
+      },
+      {
+        "id": 171,
+        "kind": 0,
+        "name": "Input 20",
+        "nodeId": 22,
+        "slotIndex": 20,
+        "type": 0
+      },
+      {
+        "id": 172,
+        "kind": 0,
+        "name": "Input 20",
+        "nodeId": 22,
+        "slotIndex": 20,
+        "type": 12
+      },
+      {
+        "id": 175,
+        "kind": 0,
+        "name": "Input 21",
+        "nodeId": 22,
+        "slotIndex": 21,
+        "type": 0
+      },
+      {
+        "id": 176,
+        "kind": 0,
+        "name": "Input 21",
+        "nodeId": 22,
+        "slotIndex": 21,
+        "type": 12
+      },
+      {
         "id": 104,
         "kind": 1,
         "name": "Out",
@@ -1170,6 +1574,94 @@
         "nodeId": 26,
         "slotIndex": 0,
         "type": 0
+      },
+      {
+        "id": 138,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 27,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 142,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 28,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 149,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 30,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 152,
+        "kind": 0,
+        "name": "PCM",
+        "nodeId": 31,
+        "slotIndex": 0,
+        "type": 6
+      },
+      {
+        "id": 154,
+        "kind": 0,
+        "name": "Spectrum",
+        "nodeId": 31,
+        "slotIndex": 1,
+        "type": 6
+      },
+      {
+        "id": 153,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 31,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 158,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 32,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 162,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 33,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 166,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 34,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 170,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 35,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 174,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 36,
+        "slotIndex": 0,
+        "type": 0
       }
     ]
   },
@@ -1177,15 +1669,28 @@
     {
       "level": "",
       "name": "Graph",
-      "pan_x": -1663.9095458984375,
-      "pan_y": 22.914596557617188,
-      "zoom": 3.042980194091797
+      "pan_x": -307.64056396484375,
+      "pan_y": -343.08563232421875,
+      "zoom": 0.36244651675224304
     }
   ],
+  "hostPanelVisibility": {
+    "engines": false,
+    "graph": true,
+    "log": true,
+    "outputs": true,
+    "presets": false,
+    "properties": true,
+    "scripts": false,
+    "settings": false,
+    "sources": true,
+    "stats": true,
+    "terminal": true
+  },
   "input": {
     "activeSource": ""
   },
-  "layout": "[Window][Terminal]\nPos=0,37\nSize=559,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=562,1118\nSize=408,576\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=562,1118\nSize=408,576\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2082,37\nSize=798,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=973,1118\nSize=1106,576\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=110,63\nSize=731,418\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=6847,127\nSize=3348,807\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=4944,-293\nSize=2705,784\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=4944,-293\nSize=2705,784\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=562,922\nSize=1517,193\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=805,587\nSize=787,165\nCollapsed=0\n\n[Window][L02_reeded]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_post]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,4\n\n[Window][preview_wall]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007,5\n\n[Window][fg_desk]\nPos=562,37\nSize=1517,882\nCollapsed=0\nDockId=0x00000007\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=559,1657 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=2318,1657 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=2705,1412 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=3348,1078 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1598,882 CentralNode=1 Selected=0x7E99F943\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1598,193 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=3348,576 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=729,564 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=1973,564 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=798,1412 Selected=0x8C72BEA8\n\n",
+  "layout": "[Window][Terminal]\nPos=0,37\nSize=341,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=344,1398\nSize=540,296\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=344,1398\nSize=540,296\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2598,37\nSize=282,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=887,1398\nSize=1708,296\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][G12_water]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=341,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1577,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1293,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,734 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,296 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=310,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=981,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
   "name": "fairground_techno",
   "nodePresets": [],
   "osc": {
@@ -1211,6 +1716,53 @@
   "outputs": [],
   "pipelines": [
     {
+      "displayName": "G19_signal",
+      "enabled": true,
+      "expressions": {
+        "kick_count": "ref(\"fg_bands/control_outputs/kick_count\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G19_signal",
+      "inputSlotSourceIds": [
+        "show_audio",
+        "show_audio"
+      ],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G19_signal",
+      "panelOpen": false,
+      "parameters": {
+        "chaos": "0.131000",
+        "chaos_audio": "0.000000",
+        "comb_gain": "1.000000",
+        "envelope": "0.450000",
+        "flicker": "0.500000",
+        "ghost": "0.300000",
+        "glow": "2.000000",
+        "history": "1.000000",
+        "hit": "0.000000",
+        "hud_gain": "2.000000",
+        "inset_zoom": "110.000000",
+        "kick_count": "50474.000000",
+        "label_size": "40.000000",
+        "marker_gain": "1.000000",
+        "output_gain": "1.131000",
+        "project_dir": "modules/fg_signal",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "scope_gain": "2.000000",
+        "speed_mul": "1.000000",
+        "time_span": "200.000000",
+        "trace_gain": "1.008500",
+        "trace_width": "2.600000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
       "displayName": "L07_slit",
       "enabled": true,
       "expressions": {
@@ -1225,7 +1777,7 @@
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "L07_slit",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "ambient": "0.022000",
         "bass": "0.000000",
@@ -1271,17 +1823,19 @@
       "panelOpen": false,
       "parameters": {
         "dc_highpass": "true",
-        "device": "0",
+        "device": "4",
         "device_fallback": "default_microphone",
         "device_flow": "1",
+        "device_id": "{0.0.1.00000000}.{ac4699cc-ec1d-4ef1-8554-584cd2926cfc}",
+        "device_name": "Microphone Array (AMD Audio Device)",
         "fft_size": "2",
         "file_path": "audio/techno_ref_132.wav",
         "file_start_sample": "0",
         "hop_size": "1",
         "loop_file": "true",
         "ltc_input": "0",
-        "no_signal_timeout_s": "5.000000",
-        "signal_floor_db": "-55.000000",
+        "no_signal_timeout_s": "8.240783",
+        "signal_floor_db": "-71.826195",
         "source_mode": "1",
         "window": "0"
       },
@@ -1296,11 +1850,58 @@
       "type": "audio"
     },
     {
+      "displayName": "G18_terrain",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "snare_count": "ref(\"fg_bands/control_outputs/snare_count\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G18_terrain",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G18_terrain",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "chaos": "0.065000",
+        "chaos_audio": "0.000000",
+        "flicker": "0.500000",
+        "flight_speed": "0.000000",
+        "fog": "2.000000",
+        "ghost": "0.300000",
+        "glow": "2.000000",
+        "hit": "0.000000",
+        "hud_gain": "0.501000",
+        "kick": "0.092944",
+        "label_size": "29.091000",
+        "line_width": "2.600000",
+        "output_gain": "0.906000",
+        "peak_gain": "2.000000",
+        "profile_gain": "1.972000",
+        "project_dir": "modules/fg_terrain",
+        "relief": "0.930000",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "ridge_gain": "1.100000",
+        "scan_rate": "16.000000",
+        "snare_count": "32295.000000",
+        "speed_mul": "1.000000",
+        "terrain_scale": "3.185000",
+        "wave_speed": "1.061000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
       "displayName": "L11_horizon",
       "enabled": true,
       "expressions": {
         "bass": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/bass\")",
-        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
         "speed_mul": "ref(\"root.master_speed\")"
       },
       "fitMode": 1,
@@ -1312,27 +1913,27 @@
       "panelAnchorId": "L11_horizon",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.000000",
+        "bass": "0.770292",
         "bass_shimmer": "0.800000",
         "drift": "0.060000",
-        "grain": "0.057000",
+        "grain": "0.055000",
         "ground_color_b": "0.015000",
         "ground_color_g": "0.045000",
         "ground_color_r": "0.100000",
-        "horizon_gain": "1.947000",
-        "horizon_pos": "0.460000",
+        "horizon_gain": "1.500000",
+        "horizon_pos": "0.974500",
         "horizon_soft": "3.000000",
         "kick": "0.000000",
-        "kick_flare": "0.550000",
+        "kick_flare": "1.799000",
         "mass_width": "1.500000",
-        "masses": "1.000000",
-        "mirage": "0.850000",
+        "masses": "2.710000",
+        "mirage": "1.000000",
         "mirage_depth": "0.600000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_horizon",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "shimmer": "0.060000",
+        "shimmer": "0.150000",
         "shimmer_rate": "0.850000",
         "shimmer_scale": "43.716000",
         "sky_color_b": "0.022000",
@@ -1397,7 +1998,7 @@
         "smear_drop": "0.300000",
         "smear_gain": "0.850000",
         "smear_len": "0.460000",
-        "speed_mul": "1.000000",
+        "speed_mul": "0.435185",
         "surface": "1.250000",
         "wander": "0.085000"
       },
@@ -1459,9 +2060,9 @@
       ],
       "operator_mode": "normal",
       "outputFitMode": 1,
-      "outputSinkId": "",
+      "outputSinkId": "FairGround_Wall",
       "panelAnchorId": "fg_post",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "black_lift": "0.004000",
         "ca_amount": "0.030000",
@@ -1499,12 +2100,14 @@
       },
       "fitMode": 1,
       "id": "L10_eclipse",
-      "inputSlotSourceIds": [],
+      "inputSlotSourceIds": [
+        ""
+      ],
       "operator_mode": "normal",
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "L10_eclipse",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "bass": "0.000000",
         "beads_gain": "1.200000",
@@ -1512,17 +2115,17 @@
         "contact_frac": "0.483000",
         "core_white": "0.550000",
         "corona_breathe": "0.450000",
-        "corona_color_b": "0.200000",
-        "corona_color_g": "0.520000",
+        "corona_color_b": "0.007843",
+        "corona_color_g": "0.474510",
         "corona_color_r": "1.000000",
         "corona_fringe": "0.055000",
-        "corona_gain": "1.000000",
-        "corona_life": "3.000000",
-        "corona_reach": "0.850000",
-        "corona_tilt": "18.000000",
+        "corona_gain": "1.758000",
+        "corona_life": "5.818000",
+        "corona_reach": "1.493000",
+        "corona_tilt": "5.691000",
         "diamond_gain": "3.000000",
-        "disc_scale": "1.620000",
-        "dust": "0.450000",
+        "disc_scale": "1.678000",
+        "dust": "0.272000",
         "ember_shift": "0.800000",
         "glow_gain": "0.420000",
         "glow_reach": "0.500000",
@@ -1534,7 +2137,7 @@
         "moon_oversize": "1.025000",
         "moon_rim": "1.000000",
         "play": "1.000000",
-        "progress": "0.249000",
+        "progress": "0.520000",
         "project_dir": "modules/fg_eclipse",
         "prom_gain": "1.000000",
         "resolution_height": "432",
@@ -1576,7 +2179,7 @@
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "L01_frosted",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "dispersion": "0.225000",
         "drift_speed": "0.700000",
@@ -1629,7 +2232,7 @@
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "L02_reeded",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "bass": "0.000000",
         "bass_flex": "0.700000",
@@ -1638,7 +2241,7 @@
         "beam_color_g": "0.900000",
         "beam_color_r": "0.800000",
         "beam_core": "0.420000",
-        "beam_count": "4.346000",
+        "beam_count": "3.907000",
         "beam_gain": "0.720000",
         "beam_haze": "0.000000",
         "beam_spread": "1.000000",
@@ -1647,11 +2250,11 @@
         "beam_warm_g": "0.700000",
         "beam_warm_r": "1.000000",
         "beam_width": "0.424000",
-        "breathe_amount": "0.300000",
+        "breathe_amount": "0.546667",
         "breathe_rate": "0.180000",
-        "chase_amount": "0.850000",
+        "chase_amount": "1.660000",
         "chase_speed": "0.650000",
-        "chase_tail": "0.120000",
+        "chase_tail": "0.010000",
         "chase_width": "3.000000",
         "dispersion": "0.180000",
         "dot_gain": "0.400000",
@@ -1663,7 +2266,7 @@
         "kick": "0.000000",
         "kick_flare": "0.900000",
         "output_gain": "1.000000",
-        "pane_slide": "0.000000",
+        "pane_slide": "-0.000000",
         "project_dir": "modules/fg_reeded",
         "reed_amount": "0.010000",
         "resolution_height": "432",
@@ -1671,7 +2274,7 @@
         "rib_mag": "4.200000",
         "ribs": "79.000000",
         "ripple_amount": "0.180000",
-        "ripple_freq": "2.200000",
+        "ripple_freq": "2.525000",
         "ripple_speed": "0.400000",
         "seam_gain": "0.850000",
         "seam_sharp": "14.000000",
@@ -1681,9 +2284,9 @@
         "streak_sweep": "0.000000",
         "streak_width": "0.085000",
         "streak_x": "0.550000",
-        "swing": "0.000000",
+        "swing": "0.597000",
         "swing_speed": "0.220000",
-        "travel": "0.035000"
+        "travel": "0.000000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -1736,7 +2339,7 @@
         "shift": "0.085000",
         "snare": "0.000000",
         "snare_burst": "1.600000",
-        "speed_mul": "1.000000",
+        "speed_mul": "0.435185",
         "split": "0.140000",
         "tear": "0.550000"
       },
@@ -1764,28 +2367,29 @@
         "aniso": "0.820000",
         "bass": "0.000000",
         "bass_chop": "0.750000",
-        "bloom": "0.450000",
+        "bloom": "0.504000",
         "caustic_color_b": "0.400000",
         "caustic_color_g": "0.780000",
         "caustic_color_r": "1.000000",
         "caustic_gain": "1.250000",
         "chop": "0.105000",
-        "dispersion": "0.030000",
-        "floor_gain": "0.160000",
+        "dispersion": "0.065000",
+        "floor_gain": "0.249000",
         "focus": "1.000000",
+        "fold_shadow": "0.656000",
         "kick": "0.000000",
         "kick_focus": "0.400000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_caustics",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "sharpness": "1.000000",
-        "speed_mul": "1.000000",
-        "water_color_b": "0.020000",
-        "water_color_g": "0.100000",
-        "water_color_r": "0.220000",
+        "sharpness": "0.500000",
+        "speed_mul": "0.435185",
+        "water_color_b": "0.000000",
+        "water_color_g": "0.000000",
+        "water_color_r": "0.000000",
         "wave_count": "6.000000",
-        "wave_scale": "3.300000",
+        "wave_scale": "2.040000",
         "wave_speed": "0.550000"
       },
       "running": true,
@@ -1805,7 +2409,7 @@
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "preview_wall",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "booth_m": "2.400000",
         "crowd": "1.000000",
@@ -1856,18 +2460,18 @@
       "panelAnchorId": "L04_topo",
       "panelOpen": false,
       "parameters": {
-        "ahead": "1.000000",
+        "ahead": "0.000000",
         "bass": "0.000000",
         "bass_relief": "0.550000",
-        "contour_color_b": "0.780000",
-        "contour_color_g": "0.480000",
-        "contour_color_r": "0.300000",
-        "contour_step": "0.052000",
-        "drift": "0.500000",
+        "contour_color_b": "0.780392",
+        "contour_color_g": "0.317647",
+        "contour_color_r": "0.301961",
+        "contour_step": "0.063520",
+        "drift": "0.727000",
         "evolve": "0.550000",
-        "ground_color_b": "0.130000",
-        "ground_color_g": "0.050000",
-        "ground_color_r": "0.020000",
+        "ground_color_b": "0.000000",
+        "ground_color_g": "0.000000",
+        "ground_color_r": "0.000000",
         "index_color_b": "0.160000",
         "index_color_g": "0.560000",
         "index_color_r": "1.000000",
@@ -1876,7 +2480,7 @@
         "kick": "0.000000",
         "kick_sweep": "1.500000",
         "line_weight": "1.300000",
-        "octaves": "2.000000",
+        "octaves": "2.273000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_topo",
         "relief": "1.300000",
@@ -1885,13 +2489,13 @@
         "scan_color_b": "0.920000",
         "scan_color_g": "1.000000",
         "scan_color_r": "0.850000",
-        "scan_speed": "0.000000",
-        "scan_width": "0.012000",
+        "scan_speed": "0.623000",
+        "scan_width": "0.007000",
         "speed_mul": "1.000000",
-        "sweep_gain": "0.000000",
-        "terrain_aniso": "0.850000",
+        "sweep_gain": "1.600000",
+        "terrain_aniso": "1.000000",
         "terrain_scale": "2.400000",
-        "trail": "0.300000",
+        "trail": "0.140000",
         "warp_amount": "0.850000"
       },
       "running": true,
@@ -1915,25 +2519,25 @@
       "panelAnchorId": "L03_sort",
       "panelOpen": false,
       "parameters": {
-        "band_scale": "3.000000",
-        "bass": "0.000000",
+        "band_scale": "7.785000",
+        "bass": "0.607710",
         "bass_thresh": "0.300000",
-        "block_len": "150.000000",
+        "block_len": "160.000000",
         "contrast": "1.450000",
         "descending": "0.000000",
         "drift_speed": "0.750000",
         "field_detail": "3.000000",
-        "field_gain": "1.850000",
+        "field_gain": "4.000000",
         "floor_cut": "0.340000",
         "jitter": "0.850000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_sort",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "snare": "0.000000",
+        "snare": "0.000290",
         "snare_roll": "2.000000",
         "speed_mul": "1.000000",
-        "threshold": "0.110000",
+        "threshold": "0.000000",
         "tint_a_b": "0.300000",
         "tint_a_g": "0.070000",
         "tint_a_r": "0.550000",
@@ -1963,7 +2567,7 @@
       "panelOpen": false,
       "parameters": {
         "aniso": "0.090000",
-        "bass": "0.000000",
+        "bass": "0.613549",
         "bass_density": "0.600000",
         "core_gain": "0.850000",
         "core_size": "0.300000",
@@ -1981,7 +2585,7 @@
         "filaments": "0.650000",
         "gust_depth": "0.850000",
         "gust_rate": "0.220000",
-        "kick": "0.000000",
+        "kick": "0.042787",
         "kick_gust": "0.450000",
         "light_side": "0.650000",
         "output_gain": "1.000000",
@@ -2067,20 +2671,21 @@
         "display_budget_us": "1000",
         "dynamic_state_json": "{\"values\":{},\"version\":1}",
         "error_after_misses": "8",
-        "fade_time": "3.037607",
-        "live_preview": "preview_wall",
+        "fade_time": "2.824074",
+        "live_preview": "fg_post",
         "memory_limit_mb": "64",
         "midi_base_note": "36.000000",
         "midi_cc_base": "21.000000",
+        "midi_hit_note": "52.000000",
         "midi_launch_note": "51.000000",
         "midi_speed_cc": "20.000000",
-        "pins_json": "{\"identities\":{\"in:event:midi\":0,\"out:signal:cue_index\":3,\"out:signal:live_index\":1},\"inputs\":[{\"name\":\"midi\",\"type\":1}],\"name\":\"FG Desk\",\"next_id\":4,\"outputs\":[{\"name\":\"live_index\",\"type\":0},{\"name\":\"cue_index\",\"type\":0}],\"params\":[{\"accepts\":[\"switch\"],\"default\":\"\",\"max\":1.0,\"min\":0.0,\"name\":\"target\",\"transient\":false,\"type\":5,\"values\":[]},{\"default\":\"preview_wall\",\"max\":1.0,\"min\":0.0,\"name\":\"live_preview\",\"transient\":false,\"type\":3,\"values\":[]},{\"default\":1.2,\"max\":10.0,\"min\":0.0,\"name\":\"fade_time\",\"transient\":false,\"type\":0,\"values\":[]},{\"default\":190,\"max\":600.0,\"min\":60.0,\"name\":\"preview_h\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":280,\"max\":900.0,\"min\":80.0,\"name\":\"rows_h\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":36,\"max\":100.0,\"min\":0.0,\"name\":\"midi_base_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":51,\"max\":127.0,\"min\":0.0,\"name\":\"midi_launch_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":21,\"max\":110.0,\"min\":0.0,\"name\":\"midi_cc_base\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":20,\"max\":127.0,\"min\":0.0,\"name\":\"midi_speed_cc\",\"transient\":false,\"type\":1,\"values\":[]}],\"version\":1}",
+        "pins_json": "{\"identities\":{\"in:event:midi\":0,\"out:signal:cue_index\":3,\"out:signal:hits\":4,\"out:signal:live_index\":1},\"inputs\":[{\"name\":\"midi\",\"type\":1}],\"name\":\"FG Desk\",\"next_id\":6,\"outputs\":[{\"name\":\"live_index\",\"type\":0},{\"name\":\"cue_index\",\"type\":0},{\"name\":\"hits\",\"type\":0}],\"params\":[{\"accepts\":[\"switch\"],\"default\":\"\",\"max\":1.0,\"min\":0.0,\"name\":\"target\",\"transient\":false,\"type\":5,\"values\":[]},{\"default\":\"fg_post\",\"max\":1.0,\"min\":0.0,\"name\":\"live_preview\",\"transient\":false,\"type\":3,\"values\":[]},{\"default\":1.2,\"max\":10.0,\"min\":0.0,\"name\":\"fade_time\",\"transient\":false,\"type\":0,\"values\":[]},{\"default\":112,\"max\":600.0,\"min\":60.0,\"name\":\"preview_h\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":170,\"max\":900.0,\"min\":80.0,\"name\":\"rows_h\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":36,\"max\":100.0,\"min\":0.0,\"name\":\"midi_base_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":34,\"max\":127.0,\"min\":0.0,\"name\":\"midi_launch_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":35,\"max\":127.0,\"min\":0.0,\"name\":\"midi_hit_note\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":21,\"max\":110.0,\"min\":0.0,\"name\":\"midi_cc_base\",\"transient\":false,\"type\":1,\"values\":[]},{\"default\":20,\"max\":127.0,\"min\":0.0,\"name\":\"midi_speed_cc\",\"transient\":false,\"type\":1,\"values\":[]}],\"version\":1}",
         "preset_state_json": "{\"active\":{},\"version\":1}",
-        "preview_h": "190.000000",
+        "preview_h": "60.000000",
         "render_budget_us": "2000",
-        "rows_h": "280.000000",
+        "rows_h": "260.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000004000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000304000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -2107,6 +2712,15 @@
         "",
         "",
         "",
+        "G12_water",
+        "G20_flow",
+        "G17_orbital",
+        "G19_signal",
+        "G18_terrain",
+        "G21_tracks",
+        "G22_starchart",
+        "G23_circuit",
+        "G24_artifact",
         ""
       ],
       "operator_mode": "normal",
@@ -2116,11 +2730,11 @@
       "panelOpen": false,
       "parameters": {
         "fade_time": "1.200000",
-        "inputs": "13",
+        "inputs": "22",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L01_frosted",
-        "selected": "1",
+        "on_air": "G18_terrain",
+        "selected": "16",
         "transition": "0"
       },
       "running": true,
@@ -2146,6 +2760,347 @@
         "project_dir": "modules/fg_loupe",
         "resolution_height": "432",
         "resolution_width": "1920"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G12_water",
+      "enabled": true,
+      "expressions": {
+        "hat": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/hat\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "snare": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/snare\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G12_water",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G12_water",
+      "panelOpen": true,
+      "parameters": {
+        "audio_flash": "1.200000",
+        "chase": "0.000000",
+        "chop": "1.000000",
+        "dof": "1.000000",
+        "facet_sharp": "4.000000",
+        "focus_row": "0.530000",
+        "glitter": "0.500000",
+        "hat": "0.532430",
+        "hit": "0.000000",
+        "kick": "0.092944",
+        "output_gain": "1.000000",
+        "palette": "0.000000",
+        "project_dir": "modules/fg_water",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "ripple": "2.400000",
+        "ripple_scale": "7.000000",
+        "ripple_speed": "0.550000",
+        "sheen": "2.100000",
+        "snare": "0.066195",
+        "speed_mul": "1.000000",
+        "throw_mul": "1.000000",
+        "tube_count": "10.000000",
+        "tube_gain": "0.950000",
+        "tube_width": "0.085000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G20_flow",
+      "enabled": true,
+      "expressions": {
+        "hat": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/hat\")",
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G20_flow",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G20_flow",
+      "panelOpen": true,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "cyl_radius": "0.170000",
+        "cylinder_x": "3.350000",
+        "flicker": "0.130000",
+        "flow_speed": "0.568000",
+        "ghost": "0.060000",
+        "glow": "0.877000",
+        "hat": "0.532430",
+        "hit": "0.000000",
+        "hud_gain": "1.216000",
+        "kick": "0.092944",
+        "label_size": "27.336000",
+        "line_density": "32.000000",
+        "line_dim": "0.050000",
+        "line_warp": "0.420000",
+        "line_width": "2.600000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_flow",
+        "pulse": "0.421000",
+        "pulse_rate": "2.100000",
+        "rake_gain": "0.000000",
+        "rake_x": "8.225000",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "speed_mul": "1.000000",
+        "vortex_decay": "0.470000",
+        "wake_strength": "0.460000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G17_orbital",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G17_orbital",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G17_orbital",
+      "panelOpen": false,
+      "parameters": {
+        "arc_gain": "2.000000",
+        "audio_depth": "1.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "flicker": "0.130000",
+        "ghost": "0.060000",
+        "glitch": "0.497000",
+        "globe_gain": "0.550000",
+        "glow": "0.600000",
+        "grat_step": "8.000000",
+        "hit": "0.000000",
+        "hud_gain": "1.345000",
+        "kick": "0.417810",
+        "label_size": "15.000000",
+        "line_width": "2.600000",
+        "moon1_a": "4.300000",
+        "moon2_a": "7.510000",
+        "moon_gain": "1.205000",
+        "output_gain": "1.000000",
+        "planet_r": "0.300000",
+        "planet_x": "5.200000",
+        "probe_auto": "1.000000",
+        "probe_progress": "1.000000",
+        "project_dir": "modules/fg_orbital",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "ring_bands": "68.000000",
+        "ring_gain": "0.420000",
+        "ring_inner": "1.986000",
+        "ring_outer": "3.490000",
+        "speed_mul": "1.000000",
+        "spin": "2.600001",
+        "telemetry": "1.456000",
+        "terminator": "1.000000",
+        "tilt": "-13.949995",
+        "traj_gain": "1.335000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G21_tracks",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "kick_count": "ref(\"fg_bands/control_outputs/kick_count\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G21_tracks",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G21_tracks",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "detector_gain": "1.000000",
+        "field": "1.000000",
+        "flicker": "0.130000",
+        "front_time": "0.400000",
+        "ghost": "0.047000",
+        "glow": "1.000000",
+        "hit": "0.000000",
+        "hud_gain": "1.000000",
+        "kick": "0.027657",
+        "kick_count": "50464.000000",
+        "label_size": "14.000000",
+        "line_width": "2.600000",
+        "multiplicity": "44.000000",
+        "output_gain": "1.000000",
+        "persistence": "2.400000",
+        "project_dir": "modules/fg_tracks",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "speed_mul": "1.000000",
+        "spread": "0.085000",
+        "track_gain": "1.500000",
+        "vertex_x": "1.250000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G22_starchart",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G22_starchart",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G22_starchart",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "band_gain": "0.300000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "constellation_gain": "2.000000",
+        "drift": "0.117000",
+        "ecliptic_gain": "2.000000",
+        "flicker": "0.500000",
+        "ghost": "0.300000",
+        "glow": "2.000000",
+        "grid_gain": "1.564000",
+        "hit": "0.000000",
+        "hud_gain": "2.000000",
+        "kick": "0.507231",
+        "label_size": "39.124001",
+        "line_width": "2.600000",
+        "min_radius": "1.600000",
+        "output_gain": "2.237000",
+        "project_dir": "modules/fg_starchart",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "slew_interval": "8.000000",
+        "speed_mul": "1.000000",
+        "star_density": "1.600000",
+        "star_gain": "0.550000",
+        "twinkle": "0.350000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G23_circuit",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G23_circuit",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G23_circuit",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "density": "0.642000",
+        "flicker": "0.130000",
+        "ghost": "0.060000",
+        "glow": "1.000000",
+        "hat": "0.000000",
+        "hit": "0.000000",
+        "hud_gain": "1.000000",
+        "kick": "0.558881",
+        "label_size": "38.407001",
+        "lane_count": "39.000000",
+        "line_width": "2.600000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_circuit",
+        "pulse_gain": "1.000000",
+        "pulse_rate": "2.000000",
+        "pulse_speed": "1.900000",
+        "reroute": "384.075012",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "speed_mul": "1.000000",
+        "trace_gain": "0.740000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G24_artifact",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G24_artifact",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G24_artifact",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "core_gain": "1.000000",
+        "edge_gain": "1.000000",
+        "flicker": "0.130000",
+        "ghost": "0.300000",
+        "glow": "1.000000",
+        "hit": "0.000000",
+        "hud_gain": "1.000000",
+        "inner_gain": "2.000000",
+        "kick": "0.130502",
+        "label_size": "14.000000",
+        "line_width": "2.600000",
+        "ortho_gain": "1.000000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_artifact",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "scan_rate": "11.891000",
+        "section_gain": "1.000000",
+        "solid_r": "0.450000",
+        "solid_x": "6.500000",
+        "speed_mul": "1.000000",
+        "spin": "4.000000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -2188,13 +3143,13 @@
     ],
     "values": {
       "audio_depth": "1.000000",
-      "audio_enable": "0.000000",
+      "audio_enable": "1.000000",
       "master_speed": "1.000000",
       "master_speed_unused": "0.000000",
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795711005415,
+  "saved_at_ms": 1795816409683,
   "sources": [],
   "version": 7
 }

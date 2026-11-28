@@ -1,0 +1,119 @@
+name: "FG 23 Circuit"
+description: "Board traces in bundles with 45 degree jogs, chips and vias, with white pulses running along the real routing."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 23 from the client pack (BUILD_GUIDE 4.23).
+#
+# THE ROUTING IS MARCHED ONCE, NOT DRAWN. A single thread walks 702 steps
+# along the board, and at each step every lane either continues, jogs one lane
+# diagonally if its neighbour is free, ends in a via, or starts a new net. The
+# map it leaves behind stores, per cell, the net id, the direction taken and
+# the DISTANCE ALONG THE NET - and that last field is what makes the pulses
+# almost free: a pulse is just a bright band at a given distance, so it runs
+# along the real copper without any path-following at all.
+#
+# A noise mask decides where nets are allowed to exist, which is what gives
+# thin bundles with dark gaps rather than an even field of stripes. The guide
+# is blunt that this look is the closest to a repeating pattern of the whole
+# set, and the mask plus the jogs are the two things keeping it honest.
+
+output_format: RGBA16F
+
+assets:
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: pulse_rate, display: "Pulse Rate", group: "Pulses", type: float, min: 0.0, max: 8.0, default: 2.0, description: "Pulses launched per second across the board." }
+  - { name: pulse_speed, display: "Pulse Speed", group: "Pulses", type: float, min: 0.1, max: 8.0, default: 1.9, description: "Board widths per second. The board itself never moves; the pulses are the entire motion of this look." }
+  - { name: pulse_gain, display: "Pulse Gain", group: "Pulses", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: trace_gain, display: "Trace Gain", group: "Board", type: float, min: 0.0, max: 2.0, default: 0.5, description: "The copper itself. Deliberately dim - the guide's warning is that bundles of parallel traces read as stripes on a 26 m wall, so the traces sit at a fifth of the pulses' brightness and the pulses carry the look." }
+  - { name: lane_count, display: "Lanes", group: "Board", type: float, min: 8.0, max: 39.0, default: 39.0 }
+  - { name: density, display: "Net Density", group: "Board", type: float, min: 0.1, max: 1.0, default: 0.62, description: "How much of the board is occupied by copper. The mask that decides this is noise, so the bundles cluster and leave dark channels instead of filling evenly." }
+  - { name: reroute, display: "Reroute", group: "Board", type: float, min: 0.0, max: 1000.0, default: 0.0, description: "Change this to lay out a completely new board. It is the routing seed, so every trace, via and chip moves." }
+  - { name: line_width, display: "Line Width (px)", group: "Board", type: float, min: 1.0, max: 8.0, default: 2.6 }
+  - { name: hud_gain, display: "Instrument Gain", group: "Board", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: label_size, display: "Label Size (px)", group: "Board", type: float, min: 6.0, max: 40.0, default: 14.0 }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER: frame tears, channel split and blocky jitter on one number." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0 }
+
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Every chip fires a burst down all of its nets at once." }
+  - { name: hat, display: "Hat", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/hat. Single pulses." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "All nets light end to end for a beat, then drain." }
+
+buffers:
+  # 702 steps x 39 lanes: (net id, direction, distance along net, flags)
+  - { name: map, structured: true, element_size: 16, element_count: 27378, persistent: true }
+  - { name: st,  structured: true, element_size: 16, element_count: 8, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+  - name: route
+    shader: route.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    inputs: [{ slot: 1, source: "buffer:st" }]
+    output: "buffer:map"
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:map" }
+      - { slot: 1, source: "asset:type" }
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:img"
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

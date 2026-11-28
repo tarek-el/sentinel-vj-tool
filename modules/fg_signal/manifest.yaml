@@ -1,0 +1,167 @@
+name: "FG 19 Signal"
+description: "A live oscilloscope of the show's own audio, swept in place by a playhead, with real hit markers, real gaps in milliseconds, a live spectrum comb, live meters and a live phase scope."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+features: [audio]
+
+# Look 19 from the client pack (BUILD_GUIDE 4.19). The brief says this one
+# should be ENTIRELY LIVE, and it is: every stroke on this wall is the PCM and
+# Spectrum coming out of the Audio In node. There is no generator here at all.
+#
+# A CIRCULAR SCOPE, NOT A SCROLL. The reference's red line is a playhead
+# sweeping left to right, which tells you the trace is written in place and
+# wraps - a seismograph, not a conveyor. That choice matters on a 26 m wall:
+# a scrolling trace drags the eye sideways all night, while a swept one leaves
+# the picture still and moves one thin line. It also means the right-hand side
+# of the frame is the PREVIOUS sweep, which is exactly the "fainter history"
+# the brief asks for, for free and without storing a second copy.
+#
+# WHY THERE IS A COLUMN HISTORY. The Audio In PCM ring is 16384 samples, which
+# at 48 kHz is 341 ms - about three quarters of one beat at 132 BPM. The
+# reference shows five kick transients across the width, so the wall has to
+# hold several seconds. This Module therefore keeps its own ring of per-column
+# min/max, appended from the PCM ring each cook. Min/max per column rather
+# than a polyline is both cheaper and more honest: it is what the signal
+# actually did inside that column, including peaks between samples.
+
+output_format: RGBA16F
+
+assets:
+  # IBM Plex Sans Condensed + IBM Plex Mono, SIL OFL 1.1 (../_shared/type/IBM_PLEX_OFL.txt)
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+data_inputs:
+  - name: "PCM"
+    slot: 0
+    schema:
+      - { name: record_kind,        type: uint }
+      - { name: channel_count,      type: uint }
+      - { name: sample_rate,        type: uint }
+      - { name: write_cursor,       type: uint }
+      - { name: sample_position_lo, type: uint }
+      - { name: sample_position_hi, type: uint }
+      - { name: generation_counter, type: uint }
+      - { name: qpc_ticks_lo,       type: uint }
+      - { name: qpc_ticks_hi,       type: uint }
+      - { name: left,               type: float }
+      - { name: right,              type: float }
+      - { name: reserved,           type: uint }
+  - name: "Spectrum"
+    slot: 1
+    schema:
+      - { name: hop_index,          type: uint }
+      - { name: sample_position,    type: uint }
+      - { name: generation_counter, type: uint }
+      - { name: qpc_ticks_lo,       type: uint }
+      - { name: qpc_ticks_hi,       type: uint }
+      - { name: sample_rate,        type: uint }
+      - { name: fft_size,           type: uint }
+      - { name: hop_size,           type: uint }
+      - { name: value_count,        type: uint }
+      - { name: magnitude,          type: float }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Driven from root.master_speed. Here it scales only the panel finish - the signal itself runs at the speed the audio runs at, which is the whole point of the look." }
+
+  - { name: time_span, display: "Sweep (ms)", group: "Scope", type: float, min: 200.0, max: 8000.0, default: 2400.0, description: "Milliseconds across the full 26 m. At 2400 a 132 BPM track lays about five kicks across the wall, which is what the reference shows. Shorter and you are looking at one transient; longer and the bursts crowd together into a band." }
+  - { name: trace_gain, display: "Trace Gain", group: "Scope", type: float, min: 0.1, max: 8.0, default: 0.7, description: "Vertical scale of the waveform. The trace is drawn from the real min and max inside each column, so raising this does not invent detail - it only magnifies what the signal did." }
+  - { name: trace_width, display: "Trace Width (px)", group: "Scope", type: float, min: 1.0, max: 8.0, default: 2.6, description: "Native pixels. The shared HUD kit floors every stroke at 2.5 anyway, because a thinner line crawls on a 4.63 mm pitch." }
+  - { name: history, display: "History", group: "Scope", type: float, min: 0.0, max: 1.0, default: 0.34, description: "How visible the previous sweep is, ahead of the playhead. At 0 the wall ahead of the cursor is black and the look becomes a single travelling burst; at 1 past and present are equally bright and you cannot tell which is which. The point of the dim version is that you can see the shape of the bar you are IN against the bar you just played." }
+  - { name: envelope, display: "Envelope", group: "Scope", type: float, min: 0.0, max: 1.0, default: 0.30, description: "A soft outer shell drawn from the same min/max, which is what gives the reference's trace its woven, multi-stranded body rather than a single hairline." }
+
+  - { name: marker_gain, display: "Markers", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The vertical line dropped at each real kick, with that kick's real level in dB and the real gap in milliseconds since the one before it. Nothing here is invented: if the DJ stops, the markers stop." }
+  - { name: inset_zoom, display: "Inset (ms)", group: "Instrument", type: float, min: 10.0, max: 300.0, default: 110.0, description: "Width of the magnified window at the lower right, in milliseconds of the most recent audio. 110 ms is about one kick body." }
+  - { name: comb_gain, display: "Spectrum Comb", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The live FFT, drawn as a comb at the lower left on a log frequency axis." }
+  - { name: scope_gain, display: "Phase Scope", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Left against right at the right-hand end. A mono mix draws a straight 45 degree line; anything stereo opens it into a blob, so it is a real check on what is arriving." }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 15.0 }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. One number from clean instrument to coming apart: frame tears, channel separation and blocky jitter all ride on it. At 0 the look is exactly as designed. Ride it into a build and drop it on the one." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick envelope on top of the CHAOS fader, so the look breaks up in time with the track without anyone touching it. Off by default: it is a strong effect and it should be a decision." }
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick_count, display: "Kick Count", group: "Audio", type: float, min: 0.0, max: 100000.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick_count. A MONOTONIC COUNTER, not an envelope: a counter change is an unambiguous edge, where an envelope crossing a threshold fires again on its own decay." }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Freezes the sweep for a moment and flares the whole trace - a held frame on the drop. Momentary; the desk's HIT button writes it and takes it back." }
+
+buffers:
+  - { name: st,   structured: true, element_size: 16, element_count: 24,   persistent: true }
+  - { name: hist, structured: true, element_size: 16, element_count: 1408, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  # Appends the newest audio into the column ring and places hit markers.
+  # One thread: this is a serial ring walk, not a pixel job.
+  - name: ingest
+    shader: ingest.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    inputs:
+      - { slot: 0, source: "data:0" }
+    output: "buffer:st"
+
+  - name: cols
+    shader: cols.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    inputs:
+      - { slot: 0, source: "data:0" }
+      - { slot: 1, source: "buffer:st" }
+    output: "buffer:hist"
+
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+      - { slot: 1, source: "asset:type" }
+      - { slot: 2, source: "buffer:hist" }
+      - { slot: 3, source: "data:0" }
+      - { slot: 4, source: "data:1" }
+    output: "buffer:img"
+
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

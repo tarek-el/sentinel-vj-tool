@@ -19,3 +19,7 @@ desktop.ini
 # from the client PDF are source material for the build, not generated output.
 !docs/lookbook-panels.png
 !docs/lookbook-eclipse-storyboard.png
+
+# Compiled DXBC, written by the shader compiler next to each Module. Binary and
+# fully reproducible from the HLSL beside it.
+modules/*/.sentinel/shader_cache/

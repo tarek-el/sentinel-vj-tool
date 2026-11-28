@@ -58,6 +58,64 @@ it changed. What is LEFT, hardest-hitting first:
 6. **12 catenary** (mine) - reads more as travelling waves than as cables that
    are hanging; the sag wants to win over the wave.
 
+## THE CLIENT PACK AND THE NEW LOOKS (27 Nov)
+
+`~/Downloads/festival_looks_sentinel_pack.zip` arrived with `BUILD_GUIDE.md` and
+reference stills for **24** looks, extending the original ten. Extracted for
+reference only; nothing from it is copied into the project.
+
+**Numbering.** The pack's looks 11 and 12 collide with this project's own
+`L11_horizon` and `L12_catenary`, whose ids are referenced by expressions and by
+the desk's `MACROS` table. Renaming them would break both, so pack looks are
+built as **`G<pack number>_<slug>`** - `G12_water` is the pack's look 12. The
+`L` nodes stay as they are.
+
+**What the guide asks for that this project already has.** The guide specifies a
+shared `FX_Lens` post Module. Do NOT build it: `fg_post` is that chain and a
+more physical one, and it is already the single node every look funnels
+through. Stacking a second tone map and grain behind it would double both. The
+guide's per-look lens table is therefore advisory; where a look genuinely needs
+its own optical trait, it belongs in that look's own last pass.
+
+**The contract every new look follows:**
+
+| Guide's name | Here |
+|---|---|
+| `energy` | `root.master_speed` (already global, already on a desk fader) |
+| `react` | `root.audio_enable` x `root.audio_depth` (the existing gate) |
+| `hit` | a `hit` float parameter on the Module, fired by the desk's HIT button |
+| four exposed controls | a `MACROS` entry keyed by node id, which is also the MIDI CC bank |
+
+`hit` is a MOMENTARY. The desk writes 1.0 and puts it back to 0.0 four ticks
+later; each Module holds and releases the edge itself with a `_DeltaTime`
+envelope. A Module that latches on `hit` would stay in its gesture for the set.
+
+### Built from the pack
+
+| Node | Pack look | State |
+|---|---|---|
+| `G12_water` | 12 Black Water | Built, measured against the reference, on air |
+
+**How a look is accepted.** Health and frames are not enough. `docs/` keeps the
+measurement script; the test is the `fg_post` output against the pack's own
+still, which already carries its lens chain, on mean, median, p99, lit
+fraction, black floor, chroma and the six-band row profile. `G12_water`
+measured, reference first:
+
+```
+mean  0.0409 / 0.0421    median 0.0222 / 0.0209   p99 0.2813 / 0.2653
+lit>0.08 0.141 / 0.149   lit>0.25 0.014 / 0.014   black 0.472 / 0.491
+chroma 0.0372 / 0.0322
+rows  0.064 0.047 0.041 0.038 0.029 0.026
+   /  0.062 0.048 0.047 0.036 0.029 0.031
+```
+
+Two of those numbers drove real changes rather than decorating the result. The
+row profile caught a Fresnel exponent that lit the near rows far too evenly
+(ratio 1.7 against the reference's 2.46), and the chroma caught a lamp balance
+in which the three cool whites were also the three brightest lamps, filling the
+middle of the wall with grey.
+
 ## The look book
 
 `~/Downloads/Festival LED look book 26x2 m wall (Sat 28 Nov).pdf`. It is an

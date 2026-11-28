@@ -47,52 +47,81 @@ script.manifest = {
     outputs = {
         { name = "live_index", type = "signal" },
         { name = "cue_index",  type = "signal" },
+        -- Monotonic count of hits fired. A momentary cannot be observed after
+        -- the fact; a counter can, which is what makes the HIT path testable
+        -- at all.
+        { name = "hits",       type = "signal" },
     },
     params = {
         -- The Switch this desk drives. A `node` parameter names a node on the
         -- Script's own level: a copy names its own, a rename follows it, and a
         -- delete clears it. Better than a hard-coded StateTree path.
         { name = "target", type = "node", accepts = "switch" },
-        { name = "live_preview", type = "string", default = "preview_wall" },
+        { name = "live_preview", type = "string", default = "fg_post" },
         { name = "fade_time", type = "float", default = 1.2, min = 0.0, max = 10.0 },
-        { name = "preview_h", type = "int", default = 190, min = 60, max = 600 },
-        { name = "rows_h",    type = "int", default = 280, min = 80, max = 900 },
+        { name = "preview_h", type = "int", default = 112, min = 60, max = 600 },
+        { name = "rows_h",    type = "int", default = 170, min = 80, max = 900 },
         { name = "midi_base_note",   type = "int", default = 36, min = 0, max = 100 },
-        { name = "midi_launch_note", type = "int", default = 51, min = 0, max = 127 },
+        { name = "midi_launch_note", type = "int", default = 34, min = 0, max = 127 },
+        { name = "midi_hit_note",    type = "int", default = 35, min = 0, max = 127 },
         { name = "midi_cc_base",     type = "int", default = 21, min = 0, max = 110 },
         { name = "midi_speed_cc",    type = "int", default = 20, min = 0, max = 127 },
     },
 }
 
+-- Each macro is {label, parameter, min, max, DEFAULT}. The default is the
+-- value from that Module's manifest, and it exists so that the host's
+-- double-click-to-reset on a knob actually resets. The first version passed
+-- the knob its CURRENT value as its default, so double-clicking snapped it to
+-- where it already was and the gesture looked broken.
+--
 -- The LOOKS LIST IS NOT DECLARED HERE. The Switch knows its own looks - their
 -- order, names, nodes and whether each is held - so the desk asks it
 -- (`sw:looks()`) rather than keeping a second copy that can drift from the
 -- graph. What stays is the macro map, keyed by node id.
 local MACROS = {
-    ["L10_eclipse"]  = { {"Run","run_seconds",2,240}, {"Prog","progress",0,1},
-                         {"Corona","corona_gain",0,4}, {"Dust","dust",0,1} },
-    ["L01_frosted"]  = { {"Gain","field_gain",0,3}, {"Width","field_width",0.01,0.5},
-                         {"Drift","drift_speed",0,2}, {"Frost","frost_amount",0,0.08} },
-    ["L02_reeded"]   = { {"Travel","travel",-1,1}, {"Pane","pane_slide",-1,1},
-                         {"Chase","chase_amount",0,3}, {"Breathe","breathe_amount",0,0.8} },
-    ["L07_slit"]     = { {"Slit X","slit_x",0,1}, {"Reach","glow_reach",0.05,4},
-                         {"Fog","fog_density",0,3}, {"Motes","motes",0,2} },
-    ["L08_lines"]    = { {"Lines","line_count",1,32}, {"Drift","drift_speed",0,3},
-                         {"Fault","patch_x",0,1}, {"Tear","tear",0,1} },
-    ["L09_behind"]   = { {"Pool X","pool_x",0,1}, {"Gap","gap",0.02,1.2},
-                         {"Smear","smear_gain",0,2}, {"Grain","surface",0,2.5} },
-    ["L05_caustics"] = { {"Scale","wave_scale",1,40}, {"Chop","chop",0,0.3},
-                         {"Speed","wave_speed",0,3}, {"Bloom","bloom",0,2} },
-    ["L04_topo"]     = { {"Relief","relief",0,4}, {"Step","contour_step",0.004,0.5},
-                         {"Warp","warp_amount",0,2}, {"Sweep","sweep_gain",0,2} },
-    ["L03_sort"]     = { {"Thresh","threshold",0,1}, {"Block","block_len",8,160},
-                         {"Bands","band_scale",1,60}, {"Gain","field_gain",0,4} },
-    ["L06_dust"]     = { {"Density","density",0,4}, {"Wind","speed",0,4},
-                         {"Gust","gust_depth",0,2}, {"Core","core_gain",0,3} },
-    ["L11_horizon"]  = { {"Horizon","horizon_pos",-0.15,1.15}, {"Line","horizon_gain",0,4},
-                         {"Mirage","mirage",0,1}, {"Shimmer","shimmer",0,0.15} },
-    ["L12_catenary"] = { {"Sag","sag",0.02,1.2}, {"Wave","wave_amp",0,0.4},
-                         {"Speed","wave_speed",0,4}, {"Cables","cable_count",1,10} },
+    ["L10_eclipse"]  = { {"Run","run_seconds",2,240,90}, {"Prog","progress",0,1,0},
+                         {"Corona","corona_gain",0,4,1}, {"Dust","dust",0,1,0.45} },
+    ["L01_frosted"]  = { {"Gain","field_gain",0,3,1}, {"Width","field_width",0.01,0.5,0.055},
+                         {"Drift","drift_speed",0,2,0.7}, {"Frost","frost_amount",0,0.08,0.045} },
+    ["L02_reeded"]   = { {"Travel","travel",-1,1,0.035}, {"Pane","pane_slide",-1,1,0},
+                         {"Chase","chase_amount",0,3,0.85}, {"Breathe","breathe_amount",0,0.8,0.30} },
+    ["L07_slit"]     = { {"Slit X","slit_x",0,1,0.50}, {"Reach","glow_reach",0.05,4,1.35},
+                         {"Fog","fog_density",0,3,0.55}, {"Motes","motes",0,2,0.55} },
+    ["L08_lines"]    = { {"Lines","line_count",1,32,6}, {"Drift","drift_speed",0,3,0.45},
+                         {"Fault","patch_x",0,1,0.62}, {"Tear","tear",0,1,0.55} },
+    ["L09_behind"]   = { {"Pool X","pool_x",0,1,0.72}, {"Gap","gap",0.02,1.2,0.30},
+                         {"Smear","smear_gain",0,2,0.85}, {"Grain","surface",0,2.5,1.25} },
+    ["L05_caustics"] = { {"Scale","wave_scale",1,40,3.3}, {"Chop","chop",0,0.3,0.105},
+                         {"Speed","wave_speed",0,3,0.55}, {"Bloom","bloom",0,2,0.45} },
+    ["L04_topo"]     = { {"Relief","relief",0,4,1.30}, {"Step","contour_step",0.004,0.5,0.052},
+                         {"Warp","warp_amount",0,2,0.85}, {"Sweep","sweep_gain",0,2,0} },
+    ["L03_sort"]     = { {"Thresh","threshold",0,1,0.11}, {"Block","block_len",8,160,150},
+                         {"Bands","band_scale",1,60,3}, {"Gain","field_gain",0,4,1.85} },
+    ["L06_dust"]     = { {"Density","density",0,4,1.05}, {"Wind","speed",0,4,0.85},
+                         {"Gust","gust_depth",0,2,0.85}, {"Core","core_gain",0,3,0.85} },
+    ["L11_horizon"]  = { {"Horizon","horizon_pos",-0.15,1.15,0.46}, {"Line","horizon_gain",0,4,1.30},
+                         {"Mirage","mirage",0,1,0.85}, {"Shimmer","shimmer",0,0.15,0.060} },
+    ["L12_catenary"] = { {"Sag","sag",0.02,1.2,0.42}, {"Wave","wave_amp",0,0.4,0.075},
+                         {"Speed","wave_speed",0,4,0.85}, {"Cables","cable_count",1,10,6} },
+    ["G12_water"]    = { {"Ripple","ripple",0,3,1}, {"Tubes","tube_gain",0,4,0.95},
+                         {"Chase","chase",0,1,0}, {"Sheen","sheen",0,3,2.1} },
+    ["G20_flow"]     = { {"Speed","flow_speed",0.1,4,1}, {"Wake","wake_strength",0,2,0.46},
+                         {"Lines","line_density",4,72,29}, {"Cyl X","cylinder_x",0.5,12.5,3.35} },
+    ["G17_orbital"]  = { {"Spin","spin",0,8,1.8}, {"CHAOS","chaos",0,1,0},
+                         {"Probe","probe_progress",0,1,0}, {"Tilt","tilt",-45,45,18} },
+    ["G19_signal"]   = { {"Sweep","time_span",200,8000,2400}, {"CHAOS","chaos",0,1,0},
+                         {"Hist","history",0,1,0.34}, {"Gain","trace_gain",0.1,8,0.7} },
+    ["G18_terrain"]  = { {"Flight","flight_speed",0,4,1}, {"CHAOS","chaos",0,1,0},
+                         {"Relief","relief",0,6,1.6}, {"Scan","scan_rate",0.5,16,4} },
+    ["G21_tracks"]   = { {"Mult","multiplicity",4,64,60}, {"CHAOS","chaos",0,1,0},
+                         {"Field","field",0,3,1}, {"Glow","persistence",0.1,6,2.4} },
+    ["G22_starchart"]= { {"Drift","drift",0,0.2,0.012}, {"CHAOS","chaos",0,1,0},
+                         {"Stars","star_density",0.2,4,1.6}, {"Slew","slew_interval",1,32,8} },
+    ["G23_circuit"]  = { {"Pulse","pulse_speed",0.1,8,1.9}, {"CHAOS","chaos",0,1,0},
+                         {"Density","density",0.1,1,0.62}, {"Reroute","reroute",0,1000,0} },
+    ["G24_artifact"] = { {"Spin","spin",0,20,4}, {"CHAOS","chaos",0,1,0},
+                         {"Core","core_gain",0,3,1}, {"Scan","scan_rate",1,32,8} },
 }
 
 local function macro_path(nodeId, i)
@@ -106,6 +135,13 @@ function script.init(node)
     node.state.cue = node.state.cue or 0
     node.state.warm = nil
     node.state.want_launch = false
+    -- ASSUME HELD UNTIL PROVEN OTHERWISE. The latch below only fires on a
+    -- false -> true transition, so seeding it true means the FIRST level we
+    -- ever see cannot be mistaken for a press. Without this, every reload and
+    -- every time this pane became visible again counted as a rising edge and
+    -- silently launched the cued look - which is how looks kept changing on
+    -- their own between measurements, each time wasting a capture.
+    node.state.launch_held = true
 end
 
 function script.serialize(node)
@@ -116,6 +152,7 @@ function script.deserialize(node, saved)
     if saved then
         node.state = node.state or {}
         node.state.cue = saved.cue or saved.sel or 0
+        node.state.launch_held = true
     end
 end
 
@@ -211,12 +248,57 @@ function script.control_process(node, ctx)
         local dot = string.find(id, ".", 1, true)
         local which = dot and string.sub(id, 1, dot - 1) or id
         local idx = dot and tonumber(string.sub(id, dot + 1)) or nil
+        -- HIT is drained here with the pads, for the reason stated above: a
+        -- return value read inside render() only exists while the window is
+        -- open and focused, and the drop has to be playable from a controller
+        -- with the desk window closed. Setting state from render() also did
+        -- not survive - the first version did exactly that and the counter
+        -- never moved.
+        if which == "hit" and kind == "press" then
+            node.state.want_hit = true
+        end
+        -- A macro reset. The cued look owns the macro bank, so the reset
+        -- applies to it, not to whatever happens to be on air.
+        -- The reset pads are standalone, so their ids are "mrst1".."mrst4"
+        -- with NO dot - unlike a pad_grid cell, which is "looks.3". The dot
+        -- parser above therefore leaves `which` as the whole id and `idx` nil,
+        -- and a check for which == "mrst" can never fire. Parse the suffix.
+        if kind == "press" and cueNode and string.sub(id, 1, 4) == "mrst" then
+            local mi = tonumber(string.sub(id, 5))
+            local mm = MACROS[cueNode]
+            if mi and mm and mm[mi] then
+                local d = mm[mi][5]
+                if type(d) ~= "number" then d = mm[mi][3] end
+                sentinel.set(macro_path(cueNode, mi), d)
+            end
+        end
+
         if which == "looks" and idx then
             local slot = idx - 1
             if slot >= 0 and slot < n then
                 if kind == "press" then
-                    node.state.cue = slot
+                    -- DOUBLE-CLICK IS TIMED HERE, not taken from the host.
+                    -- The "double" edge below was always in this script and
+                    -- the gesture appeared to work, but it was the launch
+                    -- stomp firing the cue every tick that made it look that
+                    -- way; with that bug fixed, double-clicking a pad did
+                    -- nothing. Two presses on the SAME pad inside 400 ms
+                    -- launch it. The timestamp is consumed on fire so a third
+                    -- click cannot re-trigger, and a press on a different pad
+                    -- always just cues.
+                    local now = time.now()
+                    if node.state.last_pad == slot
+                       and (now - (node.state.last_t or -9.0)) < 0.40 then
+                        node.state.last_t = -9.0
+                        fire(slot)
+                    else
+                        node.state.cue = slot
+                        node.state.last_pad = slot
+                        node.state.last_t = now
+                    end
                 elseif kind == "double" then
+                    -- Kept in case the host does post one: firing a look that
+                    -- is already going there costs nothing.
                     fire(slot)
                 elseif kind == "triple" then
                     local l = looks[slot + 1]
@@ -231,6 +313,40 @@ function script.control_process(node, ctx)
         fire(node.state.cue)
     end
 
+    -- THE HIT. Every look from the client pack carries one `hit` parameter:
+    -- its single big gesture, for a drop. It is a MOMENTARY, so the desk has to
+    -- put it back down - each Module holds and releases the edge itself with a
+    -- _DeltaTime envelope, and a latched 1.0 would leave the look stuck in its
+    -- gesture for the rest of the set.
+    --
+    -- It is deliberately generic rather than a per-look macro: the operator
+    -- should be able to hit the drop without knowing which look is up, and a
+    -- look that has no `hit` parameter simply ignores the write.
+    -- HELD FOR A WALL-CLOCK DURATION, not for a number of ticks. The control
+    -- tick and a Module's cook run on different clocks, and the tick is much
+    -- the faster of the two: a four-tick release can be a handful of
+    -- milliseconds, inside which a Module cooking at 60 Hz may never once
+    -- observe hit = 1, so the drop would simply not happen. A quarter of a
+    -- second is long enough for any consumer to see the edge and far shorter
+    -- than the gesture it starts. time.now() is in SECONDS - measured, not
+    -- assumed: 0.983 units per second against the wall clock. In milliseconds
+    -- this hold would have been a quarter of a millisecond and the edge would
+    -- have been missed by everything.
+    local liveNode = (looks[(sw.on_air or -1) + 1] or {}).node
+    if node.state.want_hit and liveNode then
+        node.state.want_hit = false
+        sentinel.set("/sentinel/pipelines/" .. liveNode .. "/parameters/hit", 1.0)
+        node.state.hit_release = { node = liveNode, until_t = time.now() + 0.25 }
+        node.state.hits = (node.state.hits or 0) + 1
+    elseif node.state.hit_release then
+        local hr = node.state.hit_release
+        if time.now() >= hr.until_t then
+            sentinel.set("/sentinel/pipelines/" .. hr.node .. "/parameters/hit", 0.0)
+            node.state.hit_release = nil
+        end
+    end
+    node.outputs.hits:set(node.state.hits or 0)
+
     local evs = node.inputs.midi:read_events()
     if evs then
         for _, e in evs do
@@ -238,7 +354,16 @@ function script.control_process(node, ctx)
                 local note = e.payload[1]
                 if note == node.params.midi_launch_note then
                     fire(node.state.cue)
+                elseif note == node.params.midi_hit_note then
+                    node.state.want_hit = true
                 else
+                    -- Reachability: the two command notes are tested first,
+                    -- so any look pad landing on one of them would be dead.
+                    -- They are therefore placed BELOW midi_base_note (34 and
+                    -- 35 against a base of 36), where no look pad can ever
+                    -- reach them however many looks the show grows to. They
+                    -- were at 51 and 52, which the 16th and 17th looks would
+                    -- have claimed.
                     local slot = note - node.params.midi_base_note
                     if slot >= 0 and slot < n then node.state.cue = slot end
                 end
@@ -282,19 +407,81 @@ function script.render(node, ui)
     local onAir = looks[(sw.on_air or -1) + 1]
     local cued  = looks[node.state.cue + 1]
 
+    -- LAID OUT FOR ONE 1920x1080 MONITOR.
+    --
+    -- The desk used to stack six full-width sections and ran well past 1200 px
+    -- tall, so on a 1080 screen the previews - the part an operator actually
+    -- watches - were below the fold. Everything that can share a line now does:
+    -- the two status tiles, and the whole transport row of LAUNCH, HIT and the
+    -- three masters. The budget is roughly 900 px of usable pane height, and
+    -- the sections below come to about 780, which leaves room for the window
+    -- chrome and a docked tab bar.
+    --
+    -- The 13:1 wall helps here: a full-width program preview is only about
+    -- 110 px tall, so both previews cost less than one square panel would.
+
     ui.section("hdr", "FAIRGROUND WALL", "monitor")
-    ui.value_tile("tile_live", "LIVE", onAir and onAir.name or "-", "go")
+    ui.value_tile("tile_live", "LIVE", onAir and onAir.name or "-", "go", 300, 56)
     ui.same_line()
-    ui.value_tile("tile_cue", "CUE", cued and cued.name or "-", "accent")
+    ui.value_tile("tile_cue", "CUE", cued and cued.name or "-", "accent", 300, 56)
     ui.same_line()
-    ui.lamp_bound("audio", "/sentinel/pipelines/root/parameters/audio_enable",
-                  "warn", "AUDIO")
+    -- AUDIO, with its own controls on the header where they cannot be missed.
+    --
+    -- The whole show's reactivity is gated by root.audio_enable, and it was
+    -- sitting at 0 with a WAV loaded and fg_bands publishing a live kick -
+    -- so every look looked dead and there was nothing on the desk to say
+    -- why. A lamp that only reports state is not enough for something that
+    -- can silently switch the entire show off: it needs a button, a gain,
+    -- and a meter that proves signal is arriving.
+    local aOn = sentinel.get("/sentinel/pipelines/root/parameters/audio_enable") or 0
+    local pr, pa = ui.pad("audio_on", aOn > 0.5 and "AUDIO ON" or "AUDIO OFF",
+                          "toggle", aOn > 0.5 and "active" or "empty",
+                          aOn > 0.5 and "go" or "kill", nil, nil, 150, 56)
+    if pr then
+        sentinel.set("/sentinel/pipelines/root/parameters/audio_enable",
+                     aOn > 0.5 and 0 or 1)
+    end
+    ui.same_line()
+    local ad = sentinel.get("/sentinel/pipelines/root/parameters/audio_depth") or 1
+    local ch, av = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 2.0, 52, "accent")
+    if ch then sentinel.set("/sentinel/pipelines/root/parameters/audio_depth", av) end
+    ui.same_line()
+    -- THE METER HAS TO SIT AFTER THE GATE.
+    --
+    -- Bound to fg_bands it read 0.44 with audio switched OFF, because
+    -- fg_bands is upstream of root.audio_enable - so it proved the analyser
+    -- was running, which was never in doubt, and said nothing about whether
+    -- a single look was receiving anything. Reading the ON-AIR look's own
+    -- `kick` parameter is the real test: it is the value the shader uses,
+    -- gate and gain already applied.
+    local kpath = onAir and ("/sentinel/pipelines/" .. onAir.node .. "/parameters/kick")
+    if kpath and sentinel.get(kpath) ~= nil then
+        ui.meter_bound("audio_kick", kpath, 0.0, 1.0, "horizontal", 150, 56, "go")
+    else
+        ui.readout("audio_na", "NO KICK IN", 14, "warn")
+    end
+    ui.same_line()
+    -- Per-band meters, so a missing band is visible rather than inferred.
+    ui.meter_bound("m_bass", "/sentinel/pipelines/fg_bands/control_outputs/bass",
+                   0.0, 1.0, "vertical", 26, 56, "link")
+    ui.same_line()
+    ui.meter_bound("m_snare", "/sentinel/pipelines/fg_bands/control_outputs/snare",
+                   0.0, 1.0, "vertical", 26, 56, "link")
+    ui.same_line()
+    ui.meter_bound("m_hat", "/sentinel/pipelines/fg_bands/control_outputs/hat",
+                   0.0, 1.0, "vertical", 26, 56, "link")
+    ui.same_line()
+    -- A manual kick, for testing reactivity with no music playing.
+    local tp = ui.pad("test_kick", "TEST", "momentary", "empty", "warn", nil, nil, 70, 56)
+    if tp and onAir then
+        sentinel.set("/sentinel/pipelines/" .. onAir.node .. "/parameters/hit", 1.0)
+    end
     if sw.progress and sw.progress < 1.0 then
         ui.same_line()
         ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
     end
 
-    ui.section("bank", "LOOKS")
+    ui.section("bank", "LOOKS  -  click to cue, double-click to launch")
     local labels, states = {}, {}
     for i = 1, n do
         labels[i] = looks[i].name
@@ -308,76 +495,176 @@ function script.render(node, ui)
             states[i] = "loaded"
         end
     end
-    ui.pad_grid("looks", 6, 2, -1, 46, labels, states, nil, "radio")
+    -- ROWS FROM THE LOOK COUNT, never a constant. The pack adds looks as the
+    -- show is built, and a fixed grid silently stops at its last cell - the
+    -- newest looks would be in the Switch, on the wall, and unreachable here.
+    -- Seven columns keeps fourteen looks on two rows.
+    local cols = 7
+    local rows = math.max(2, math.ceil(n / cols))
+    ui.pad_grid("looks", cols, rows, -1, 40, labels, states, nil, "radio")
 
-    ui.section("go", "GO", "zap")
-    if ui.guarded("launch", "LAUNCH CUE", "hold", "go") then
-        node.state.want_launch = true
-    end
+    -- One transport line. LAUNCH stays guarded because it cuts the wall; HIT
+    -- is bare because it is played on the beat.
+    ui.section("go", "TRANSPORT", "zap")
+    -- LATCHED ON THE RISING EDGE. `ui.guarded` is LEVEL-reported: it returns
+    -- true on every frame its hold is satisfied, not once when it completes.
+    -- Taking that as "launch now" re-fired the cued look on every control tick
+    -- for as long as this window was open, which also meant any other way of
+    -- changing looks - OSC, MIDI, the Properties panel, an MCP write - was
+    -- silently stamped back within a frame. Closing the window "fixed"
+    -- switching, which is how it was found.
+    --
+    -- It cannot be drained from the edge queue like the pads: guarded controls
+    -- do not post edges, which was tried and fired nothing at all. So the edge
+    -- is made here, by remembering last frame's level.
+    local g = ui.guarded("launch", "LAUNCH", "hold", "go", 150, 40)
+    if g and not node.state.launch_held then node.state.want_launch = true end
+    node.state.launch_held = g
+    ui.same_line()
+    -- A PAD, not a button: only the tracked pad controls feed the edge queue
+    -- that control_process drains, and that queue is the only path that works
+    -- with this window closed - which is the point, because the drop is played
+    -- from a controller.
+    ui.pad("hit", "HIT", "momentary", "loaded", "warn", nil, nil, 90, 40)
+    ui.same_line()
     local fchg, fv = ui.fader("fade", "Fade", node.params.fade_time, 1.2, 0, 10,
-                              "horizontal", "link")
+                              "horizontal", "link", nil, 240, 40)
     if fchg then node.params.fade_time = fv end
+    ui.same_line()
     local spd = sentinel.get("/sentinel/pipelines/root/parameters/master_speed")
     if type(spd) ~= "number" then spd = 1 end
-    local schg, sv = ui.fader("speed", "Master Speed", spd, 1, 0, 3, "horizontal", "accent")
+    local schg, sv = ui.fader("speed", "Speed", spd, 1, 0, 3,
+                              "horizontal", "accent", nil, 240, 40)
     if schg then sentinel.set("/sentinel/pipelines/root/parameters/master_speed", sv) end
-
+    ui.same_line()
     local wall = sentinel.get("/sentinel/pipelines/root/parameters/wall_level") or 1
-    local lchg, lv = ui.fader("wall", "Wall Level", wall, 1, 0, 1, "horizontal", "accent")
+    local lchg, lv = ui.fader("wall", "Wall", wall, 1, 0, 1,
+                              "horizontal", "accent", nil, 240, 40)
     if lchg then sentinel.set("/sentinel/pipelines/root/parameters/wall_level", lv) end
 
     if cued then
         local m = MACROS[cued.node]
         if m then
-            ui.section("macros", "MACROS - " .. cued.name)
+            -- MACROS, each with its own reset.
+            --
+            -- The host knob takes a `default` and the desk docs say a
+            -- double-click resets to it, but that gesture does not reach a
+            -- script-drawn knob - tested by driving a real double-click onto
+            -- one and watching the parameter refuse to move. The bare wheel
+            -- does not reach it either; that is reserved for scrolling this
+            -- pane. So the reset is its own control: a narrow pad under each
+            -- knob, on the pad edge queue, which is the one input path that is
+            -- known to work. One click, not two, and it works with a
+            -- controller as well as a mouse.
+            ui.section("macros", "MACROS - " .. cued.name .. "   (drag knob, ALT for fine, RST to default)")
+            -- TWO STRIPS, not a grid: the knob row and the reset row want
+            -- different heights, and ui.grid_begin takes one cell size for
+            -- every cell. Asking for a zero-height row stops the whole
+            -- surface with "UI grid cell size must be positive".
             ui.strip_begin("mstrip", "horizontal", -1, 8)
             for i = 1, 4 do
                 if m[i] then
-                    local pth = macro_path(cued.node, i)
+                    local pth  = macro_path(cued.node, i)
+                    local dflt = m[i][5]
+                    if type(dflt) ~= "number" then dflt = m[i][3] end
                     local curv = sentinel.get(pth)
-                    if type(curv) ~= "number" then curv = m[i][3] end
-                    local c, v = ui.knob("mk" .. i, m[i][1], curv, curv, m[i][3], m[i][4])
+                    if type(curv) ~= "number" then curv = dflt end
+                    local c, v = ui.knob("mk" .. i, m[i][1], curv, dflt,
+                                         m[i][3], m[i][4], 52)
                     if c then sentinel.set(pth, v) end
+                end
+            end
+            ui.strip_end()
+
+            ui.strip_begin("mrststrip", "horizontal", -1, 8)
+            for i = 1, 4 do
+                if m[i] then
+                    local pth  = macro_path(cued.node, i)
+                    local dflt = m[i][5]
+                    if type(dflt) ~= "number" then dflt = m[i][3] end
+                    local curv = sentinel.get(pth)
+                    if type(curv) ~= "number" then curv = dflt end
+                    -- Dim while the knob already sits at its default, so the
+                    -- row shows at a glance what has been touched.
+                    local atDef = math.abs(curv - dflt) <= 1e-6
+                    ui.pad("mrst" .. i, "RST", "momentary",
+                           atDef and "empty" or "loaded", "link", nil, nil, -1, 20)
                 end
             end
             ui.strip_end()
         end
     end
 
-    -- Live is the wall with its room and crowd. Cue is the cued look's own
-    -- window - which is why it has to be warmed, since a held look would show
-    -- the frame the Switch is holding rather than a live picture.
-    ui.section("pv", "PREVIEW")
-    ui.row("LIVE")
-    ui.panel("pv_live", node.params.live_preview, -1, node.params.preview_h)
+    -- LIVE IS THE PROGRAM, not the stage render. `preview_wall` puts the wall
+    -- back in its room with the crowd and the DJ, which is the right tool for
+    -- judging whether a look reads at 26 m - and the wrong thing to stare at
+    -- while operating, because it shrinks the actual image to a third of the
+    -- pane and buries it in scenery. It is still a node and still on the
+    -- graph; point `live_preview` back at it to review.
+    -- TWO COLUMNS. The cue parameters used to sit under the previews, which
+    -- put them below the fold on a 1080 screen and meant scrolling to reach
+    -- the controls you are about to use. Side by side, the previews keep the
+    -- left and the parameter list gets the full height of the right, so the
+    -- whole desk is one screen with nothing hidden.
+    ui.section("pv", "PREVIEW   |   CUE PARAMETERS")
+
+    -- TWO REAL COLUMNS, via the grid container.
+    --
+    -- ui.same_line only pairs ONE widget with the next, so the cue preview
+    -- fell through to below the parameter block and left a hole in the left
+    -- column. A 2x1 grid gives each column its own cell, both previews stack
+    -- inside the left one, and the parameter list gets the full cell height
+    -- of the right one with nothing below it.
+    --
+    -- grid_begin takes one cell size for every cell, so the columns are
+    -- equal halves; that is wider than the previews need and exactly what
+    -- the parameter rows need, which is the right way round.
+    local ch = node.params.rows_h
+    if type(ch) ~= "number" or ch < 80 then ch = 260 end
+
+    -- The node whose rows we show. Holding it for a few frames stops the
+    -- list being torn down and rebuilt while a cue is still settling, which
+    -- cost about 10 ms on exactly the frame a launch already made busy.
+    local rowsFor = nil
     if cued then
-        ui.row("CUE - " .. cued.name)
+        node.state.rows_hold = (node.state.rows_hold or 0) + 1
+        if node.state.rows_node == nil or node.state.rows_node ~= cued.node then
+            if (node.state.rows_hold or 0) >= 6 then
+                node.state.rows_hold = 0
+                rowsFor = cued.node
+            else
+                rowsFor = node.state.rows_node
+            end
+        else
+            rowsFor = cued.node
+        end
+    end
+
+    ui.grid_begin("pvgrid", 2, 1, -1, ch, 10, 0)
+
+    ui.grid_cell(1, 1)   -- grid_cell is 1-based
+    -- Panel height follows Preview_h so it can be matched to the cell width.
+    -- The wall is 13:1, so a half-pane cell of about 620 px wants roughly a
+    -- 48 px panel; anything taller letterboxes, which is the grey band above
+    -- the image. Floor is the host minimum of 40.
+    local lph = node.params.preview_h
+    if type(lph) ~= "number" or lph < 40 then lph = 52 end
+    ui.panel("pv_live", node.params.live_preview, -1, lph)
+    if cued then
         if node.state.pv_node == nil or (node.state.rows_hold or 0) >= 6 then
             node.state.pv_node = cued.node
         end
-        ui.panel("pv_cue", node.state.pv_node, -1, math.floor(node.params.preview_h * 0.6))
-
-        -- Rebuilding this for a new node costs ~10 ms, and a launch changes the
-        -- cued node on one frame, so the rebuild landed exactly on the busiest
-        -- frame in the show and blew the render budget. Defer it: during a fade
-        -- the rows keep the node they already hold, and the swap happens on the
-        -- next settled frame, which costs nothing anyone can see.
-        if node.state.rows_want ~= cued.node then
-            node.state.rows_want = cued.node
-            node.state.rows_hold = 0
-        else
-            node.state.rows_hold = (node.state.rows_hold or 0) + 1
-        end
-        local rowsFor = node.state.rows_node
-        if rowsFor == nil or (node.state.rows_hold or 0) >= 6 then
-            rowsFor = cued.node
-        end
-        node.state.rows_node = rowsFor
-        if rowsFor then
-            ui.section("rows", "CUE PARAMETERS")
-            ui.rows("cuerows", rowsFor, -1, node.params.rows_h)
-        end
+        ui.panel("pv_cue", node.state.pv_node, -1, math.max(40, math.floor(lph * 0.8)))
     end
+
+    ui.grid_cell(2, 1)
+    if cued and rowsFor then
+        ui.rows("cuerows", rowsFor, -1, ch)
+    end
+
+    ui.grid_end()
+
+    node.state.rows_node = rowsFor
 end
 
 return script

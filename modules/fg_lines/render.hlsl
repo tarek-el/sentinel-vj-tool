@@ -28,7 +28,15 @@ float lnHash(float n) { return frac(sin(n * 12.9898) * 43758.5453); }
 
 // The vertical rules, evaluated at one x. Called per channel so the glitch can
 // displace each channel differently without a second pass.
-float lineField(float xx, float ph, int n, float th, float glowW)
+// thCore and thGlow are separate because the fault patch compresses the
+// coordinate: the CORE has to be widened to survive that compression and stay
+// a legal stroke on the wall, but the GLOW must not be, because the glow's
+// e-fold is nine times the core and the lines inside the patch are only about
+// fifty pixels apart. Widening both turned the fault into a solid amber slab -
+// correct stroke widths, no visible fragments, the look destroyed. The glow
+// stays in the compressed space, which is also what a squashed copy of the
+// wall should look like.
+float lineField(float xx, float ph, int n, float thCore, float thGlow, float glowW)
 {
     // WRAP FIRST. The wrap-distance below (min(dx, 1-dx)) is only valid for an
     // xx inside 0..1, and the fault patch multiplies the coordinate by up to 14,
@@ -51,8 +59,8 @@ float lineField(float xx, float ph, int n, float th, float glowW)
         float dx = abs(xx - lx);
         dx = min(dx, 1.0 - dx);
 
-        float core = 1.0 - smoothstep(th * 0.5, th * 0.5 + th * 0.9, dx);
-        float glow = exp(-dx / max(th * 9.0, 1e-5)) * glowW;
+        float core = 1.0 - smoothstep(thCore * 0.5, thCore * 0.5 + thCore * 0.9, dx);
+        float glow = exp(-dx / max(thGlow * 9.0, 1e-5)) * glowW;
         v += w * (core + glow);
     }
     return v;
@@ -100,15 +108,33 @@ void main(uint3 DTid : SV_DispatchThreadID) {
     // with is black. Pulling in several metres of wall per metre of patch is also
     // what a real corrupted block looks like - a squashed copy of somewhere else,
     // not static.
-    float hard = smoothstep(0.35, 0.65, inPatch);
+    // A HARD EDGE, not a ramp. The thickness compensation below assumes the
+    // local magnification is lerp(1, patch_zoom, hard), which is only true
+    // where `hard` is constant: across a soft edge the zoom also picks up a
+    // d(hard)/dx term, the real magnification spikes well above patch_zoom,
+    // and the cores there come out under a pixel. Measured - every stroke in
+    // this look that was still under the 2.5 px minimum sat inside the ~800 px
+    // band at the patch edges, and nowhere else. A step removes the term
+    // entirely, and a corrupted block has a hard edge in any case.
+    float hard = step(0.5, inPatch);
     float zx   = lerp(uv.x, pcx + (uv.x - pcx) * patch_zoom, hard);
+
+    // THICKNESS FOLLOWS THE ZOOM. The patch compresses the coordinate by up to
+    // 14x, and a line drawn to a fixed width in that compressed space lands on
+    // the wall at a FOURTEENTH of its intended width. At the default zoom of 7
+    // the fault's lines measured 1.4 px against a 4 px setting, which is under
+    // the house minimum and is the one place this look crawls on a 4.63 mm
+    // pitch. Scaling the width by the same factor keeps the fault's identity -
+    // a squashed copy of somewhere else, dense with fragments - while every
+    // fragment stays a legal stroke.
+    float thick_z = thick * lerp(1.0, patch_zoom, hard);
 
     // Channel split is the same displacement, scaled per channel.
     float3 chan = float3(1.0 + split, 1.0, 1.0 - split);
     float3 col;
-    col.r = lineField(zx + sh * chan.r, ph, n, thick, line_glow);
-    col.g = lineField(zx + sh * chan.g, ph, n, thick, line_glow);
-    col.b = lineField(zx + sh * chan.b, ph, n, thick, line_glow);
+    col.r = lineField(zx + sh * chan.r, ph, n, thick_z, thick, line_glow);
+    col.g = lineField(zx + sh * chan.g, ph, n, thick_z, thick, line_glow);
+    col.b = lineField(zx + sh * chan.b, ph, n, thick_z, thick, line_glow);
 
     col *= gate;
 

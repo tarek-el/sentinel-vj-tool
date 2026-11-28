@@ -1,0 +1,139 @@
+name: "FG 20 Flow Field"
+description: "Wind-tunnel streamlines past a hatched cylinder, with a vortex street shed one per beat. Every readout is computed from the flow it labels."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 20 from the client pack (BUILD_GUIDE 4.20), the strongest of its HUD set.
+#
+# THE STREAMLINES ARE CONTOURS OF A REAL STREAM FUNCTION, not stripes warped by
+# noise. Potential flow past a cylinder has a closed form,
+#
+#     psi = U (y - yc) (1 - a^2 / r^2)
+#
+# and a line of constant psi IS a streamline - that is what a stream function
+# means. Drawing contours of it therefore gives flow that genuinely divides
+# around the cylinder, closes behind it, and crowds where the fluid speeds up,
+# with no special cases. Each shed vortex adds one Gaussian term, which is what
+# makes the wake undulate, and because the vortices move the whole field moves
+# with them.
+#
+# NO SCREEN-SPACE DERIVATIVES. A compute shader has no ddx/ddy, and that is a
+# blessing here: psi is analytic, so grad(psi) is analytic too, exactly rather
+# than by finite difference. The gradient is needed three times over - to turn
+# a contour's value distance into a pixel distance for anti-aliasing, to get
+# the flow SPEED that sets each line's brightness, and to draw the rake's
+# velocity profile - so having it in closed form is most of why this look is
+# cheap enough to run native.
+#
+# THE READOUTS ARE DERIVED, NOT WRITTEN. The Strouhal number is computed from
+# the transport's own tempo and the live flow speed; the rake profile is the
+# real dpsi/dy sampled down the rake; the vortex markers carry each vortex's
+# current circulation as it decays. Nothing on this wall is a typed-in string
+# pretending to be telemetry.
+
+output_format: RGBA16F
+
+assets:
+  # IBM Plex Sans Condensed + IBM Plex Mono, SIL OFL 1.1 (../_shared/type/IBM_PLEX_OFL.txt)
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is." }
+  - { name: flow_speed, display: "Flow Speed", group: "Flow", type: float, min: 0.1, max: 4.0, default: 1.0, description: "Free-stream speed U. It scales the pulse travel, the vortex drift and the brightness threshold together, because all three are consequences of it - and it is one of the two terms in the Strouhal readout, which therefore changes when you move this." }
+  - { name: cylinder_x, display: "Cylinder X", group: "Flow", type: float, min: 0.5, max: 12.5, default: 3.35, description: "Where the obstacle sits, in screen heights from the left edge. Everything upstream of it is nearly parallel and nearly dark; everything downstream is the show. At 3.35 the wake has ten heights of wall to develop in, which is what the reference frame does." }
+  - { name: cyl_radius, display: "Cylinder Radius", group: "Flow", type: float, min: 0.04, max: 0.40, default: 0.17, description: "In screen heights. Also the D in the Strouhal number, so the readout follows it." }
+  - { name: wake_strength, display: "Wake Strength", group: "Flow", type: float, min: 0.0, max: 2.0, default: 0.46, description: "Circulation given to each shed vortex. Measured against the reference, where the wake UNDULATES and shows small eyes rather than turning into concentric spirals: at 1.0 each eddy dominates the local field and draws a target, at 0.46 it bends the streamlines passing it. At 0 the flow is steady potential flow past a cylinder - clean, symmetric and dull, which is the right breakdown state. Past about 1.5 neighbouring vortices overlap and the street stops reading as discrete eddies." }
+  - { name: vortex_decay, display: "Vortex Decay", group: "Flow", type: float, min: 0.02, max: 1.0, default: 0.86, description: "Fraction of a vortex's circulation RETAINED per second, so lower is faster decay. Sets how far along the wall the street survives; low values fill the whole wall with eddies and lose the sense of them being shed from one place." }
+
+  - { name: line_density, display: "Line Density", group: "Lines", type: float, min: 4.0, max: 72.0, default: 32.0, description: "Streamlines across the height of the frame. The contour spacing is warped before the lines are drawn, so raising this adds lines without ever producing an even comb - the house rule forbids a repeating pattern, and a uniformly spaced set of 19 horizontal lines on a 26 m wall is exactly that." }
+  - { name: line_warp, display: "Line Warp", group: "Lines", type: float, min: 0.0, max: 0.9, default: 0.42, description: "Irregularity of the contour spacing. At 0 the streamlines are evenly spaced and the upstream half reads as a comb; this bunches them into bands the way a real seeding rake does, where the tracer is never spread perfectly evenly." }
+  - { name: line_width, display: "Line Width (px)", group: "Lines", type: float, min: 1.0, max: 8.0, default: 2.6, description: "Native pixels. NEVER below 2.5: on a 4.63 mm pitch a thinner line is under 12 mm on the wall, and it crawls between pixel columns as the flow moves. This is the house minimum for every line look in this show." }
+  - { name: line_dim, display: "Far Field", group: "Lines", type: float, min: 0.0, max: 0.6, default: 0.05, description: "Brightness of the lines where the flow is undisturbed. Deliberately very low: the upstream third of this frame exists to make the wake look fast, and in the reference it is barely present." }
+  - { name: pulse, display: "Flow Pulse", group: "Lines", type: float, min: 0.0, max: 1.0, default: 0.45, description: "Depth of the light pulses running downstream along the streamlines. This is what makes the flow visibly move: without it the field is correct, beautiful and completely static, because a streamline pattern in steady flow does not change." }
+  - { name: pulse_rate, display: "Pulse Rate", group: "Lines", type: float, min: 0.0, max: 8.0, default: 2.1, description: "Pulses per second past a fixed point." }
+
+  - { name: rake_x, display: "Rake X", group: "Instrument", type: float, min: 0.5, max: 12.5, default: 5.25, description: "Where the probe rake stands, in screen heights. Kept off 6.5 on purpose: dead centre is where the DJ stands, and the rake's lower half would be behind a person." }
+  - { name: rake_gain, display: "Profile Gain", group: "Instrument", type: float, min: 0.0, max: 1.2, default: 0.42, description: "How far the velocity profile deflects from the rake line, in screen heights per unit velocity. The profile is the real dpsi/dy down the rake, so when a vortex passes through it the curve genuinely bulges." }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Brightness of the amber annotation layer - rake, stagnation line, callouts, data block. The accent is reserved for measurement; the flow itself is never amber." }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 15.0, description: "Cap height in native pixels. 15 px is about 7 cm on this wall, which is texture rather than reading matter at any distance past the front row - and that is the intent. The numbers are real, but they are there to make the thing look measured, not to be read from the back." }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER: frame tears, channel separation and blocky jitter on one number. At 0 the look is exactly as designed." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick on top of the CHAOS fader." }
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.000000, description: "The bloom a phosphor screen puts around every lit line. Two radii: a tight one that thickens the stroke and a wide one that lifts the whole panel. It is the difference between a drawing of an instrument and a picture of one that is switched on." }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06, description: "A faint second reflection offset down and right, as from the inner surface of a thick cover glass." }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13, description: "Slow uneven brightness across the panel, drifting. A perfectly even screen is the clearest sign that an instrument was drawn rather than photographed." }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Sends a brightness surge from the cylinder to the right edge." }
+  - { name: hat, display: "Hat", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/hat. Sparkles the rake ticks only." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0, description: "How hard the bands drive the look." }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "The look's one big gesture: flow speed x3 for a bar and double wake amplitude. Momentary - the desk's HIT button writes it and takes it back, and the envelope here releases it." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 20, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+      - { slot: 1, source: "asset:type" }
+    output: "buffer:img"
+
+  # Tight phosphor halo.
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:g1h" }
+    output: "buffer:g1v"
+
+  # Wide panel lift. Same shaders, an eighth the resolution, so the same tap
+  # count reaches four times as far across the wall.
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:g2h" }
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

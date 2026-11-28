@@ -1,0 +1,109 @@
+name: "FG 22 Star Chart"
+description: "A star field on a curved coordinate grid with invented constellations, a dashed ecliptic with planets, and an amber reticle that slews between bright stars."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 22 from the client pack (BUILD_GUIDE 4.22).
+#
+# THE CATALOGUE IS A FUNCTION, NOT A BUFFER. Every star is addressed by its
+# index: one hash gives its chart position, another its magnitude. That means
+# there is no catalogue pass, no buffer to keep in sync, and the renderer can
+# ask "which stars are near this pixel" by walking a small neighbourhood of a
+# grid rather than looping the whole sky. A thousand stars cost about nine
+# lookups per pixel instead of a thousand.
+#
+# BRIGHTNESS IS A SEVENTH POWER, as the brief asks. That is what gives a real
+# sky its character: a handful of stars carry the eye and the rest are dust.
+# A uniform distribution reads as noise, and on a 26 m wall as dirt.
+
+output_format: RGBA16F
+
+assets:
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: drift, display: "Drift", group: "Sky", type: float, min: 0.0, max: 0.20, default: 0.012, description: "Screen heights per second that the sky slides, right to left along the curved parallels. The grid does NOT move with it - that contrast is what tells you the grid is the instrument and the sky is the subject." }
+  - { name: star_density, display: "Star Density", group: "Sky", type: float, min: 0.2, max: 4.0, default: 1.6, description: "Scales how many of the catalogue's stars are drawn." }
+  - { name: star_gain, display: "Star Gain", group: "Sky", type: float, min: 0.0, max: 3.0, default: 0.55 }
+  - { name: min_radius, display: "Min Star (px)", group: "Sky", type: float, min: 0.8, max: 6.0, default: 1.6, description: "Native pixels. The guide's warning: a star under about two pixels twinkles from the LED pitch rather than from any scintillation you wrote, so the smallest stars are floored rather than allowed to vanish." }
+  - { name: band_gain, display: "Galactic Band", group: "Sky", type: float, min: 0.0, max: 2.0, default: 0.3, description: "The faint crowded band of distant stars across the chart." }
+  - { name: twinkle, display: "Scintillation", group: "Sky", type: float, min: 0.0, max: 1.0, default: 0.35 }
+
+  - { name: grid_gain, display: "Grid", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 0.6, description: "Parallels are circles about a pole far above the frame and meridians are radials from it, so the graticule curves the way a real chart projection does rather than being a rectangular mesh." }
+  - { name: ecliptic_gain, display: "Ecliptic", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The dashed amber line the planets creep along." }
+  - { name: constellation_gain, display: "Constellations", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: slew_interval, display: "Slew (bars)", group: "Instrument", type: float, min: 1.0, max: 32.0, default: 8.0, description: "Bars between reticle slews. It unlocks, springs to another bright star and locks, and its readout is that star's real chart position." }
+  - { name: line_width, display: "Line Width (px)", group: "Instrument", type: float, min: 1.0, max: 8.0, default: 2.6 }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 14.0 }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER: frame tears, channel split and blocky jitter on one number." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0 }
+
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Flares the locked star with longer diffraction spikes." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0 }
+
+buffers:
+  - { name: st,  structured: true, element_size: 16, element_count: 8, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+      - { slot: 1, source: "asset:type" }
+    output: "buffer:img"
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

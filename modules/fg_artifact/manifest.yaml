@@ -1,0 +1,107 @@
+name: "FG 24 Artifact"
+description: "A red wireframe icosahedron with a counter-rotating inner solid and a white core, three orthographic views, nine live cross-sections and a scan plane."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 24 from the client pack (BUILD_GUIDE 4.24).
+#
+# ONE ROTATION, MANY VIEWS. The geometry pass rotates the vertices once and
+# every part of the frame reads that same result: the main solid, the three
+# orthographic thumbnails and the nine section polygons. They cannot drift
+# apart, because there is nothing to keep in sync - the sections are real
+# intersections of the real edges with real planes, so as the solid turns the
+# polygons morph between three and ten sides on their own.
+#
+# The brief asks for the rotation label to read the real rate, and it does:
+# the number is the same one the integrator uses.
+
+output_format: RGBA16F
+
+assets:
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: spin, display: "Spin (rpm)", group: "Solid", type: float, min: 0.0, max: 20.0, default: 4.0, description: "Turns per minute about a tilted axis. The reference's own label says 0.4 RPM; four reads better on a wall because the edges actually move." }
+  - { name: solid_r, display: "Radius", group: "Solid", type: float, min: 0.05, max: 0.45, default: 0.30, description: "In screen heights. The 2 m height caps this look - the guide calls it the least monumental centre object of the set, which is why the side panels carry so much of the frame." }
+  - { name: solid_x, display: "Solid X", group: "Solid", type: float, min: 1.0, max: 12.0, default: 6.5, description: "Dead centre by default, which puts the DJ in front of its lower half - acceptable here because the solid is a wireframe and the silhouette reads." }
+  - { name: edge_gain, display: "Edge Gain", group: "Solid", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: inner_gain, display: "Inner Solid", group: "Solid", type: float, min: 0.0, max: 2.0, default: 0.6, description: "The counter-rotating dodecahedron inside." }
+  - { name: core_gain, display: "Core", group: "Solid", type: float, min: 0.0, max: 3.0, default: 1.0, description: "The white octahedron at the centre, which pulses on the kick." }
+
+  - { name: section_gain, display: "Sections", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Nine live cuts through the solid, right of centre. They are real intersections, so they morph as it turns." }
+  - { name: ortho_gain, display: "Ortho Views", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Three small orthographic projections at the left, turning in step with the main solid." }
+  - { name: scan_rate, display: "Scan (bars)", group: "Instrument", type: float, min: 1.0, max: 32.0, default: 8.0, description: "Bars for the white scan plane to sweep through the solid and back." }
+  - { name: line_width, display: "Line Width (px)", group: "Instrument", type: float, min: 1.0, max: 8.0, default: 2.6 }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 14.0 }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER: frame tears, channel split and blocky jitter on one number." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0 }
+
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0 }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "The solid springs to 1.3x and every edge flashes white." }
+
+buffers:
+  - { name: st,  structured: true, element_size: 16, element_count: 12, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+      - { slot: 1, source: "asset:type" }
+    output: "buffer:img"
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

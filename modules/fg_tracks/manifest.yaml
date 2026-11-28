@@ -1,0 +1,120 @@
+name: "FG 21 Particle Tracks"
+description: "A collision event in a forward detector: tracks fan from a vertex, bend through the magnet, curl into spirals and end in calorimeter clusters. A new event every bar, so it never repeats."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 21 from the client pack (BUILD_GUIDE 4.21).
+#
+# EVENT BASED, SO IT NEVER REPEATS. On a trigger the event pass writes a fresh
+# set of track records seeded by the event number; the draw pass renders them
+# analytically. Nothing is animated by sliding a texture - the motion is the
+# DRAWING FRONT sweeping out from the vertex at a finite speed, which is what
+# a detector readout actually looks like and what makes each bar an event
+# rather than a loop.
+#
+# EVERY TRACK IS A FUNCTION OF x, NOT A POLYLINE. Straight out of the vertex,
+# a parabola through the magnet region, straight again after it. That is the
+# real trajectory of a charged particle in a dipole field, it costs three
+# multiplies per track per pixel, and it means the distance to a track is
+# exact at any zoom instead of faceted.
+
+output_format: RGBA16F
+
+assets:
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: multiplicity, display: "Multiplicity", group: "Event", type: float, min: 4.0, max: 64.0, default: 60.0, description: "Tracks per event. The reference is a busy event; below about twenty it reads as a diagram rather than a collision." }
+  - { name: spread, display: "Spread", group: "Event", type: float, min: 0.01, max: 0.40, default: 0.085, description: "Opening angle of the fan. Wide keeps the core from saturating - the guide's warning is that a tight fan with many tracks turns the axis into a solid bar." }
+  - { name: field, display: "Field", group: "Event", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Dipole strength. It sets how hard the parabola bends, and the bend is inversely proportional to momentum, so soft tracks curl and stiff ones barely notice - which is the whole reason a detector has a magnet." }
+  - { name: persistence, display: "Persistence", group: "Event", type: float, min: 0.1, max: 6.0, default: 2.4, description: "Seconds for an event to fade like phosphor. Longer than the gap between events and the wall never clears; shorter and the look flashes." }
+  - { name: front_time, display: "Front (s)", group: "Event", type: float, min: 0.05, max: 2.0, default: 0.40, description: "How long the drawing front takes to cross the wall from the vertex. This is the event happening." }
+  - { name: vertex_x, display: "Vertex X", group: "Event", type: float, min: 0.1, max: 6.0, default: 1.25, description: "Where the collision is, in screen heights. Kept well left so the fan has the whole wall to open into." }
+  - { name: track_gain, display: "Track Gain", group: "Event", type: float, min: 0.0, max: 3.0, default: 1.5 }
+
+  - { name: detector_gain, display: "Detector", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The static apparatus: tracker stations, the dashed magnet box, ring detectors and calorimeter boxes. It is what tells you the tracks are being measured rather than just drawn." }
+  - { name: line_width, display: "Line Width (px)", group: "Instrument", type: float, min: 1.0, max: 8.0, default: 2.6 }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 14.0 }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. Frame tears, channel separation and blocky jitter, all on one number. At 0 the look is the clean instrument it was designed as." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick on top of the CHAOS fader." }
+
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0 }
+  - { name: kick_count, display: "Kick Count", group: "Audio", type: float, min: 0.0, max: 100000.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick_count. Each hit fires a new event - a counter, so one drum is one collision." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "A high-multiplicity event: three times the tracks at once." }
+
+buffers:
+  - { name: st,  structured: true, element_size: 16, element_count: 8, persistent: true }
+  - { name: trk, structured: true, element_size: 16, element_count: 64, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+  - name: event
+    shader: event.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 64
+    thread_group_y: 1
+    inputs: [{ slot: 1, source: "buffer:st" }]
+    output: "buffer:trk"
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:trk" }
+      - { slot: 1, source: "asset:type" }
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:img"
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

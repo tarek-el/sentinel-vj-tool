@@ -1,0 +1,133 @@
+name: "FG 17 Orbital"
+description: "A ringed planet in amber wireframe with moon orbits, range arcs and a fly-by trajectory. The globe, the rings and the orbits are one projected 3D scene, not drawn ellipses."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 17 from the client pack (BUILD_GUIDE 4.17).
+#
+# THE SCENE IS 3D AND SOLVED PER PIXEL. Nothing here is a hand-drawn ellipse.
+# For each pixel the shader has an orthographic ray, and it asks that ray three
+# questions: does it hit the sphere, where does it cross the ring plane, and
+# where does it cross each moon's orbit plane. All three are closed-form, so a
+# ring is an ellipse because a tilted circle IS an ellipse in projection, and
+# the rings correctly pass BEHIND the globe on one side and in front on the
+# other because the intersection carries a depth that can be compared.
+#
+# That is also why `tilt` is a real control rather than a shape parameter: it
+# rotates the plane, and the projection follows, including the occlusion.
+#
+# THE GRATICULE'S LINE WIDTH IS DERIVED, NOT GUESSED. Latitude and longitude
+# bunch violently toward the limb, so a fixed angular line width draws a sliver
+# at the centre and a solid block at the edge. A compute shader has no ddx, so
+# the shader evaluates the lat/long function at two neighbouring points - the
+# function is cheap and analytic - and uses that Jacobian to convert an angular
+# distance into a PIXEL distance. Every line on the globe is then the same
+# width on the wall, which is the only way the 2.5 px floor means anything.
+
+output_format: RGBA16F
+
+assets:
+  # IBM Plex Sans Condensed + IBM Plex Mono, SIL OFL 1.1 (../_shared/type/IBM_PLEX_OFL.txt)
+  - { name: type, type: texture, file: ../_shared/type/il_type.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is." }
+
+  - { name: planet_x, display: "Planet X", group: "Planet", type: float, min: 0.5, max: 12.5, default: 5.20, description: "In screen heights from the left edge. Deliberately NOT 6.5: the DJ stands at centre and the reference frame puts the globe at about 5.2 anyway, which keeps the whole planet visible above the booth instead of cutting its lower limb with a person." }
+  - { name: planet_r, display: "Planet Radius", group: "Planet", type: float, min: 0.05, max: 0.45, default: 0.3, description: "In screen heights. The globe is about 0.47 H tall in the reference; the rings reach 2.6 times this, which is what sets the scale of the whole composition." }
+  - { name: spin, display: "Spin (rpm)", group: "Planet", type: float, min: 0.0, max: 8.0, default: 1.8, description: "Turns per minute. Measured up from the brief's 1.0: at one turn a minute only 1.1 per cent of the wall changed over eight seconds, which on a 26 m strip reads as a still image. At 1.8 the graticule visibly sweeps without becoming a strobe. One is the reference: slow enough that the longitude lines sweep rather than flicker, which matters because a graticule turning fast is a strobe on a 26 m wall." }
+  - { name: tilt, display: "Axial Tilt", group: "Planet", type: float, min: -45.0, max: 45.0, default: 18.0, description: "Degrees. Rotates the planet's axis, the ring plane and the readout together - the ring tilt displayed in the data block IS this number, which is the point of deriving the readouts rather than typing them." }
+  - { name: globe_gain, display: "Globe Gain", group: "Planet", type: float, min: 0.0, max: 2.0, default: 0.55, description: "Brightness of the wireframe itself. Measured: the globe and its rings together carried about 1.7x the reference frame's weight through the middle third of the strip, which on a 26 m wall reads as a lamp rather than a diagram." }
+  - { name: grat_step, display: "Graticule Step", group: "Planet", type: float, min: 5.0, max: 45.0, default: 8.0, description: "Degrees between latitude and longitude lines." }
+  - { name: terminator, display: "Terminator", group: "Planet", type: float, min: 0.0, max: 1.0, default: 0.72, description: "How hard the lit side falls off into the dark. The light is from the upper left in the reference, and the far hemisphere is held at a few per cent so the globe reads as a transparent wireframe rather than a disc." }
+
+  - { name: ring_gain, display: "Ring Gain", group: "Rings", type: float, min: 0.0, max: 3.0, default: 0.42, description: "Brightness of the ring system, which is the densest thing in the frame and the main reason this look reads as an instrument rather than a planet." }
+  - { name: ring_inner, display: "Ring Inner", group: "Rings", type: float, min: 1.02, max: 3.0, default: 1.42, description: "Inner edge, in planet radii." }
+  - { name: ring_outer, display: "Ring Outer", group: "Rings", type: float, min: 1.1, max: 4.0, default: 2.60, description: "Outer edge, in planet radii." }
+  - { name: ring_bands, display: "Ring Bands", group: "Rings", type: float, min: 4.0, max: 80.0, default: 68.0, description: "Number of distinct ringlets. They are spaced irregularly with one wide division, because an evenly ruled annulus reads as a moire pattern on an LED wall and the house rules forbid a repeating pattern." }
+
+  - { name: moon_gain, display: "Orbit Gain", group: "Orbits", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Brightness of the two dashed moon orbits." }
+  - { name: moon1_a, display: "Moon 1 Radius", group: "Orbits", type: float, min: 1.2, max: 12.0, default: 4.30, description: "Semi-major axis in planet radii. This is the number the moon's label reports." }
+  - { name: moon2_a, display: "Moon 2 Radius", group: "Orbits", type: float, min: 1.2, max: 12.0, default: 7.10, description: "Semi-major axis in planet radii." }
+
+  - { name: arc_gain, display: "Range Arcs", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The five huge range circles centred on the planet and cropped by the strip. They are what gives a 13:1 frame a sense of scale - without them the composition is one object floating in black." }
+  - { name: traj_gain, display: "Trajectory", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The fly-by path crossing the whole wall, with its range ticks." }
+  - { name: probe_progress, display: "Probe", group: "Instrument", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Where the probe sits along the trajectory. Left free it advances on its own over 32 bars of the project transport; drive it by hand or from a cue to place the fly-by exactly on a drop." }
+  - { name: probe_auto, display: "Probe Runs", group: "Instrument", type: float, min: 0.0, max: 1.0, default: 1.0, description: "At 1 the probe advances with the transport and Probe is ignored. At 0 the probe sits wherever Probe puts it." }
+  - { name: hud_gain, display: "Instrument Gain", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0 }
+  - { name: line_width, display: "Line Width (px)", group: "Instrument", type: float, min: 1.0, max: 8.0, default: 2.6, description: "Native pixels. The shared HUD kit floors every stroke at 2.5 regardless, because on a 4.63 mm pitch a thinner line crawls; this sets the weight above that floor." }
+  - { name: label_size, display: "Label Size (px)", group: "Instrument", type: float, min: 6.0, max: 40.0, default: 15.0, description: "Cap height in native pixels, about 7 cm on this wall - texture rather than reading matter, which is what the brief asks for." }
+
+  - { name: telemetry, display: "Telemetry", group: "Instrument", type: float, min: 0.0, max: 2.0, default: 1.0, description: "The scrolling log column at the left. It is a REAL log: the probe's range sampled every 0.4 s into a sixteen-deep ring, newest at the top, so the numbers scrolling past are the ones the diagram above is drawing. A column of invented digits would read the same from the floor and be a lie." }
+  - { name: glitch, display: "Glitch", group: "Instrument", type: float, min: 0.0, max: 1.0, default: 0.45, description: "How hard the frame tears on a kick. The bands are hard-edged displaced strips, not a smear - a dropped frame on a real video link, which is the signature of the reference clips this show borrows from. At 0 the panel is pristine, which is the right state for a breakdown." }
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. One number from clean instrument to coming apart: frame tears, channel separation and blocky jitter all ride on it. At 0 the look is exactly as designed. Ride it into a build and drop it on the one." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick envelope on top of the CHAOS fader, so the look breaks up in time with the track without anyone touching it. Off by default: it is a strong effect and it should be a decision." }
+  - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 0.6 }
+  - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
+  - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Sends a ring pulse expanding outward along the range arcs." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "The look's gesture: the planet springs to 1.15x and every ring flashes. Momentary - the desk's HIT button writes it and takes it back." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 12, persistent: true }
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: draw
+    shader: draw.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+      - { slot: 1, source: "asset:type" }
+    output: "buffer:img"
+
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

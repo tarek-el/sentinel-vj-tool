@@ -1,0 +1,51 @@
+// The screen finish: phosphor halo, cover-glass ghost, uneven brightness.
+//
+// This is the part that decides whether the look reads as a photograph of an
+// instrument or as a drawing of one. The geometry was already correct before
+// any of it; none of it adds information, and all of it adds evidence that the
+// image passed through a physical screen and a lens.
+
+#include "../_shared/fg_chaos_post.hlsli"
+
+RWTexture2D<float4> OutputUAV : register(u0);
+StructuredBuffer<float4> St : register(t3);
+
+[numthreads(8, 8, 1)]
+void main(uint3 DTid : SV_DispatchThreadID)
+{
+    uint2 pix = DTid.xy;
+    if (pix.x >= (uint)_Resolution.x || pix.y >= (uint)_Resolution.y) return;
+
+    float2 res = _Resolution.xy;
+    float2 uv  = ((float2)pix + 0.5) / res;
+
+    // CHAOS LIVES HERE, not in the draw pass. Separating the colour
+    // channels means sampling the finished picture three times, which only
+    // this pass can do - and that chromatic break is what stops a tear
+    // reading as a rectangle sliding sideways.
+    float ch = fgChaosAmount(chaos, chaos_audio, kick * audio_depth);
+    float3 c  = fgChaosPost(uv, res, ch);
+    float3 g1 = _Tex1.SampleLevel(LinearSampler, uv, 0).rgb;     // tight
+    float3 g2 = _Tex2.SampleLevel(LinearSampler, uv, 0).rgb;     // wide
+
+    // The two radii of a phosphor's response. The wide term is the one that
+    // lifts the black between the lines slightly, which is why the panel reads
+    // as glowing rather than as white ink on black paper.
+    c += (0.45 * g1 + 0.22 * g2) * glow;
+
+    // A second, much fainter image from the inner face of the cover glass,
+    // offset down and to the right. Real instrument glass does this and the
+    // eye reads it instantly as thickness.
+    float2 off = float2(0.016, 0.008) * float2(res.y / res.x, 1.0) * 1.0;
+    c += _Tex1.SampleLevel(LinearSampler, uv + off, 0).rgb * ghost;
+
+    // Slow uneven brightness, drifting. A screen lit perfectly evenly is one
+    // of the loudest tells that nothing was photographed.
+    // From the drift accumulator at whole turns, for the same reason the field
+    // uses it: read at a fraction of a turn, its wrap steps the flicker.
+    float ph = St[1].x * 6.2831853;
+    float n = sin(uv.x * 6.1 + ph) * 0.5 + sin(uv.x * 2.3 - 2.0 * ph + uv.y * 3.0) * 0.5;
+    c *= lerp(1.0, 0.82 + 0.18 * (0.5 + 0.5 * n), flicker / 0.13 * 0.6);
+
+    OutputUAV[pix] = float4(max(c * output_gain, 0.0), 1.0);
+}

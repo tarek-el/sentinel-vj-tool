@@ -1,0 +1,122 @@
+name: "FG 12 Black Water"
+description: "Ten coloured light tubes reflected in rippling black water at a grazing angle. The reflections are columns at the far rows and shatter into glints as the surface comes toward the viewer."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+# Look 12 from the client pack (festival_looks_sentinel_pack, BUILD_GUIDE 4.12).
+#
+# WHY THIS READS AS WATER AND NOT AS A SMEAR FILTER.
+#
+# A reflection in a rippled surface is not a blurred copy of the source. Each
+# wavelet is a little mirror with its own tilt, and it shows you the source only
+# when its tilt happens to point your eye at it. So the image breaks into
+# DISCRETE FACETS rather than softening, and that is the entire look: the
+# reference frame is near-black, and what you see is a few thousand wavelet
+# edges each catching one of ten lights.
+#
+# Three physical facts carry it, and all three are cheap:
+#
+#   DISPLACEMENT GROWS WITH DISTANCE TRAVELLED. A facet near the horizon is
+#   almost edge-on to the eye, so a given tilt throws the reflected ray only a
+#   little sideways; the same tilt near the viewer throws it a long way. The
+#   reflection is therefore a narrow column at the top of the frame and a wide
+#   scatter at the bottom - K(y) below - which is exactly what the reference
+#   shows and what no symmetric blur can produce.
+#
+#   THE FACET GATE. exp(-(1.7 * s_z)^2) is near 1 only where the surface is
+#   level ALONG the view direction. That is the mirror condition. It is what
+#   turns a continuous colour field into scattered glints.
+#
+#   FRESNEL. Water reflects almost everything at grazing incidence and very
+#   little looking down into it, so the far rows are bright and the near rows
+#   go black on their own, with no vignette and no gradient painted on top.
+#
+# The surface is gradient noise with ANALYTIC derivatives, so the slopes that
+# all three terms need come out of the same evaluation as the height - no
+# finite differences, no nine-tap stencil.
+#
+# PRE-FILTERING IS NOT OPTIONAL HERE. The top row of a 13:1 wall at this
+# perspective covers roughly four times the world distance per pixel that the
+# bottom row does, so an unfiltered octave that looks correct near the viewer
+# is far past Nyquist at the horizon and boils. Each octave is damped by its
+# own frequency against the local footprint.
+
+output_format: RGBA16F
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is, so one fader scales the whole wall." }
+  - { name: ripple, display: "Ripple", group: "Water", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Wave amplitude, so how far each facet throws its reflection. At 0 the tubes are clean vertical columns - a still pond at night, which is a usable breakdown look on its own. Past about 2 the reflections scatter wider than the gaps between tubes and the colours mix into a single band." }
+  - { name: ripple_scale, display: "Ripple Scale", group: "Water", type: float, min: 1.0, max: 24.0, default: 13.0, description: "Wavelets per world unit. The reference's wavelets read at roughly 15 cm on a 2 m wall at the sharp row, which is this value; much finer and the pre-filter eats them at the horizon, much coarser and the surface reads as a hill rather than as water." }
+  - { name: ripple_speed, display: "Roll Speed", group: "Water", type: float, min: 0.0, max: 3.0, default: 0.55, description: "How fast the swell rolls toward the viewer. The motion is an advection of the noise domain in world Z, not a scroll in screen space, so the ripples correctly appear to slow down as they approach the horizon." }
+  - { name: chop, display: "Chop", group: "Water", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Weight on the two finer octaves. High chop is a windy surface that breaks the reflections into short dashes; low chop is a long slow swell that keeps them as ribbons." }
+
+  - { name: tube_count, display: "Tubes", group: "Tubes", type: float, min: 1.0, max: 16.0, default: 10.0, description: "Floored to an integer. Ten is the reference. They are placed on an irregular ladder, never evenly, because an even spacing on a 26 m wall reads immediately as a repeating pattern." }
+  - { name: tube_gain, display: "Tube Gain", group: "Tubes", type: float, min: 0.0, max: 4.0, default: 0.95, description: "Brightness of the light sources themselves. Scene-referred: the bright cores sit well above 1.0 and are rolled off by fg_post's sensor shoulder, which is what gives them a photographed highlight rather than a flat clipped one." }
+  - { name: tube_width, display: "Tube Width", group: "Tubes", type: float, min: 0.01, max: 0.60, default: 0.195, description: "Width of a reflection column at the horizon, in wall heights. It grows by 3.4x toward the viewer on its own; this sets the far end." }
+  - { name: chase, display: "Chase", group: "Tubes", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Runs a brightness chase left to right across the tubes, locked to the project transport's bar phase. At 0 the tubes are independent instruments; at 1 they are one sweep. Deliberately off by default - the chase is a build device, and left on it makes the look predictable." }
+
+  - { name: facet_sharp, display: "Facet Sharpness", group: "Surface", type: float, min: 0.5, max: 12.0, default: 5.0, description: "How exactly a wavelet must face the eye before it shows a reflection. This is the control that decides whether the look is water or fog: low values give a broad continuous smear of colour, high values give the thin curved wavelet edges the reference is actually made of. Above about 8 the edges thin to a pixel and the pre-filter has to carry them, so the far rows start to sparkle rather than draw." }
+  - { name: throw_mul, display: "Throw", group: "Surface", type: float, min: 0.0, max: 3.0, default: 1.0, description: "How far a tilted facet displaces the reflection it carries. Physically this is the distance from the surface up to the lamp, so raising it is moving the lights further back: the columns stay put at the horizon and shatter harder toward the viewer." }
+  - { name: sheen, display: "Sheen", group: "Surface", type: float, min: 0.0, max: 3.0, default: 2.1, description: "The faint cold light picking out every wavelet between the reflections. It is sky light, not tube light, so it is a different colour and it is what stops the dark areas being empty black. Pulling it to 0 leaves the reflections floating in a void and the look stops reading as a surface." }
+  - { name: glitter, display: "Glitter", group: "Surface", type: float, min: 0.0, max: 2.0, default: 0.5, description: "Rare hard points where a facet lines up exactly with one fixed direction. Sparse by design: a sixty-fourth power lobe means a handful of pixels on the whole wall at any moment, which is what a real specular glint on water is." }
+  - { name: focus_row, display: "Focus Row", group: "Surface", type: float, min: 0.0, max: 1.0, default: 0.53, description: "Which row of the surface the camera is focused on, 0 at the horizon. A real lens at this angle can hold only a band of the surface sharp; everything nearer and further goes soft. This is the single strongest photographic cue in the look." }
+  - { name: dof, display: "Defocus", group: "Surface", type: float, min: 0.0, max: 2.0, default: 1.0, description: "How fast focus falls away from the focus row. At 0 the whole surface is sharp, which reads as a render of water rather than a photograph of it." }
+  - { name: palette, display: "Palette", group: "Colour", type: enum, options: ["Festival", "Harbour", "Ember"], default: "Festival", description: "Festival is the reference: amber and teal left, cool white centre, red right. Harbour drops the red for green and sodium, a colder dockside. Ember is amber and red only, for sitting under look 13." }
+  - { name: output_gain, display: "Output Gain", group: "Colour", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Flashes the cool white tubes and the red lead - the lanes follow the colour, so the wall reads as two instruments rather than ten blinking lights." }
+  - { name: snare, display: "Snare", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/snare. Flashes the amber tubes." }
+  - { name: hat, display: "Hat", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/hat. Lifts the glitter only, so the top end sparkles on the surface without touching the reflections." }
+  - { name: audio_flash, display: "Flash Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.2, description: "How hard the bands drive their tubes. The tubes are the instruments in this look - white is the kick, amber is the snare - which is why the audio goes to individual lights rather than to a master brightness." }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "The look's one big gesture: ripple amplitude x3 for a bar, so every reflection scatters wide and then calms. Fire it from the desk on a drop." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 20, persistent: true }
+  - { name: sharp, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: bh, format: RGBA16F, scale: 0.25, persistent: false }
+  - { name: bv, format: RGBA16F, scale: 0.25, persistent: false }
+
+passes:
+  # Phase and the per-tube flash envelopes. One thread: this is bookkeeping,
+  # not pixels, and it must happen exactly once per cook.
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: surface
+    shader: surface.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:st" }
+    output: "buffer:sharp"
+
+  - name: blur_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:sharp" }
+    output: "buffer:bh"
+
+  - name: blur_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:bh" }
+    output: "buffer:bv"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:sharp" }
+      - { slot: 1, source: "buffer:bv" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }
