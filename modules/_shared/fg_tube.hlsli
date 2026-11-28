@@ -42,10 +42,19 @@ struct FgTubeEv
     float  drop;    // 1 drawn, 0 dropped out entirely
 };
 
+// INTEGER HASH, not sin(). `sin(n) * 43758` is fine for small n and loses
+// its distribution once n is large, and `_Time` on a show that has been up
+// for hours puts the slot index in the tens of thousands. An integer bit-mix
+// has the same quality at every magnitude, which is the property that
+// matters for something that must stay equally sparse all night.
 float fgTubeHash(uint id, float slot)
 {
-    float n = (float)id * 37.13 + slot * 71.7 + 11.3;
-    return frac(sin(n * 12.9898) * 43758.5453);
+    uint s = (uint)(slot + 32768.0);
+    uint n = id * 1973u + s * 9277u + 26699u;
+    n = (n ^ (n >> 15)) * 2246822519u;
+    n = (n ^ (n >> 13)) * 3266489917u;
+    n =  n ^ (n >> 16);
+    return (float)(n & 0x00FFFFFFu) / 16777216.0;
 }
 
 // The scheduler.
@@ -76,7 +85,16 @@ FgTubeEv fgTube(uint id, float t, float amount)
     float slot = floor(tick);
     float f    = frac(tick);
 
-    if (fgTubeHash(id, slot) >= (0.04 + 0.26 * amount)) return e;   // quiet slot
+    // Probability of this element faulting in this slot. Proportional to the
+    // amount with no constant floor, so the fader runs continuously to zero
+    // instead of stepping from "nothing at all" at 0 to a 4% baseline just
+    // above it.
+    //
+    // 0.55 was chosen by simulating the scheduler over 300 s rather than by
+    // rendering guesses: at the show default of 0.35 it puts a small event
+    // somewhere on the panel in about one frame in five, which is alive
+    // without being broken. At the top of the fader it is about four in ten.
+    if (fgTubeHash(id, slot) >= 0.55 * amount) return e;            // quiet slot
 
     // A fault occupies a short, hash-placed window inside its slot, so even a
     // faulting element is behaving for most of the time it is on screen.
@@ -86,20 +104,35 @@ FgTubeEv fgTube(uint id, float t, float amount)
 
     float k = fgTubeHash(id, slot + 17.0);
 
+    // AMOUNT SETS HOW OFTEN, NOT HOW MUCH.
+    //
+    // Scaling the magnitudes by `amount` as well as the probability was a
+    // mistake: at the show default of 0.35 it put slip at most 0.9 px, sag at
+    // 19% and over-strike at 30%, none of which is visible on 15 px text - so
+    // the only fault anyone could actually see was the dropout, roughly one
+    // event in ten. A fault that cannot be seen is not subtle, it is absent.
+    //
+    // A real fault is full-sized when it happens; what makes it subtle is
+    // that it happens rarely. So the magnitudes below have a floor and the
+    // fader controls the rate.
+    float env = sin(saturate((f - start) / len) * 3.14159265);
+
     if (k < 0.42) {
-        // SAG. The element dims. Shaped across the window rather than
-        // switched, because a failing drive sags and recovers.
-        float env = sin(saturate((f - start) / len) * 3.14159265);
-        e.gain = 1.0 - amount * 0.55 * env;
+        // SAG. The element dims and recovers, because a failing drive sags
+        // rather than switching.
+        e.gain = 1.0 - 0.50 * env;
     } else if (k < 0.72) {
-        // SLIP. One element steps sideways by a pixel or two and comes back:
-        // the local form of a timing error. Horizontal only - a raster errs
-        // along the line it is scanning, not across lines.
-        e.slip = float2((fgTubeHash(id, slot + 31.0) - 0.5) * 5.0 * amount, 0.0);
+        // SLIP. WHOLE PIXELS. A sub-pixel slip is just a resample and reads
+        // as a slight blur; a raster timing error lands the line somewhere
+        // else, so the displacement has to be an integer number of pixels or
+        // it does not read as a displacement at all. Horizontal only - a
+        // raster errs along the line it is scanning, not across lines.
+        float dir = (fgTubeHash(id, slot + 31.0) < 0.5) ? -1.0 : 1.0;
+        float mag = 2.0 + floor(fgTubeHash(id, slot + 43.0) * 3.0);   // 2..4 px
+        e.slip = float2(dir * mag, 0.0);
     } else if (k < 0.90) {
         // OVER-STRIKE. The beam lingers and the element burns brighter.
-        float env = sin(saturate((f - start) / len) * 3.14159265);
-        e.gain = 1.0 + amount * 0.85 * env;
+        e.gain = 1.0 + 0.70 * env;
     } else {
         // DROPOUT. Hard, and brief. Dropout on tape is a flake of missing
         // oxide breaking head contact for a few lines - the head reads

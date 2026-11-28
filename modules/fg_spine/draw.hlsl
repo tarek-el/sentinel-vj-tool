@@ -155,7 +155,12 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // back the look that was signed off, and "amount 0 is safe" has to
         // be a contract the operator can rely on at the desk, not an
         // approximation.
-        float dw = 1.0 + tubeA * dwell * fgTubeDwell(ppx, tA, tB, 7.0);
+        // Radius near the STROKE WIDTH, not 7 px. A tick is 9 px tall, so a
+        // 7 px dwell radius gives its middle 53% of the end boost and the
+        // whole tick simply brightens - which is not dwell, it is gain. The
+        // boost has to fall off within a stroke width of the end to read as
+        // the beam having stopped there.
+        float dw = 1.0 + tubeA * dwell * fgTubeDwell(ppx, tA, tB, LW);
         if (active) { dHot = min(dHot, d); hotE = max(hotE, hudInk(d, LW * 1.12) * dw); }
         else        { dInk = min(dInk, d); inkE = max(inkE, hudInk(d, LW) * dw); }
 

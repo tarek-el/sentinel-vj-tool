@@ -163,3 +163,72 @@ growth, with no raster — may be the better answer.
 
 Piloted on G25 alone, behind one root-level amount that can go to zero on the
 night.
+
+---
+
+# Tier 1 results, G25 pilot
+
+## The test, and the two that were wrong first
+
+`docs/tube_step.py`. G25 has a persistent state buffer and keeps cooking live
+between a reload and a render, so TWO renders are never at the same animation
+phase. Diffing them measures the roll, not the tube.
+
+- **Attempt 1**, two renders: 58% of pixels changed, every row and column.
+- **Attempt 2**, reload between them: still frame-wide. `force_reload` is
+  async and the node cooks for the second or two before the render starts.
+  The diff IMAGE settled it by showing the whole bone differing, which no
+  change to a HUD pass can do.
+- **Attempt 3, correct**: step `tube` 0 -> value WITHIN one render, with
+  `speed_mul` tracked to 0 throughout. The control is in the data - the
+  tube-off half must have max drift 0 from its first frame, or the run is
+  void and the script says so and exits.
+
+## Measured, at the show default of 0.35, with `start_time` 40000
+
+```
+CONTROL  tube-off frames 0..99 max drift from frame 0: 0 (frozen, test valid)
+tube-on frames: 100   quiet: 82 (82%)   with events: 18
+widest event: 1.05% of width   largest: 0.0458% of pixels
+```
+
+Events last one to four frames and sit in row bands of 15 to 25 rows. **No
+frame-wide event at any amount tested.** The clause is satisfied and
+measured, not asserted.
+
+## Three things the measurements changed
+
+- **`amount` sets how OFTEN, not how much.** Scaling magnitudes by it too
+  meant that at 0.35 slip was at most 0.9 px and sag 19% - invisible on 15 px
+  text, so the only legible fault was the dropout. A real fault is full-sized
+  when it happens; what makes it subtle is that it is rare. Magnitudes now
+  have a floor: slip is a WHOLE 2 to 4 px, because a sub-pixel slip is just a
+  resample and reads as blur.
+- **The hash had to become an integer mix.** `sin(n) * 43758` loses its
+  distribution once n is large, and `_Time` on a show that has been up for
+  hours puts the slot index in the tens of thousands. Verified rather than
+  assumed: at `start_time` 40000 and amount 1.0 the rate is 20% of frames
+  against 30% at t=0 - lower, but nowhere near the collapse a broken hash
+  would give.
+- **The rate was tuned by SIMULATING the scheduler over 300 s in Python**,
+  not by rendering guesses. The first render-based attempt showed 0 events in
+  30 frames at the default and could not distinguish "too rare" from
+  "broken"; the simulation predicted 14.5% and a longer render then measured
+  18%, which agreed.
+
+## Amount 0 is identity - the proof
+
+`hudInk(d, w) = saturate(0.5 + w - d)` (`fg_hud.hlsli:80`) is non-increasing
+in `d`. Therefore `max_i hudInk(d_i, w)` equals `hudInk(min_i d_i, w)`, and
+every element folded into a given accumulator uses the same weight. The
+per-element accumulators are algebraically identical to the old single
+`hudInk(min(...))` whenever no event fires, and `fgTube` early-outs to the
+identity at amount 0. Beam dwell is scaled by the same amount for the same
+reason, so the root fader at zero returns exactly the signed-off look.
+
+## Beam dwell radius
+
+7 px was wrong on a 9 px tick - the middle got 53% of the end boost, so the
+whole tick just brightened, which is gain and not dwell. The radius is now
+the stroke width, so the boost falls off within a stroke of the end.
+
