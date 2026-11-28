@@ -615,24 +615,28 @@ function script.render(node, ui)
     -- while operating, because it shrinks the actual image to a third of the
     -- pane and buries it in scenery. It is still a node and still on the
     -- graph; point `live_preview` back at it to review.
-    -- TWO COLUMNS. The cue parameters used to sit under the previews, which
-    -- put them below the fold on a 1080 screen and meant scrolling to reach
-    -- the controls you are about to use. Side by side, the previews keep the
-    -- left and the parameter list gets the full height of the right, so the
-    -- whole desk is one screen with nothing hidden.
-    ui.section("pv", "PREVIEW   |   CUE PARAMETERS")
+    -- ONE COLUMN, STACKED. Previews on top, cue parameters under them.
+    --
+    -- This replaced a 2x1 grid, and the grid had a real bug rather than just
+    -- a cramped look. `grid_begin` takes ONE cell size for every cell, so
+    -- both columns were `rows_h` tall - 170 by default. The left cell drew
+    -- two panels into that: the live preview at `preview_h` (112) and the cue
+    -- preview at 0.8 of it (89), which is 201. The previews overflowed their
+    -- cell and the parameter list drew on top of them, so the preview sat
+    -- BEHIND the parameters. Any pairing of preview_h and rows_h where
+    -- 1.8 * preview_h > rows_h did it, which is most of the usable range.
+    --
+    -- Stacking cannot have that failure: each widget gets its own line and
+    -- its own height, and nothing shares a cell with anything.
+    --
+    -- The old comment here argued for columns on the grounds that stacking
+    -- put the parameters below the fold on a 1080 screen. That was written
+    -- when the desk stacked six full-width sections; the sections above now
+    -- come to about 780, and this block adds roughly 370, so the desk lands
+    -- near 1150 and the parameter list is reachable by scrolling only the
+    -- last of it. A preview you cannot see at all is the worse trade.
+    ui.section("pv", "PREVIEW  /  CUE PARAMETERS")
 
-    -- TWO REAL COLUMNS, via the grid container.
-    --
-    -- ui.same_line only pairs ONE widget with the next, so the cue preview
-    -- fell through to below the parameter block and left a hole in the left
-    -- column. A 2x1 grid gives each column its own cell, both previews stack
-    -- inside the left one, and the parameter list gets the full cell height
-    -- of the right one with nothing below it.
-    --
-    -- grid_begin takes one cell size for every cell, so the columns are
-    -- equal halves; that is wider than the previews need and exactly what
-    -- the parameter rows need, which is the right way round.
     local ch = node.params.rows_h
     if type(ch) ~= "number" or ch < 80 then ch = 260 end
 
@@ -654,29 +658,46 @@ function script.render(node, ui)
         end
     end
 
-    ui.grid_begin("pvgrid", 2, 1, -1, ch, 10, 0)
-
-    ui.grid_cell(1, 1)   -- grid_cell is 1-based
-    -- Panel height follows Preview_h so it can be matched to the cell width.
-    -- The wall is 13:1, so a half-pane cell of about 620 px wants roughly a
-    -- 48 px panel; anything taller letterboxes, which is the grey band above
-    -- the image. Floor is the host minimum of 40.
+    -- Panel height follows Preview_h. The wall is 13:1, so a FULL-width pane
+    -- of about 1260 px wants roughly a 97 px panel; anything taller
+    -- letterboxes, which is the grey band above and below the image, and
+    -- anything shorter crops nothing but wastes the width. Now that these are
+    -- full width rather than half, the matching value is about twice what it
+    -- was under the two-column layout - the default of 112 is close and is
+    -- the knob to turn if a grey band appears. Floor is the host minimum, 40.
     local lph = node.params.preview_h
-    if type(lph) ~= "number" or lph < 40 then lph = 52 end
-    ui.panel("pv_live", node.params.live_preview, -1, lph)
+    if type(lph) ~= "number" or lph < 40 then lph = 97 end
+
+    -- LEFT ALIGNED, BY GIVING AN EXACT WIDTH. A panel asked for -1 takes the
+    -- full pane, fits the image inside it and CENTRES the result, so a 13:1
+    -- wall in a 1660 px pane sat in the middle with grey bands either side.
+    -- The wall's aspect is fixed and known, so the width that exactly fits a
+    -- given height is height * 13 - pass that and there is no spare room to
+    -- centre within, no letterbox, and the preview starts hard against the
+    -- left edge in line with everything above it.
+    --
+    -- That makes Preview_h the ONE control for preview size: raise it for a
+    -- bigger image, lower it if the right-hand end runs past the pane. 97 is
+    -- about 1260 px wide, 112 about 1456.
+    local WALL_ASPECT = 5616.0 / 432.0
+    local pw = math.floor(lph * WALL_ASPECT)
+
+    ui.panel("pv_live", node.params.live_preview, pw, lph)
+
     if cued then
         if node.state.pv_node == nil or (node.state.rows_hold or 0) >= 6 then
             node.state.pv_node = cued.node
         end
-        ui.panel("pv_cue", node.state.pv_node, -1, math.max(40, math.floor(lph * 0.8)))
+        -- The cue preview is deliberately smaller than the live one: they are
+        -- stacked now, so size is the only thing left distinguishing what is
+        -- ON AIR from what is merely next.
+        local cph = math.max(40, math.floor(lph * 0.72))
+        ui.panel("pv_cue", node.state.pv_node, math.floor(cph * WALL_ASPECT), cph)
     end
 
-    ui.grid_cell(2, 1)
     if cued and rowsFor then
         ui.rows("cuerows", rowsFor, -1, ch)
     end
-
-    ui.grid_end()
 
     node.state.rows_node = rowsFor
 end
