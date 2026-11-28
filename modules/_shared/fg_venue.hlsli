@@ -41,13 +41,20 @@ float fgVenueSightline(float2 uv, float2 res, float amount)
 
     float2 p = uv * res;
 
-    // Horizontal: 1 inside the zone, falling to 0 over half a zone width.
+    // FALLOFF WIDTHS WERE SET BY LOOKING, NOT BY TASTE. The first version
+    // fell off over 216 px horizontally but only 120 px vertically, and at
+    // 0.85 on L07 that read at 1:1 as a rectangular shadow with a legible
+    // top edge - the eye finds the straight horizontal boundary long before
+    // it notices the curved sides. The vertical ramp has to be the LOOSER
+    // of the two, not the tighter, because the zone is three times wider
+    // than it is tall and a short vertical ramp is the only straight edge
+    // in the mask.
     float cx = (FG_DJ_X0 + FG_DJ_X1) * 0.5;
     float hw = (FG_DJ_X1 - FG_DJ_X0) * 0.5;
-    float fx = 1.0 - smoothstep(hw, hw * 2.0, abs(p.x - cx));
+    float fx = 1.0 - smoothstep(hw * 0.55, hw * 2.6, abs(p.x - cx));
 
-    // Vertical: 0 above the band, 1 well inside it.
-    float fy = smoothstep(FG_DJ_Y0 - 60.0, FG_DJ_Y0 + 60.0, p.y);
+    // Vertical: starts well above the band and arrives gradually.
+    float fy = smoothstep(FG_DJ_Y0 - 185.0, FG_DJ_Y0 + 150.0, p.y);
 
     return 1.0 - amount * fx * fy;
 }

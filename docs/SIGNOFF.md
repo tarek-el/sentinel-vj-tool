@@ -522,3 +522,62 @@ The first KICK meter I added was bound to `fg_bands`, which is UPSTREAM of the g
    G20 into compile error on a live show, twice.
 3. **Never drive `look_switch` or bypass the desk while the user is operating.**
 4. **Pin `flight_speed` and `audio_depth` when measuring** anything that moves.
+
+---
+
+# The 1:1 visual pass (the gate), 2026-11-28
+
+Each look put on air through `look_switch`, captured through `fg_loupe` at
+1920x432 native pixels - no downscale - and looked at.
+
+## G25 was BLANK ON THE WALL, and only looking found it
+
+The internal camera had been flown off the subject. Every number said the
+look was fine: healthy, compiling, 57 fps, frames climbing, `has_preview_srv`
+true. The wall showed a grid, a tick ruler and nothing else.
+
+`Frame: composed wall` restored it in one call and the column came back -
+lacquered black vertebrae across the full 26 m with the amber scanner on
+one of them. **This is exactly the failure the frame-contract preset exists
+for**, and it is the strongest argument in this project for having one:
+nothing in health, stats or the time audit can see it, because a camera
+pointed at empty space renders a perfectly healthy empty frame.
+
+Audited the rest: only `fg_spine` and `fg_plates` declare cameras, and both
+have the contract. The exposure is closed.
+
+**Flagged, not changed: G25's `roll_rate` is 0.0** against a default of
+0.085, and its own manifest calls it "THE LOOK'S PRIMARY CONTINUOUS ACTION".
+Sweep, nod, breathe and the scanner still run, so the look is not static,
+but its main motion is switched off. That is a live value, which is the
+user's, so it stays until they say otherwise.
+
+## L07's sightline dim read as a box, and now does not
+
+At 0.85 the first mask was visible at 1:1 as a rectangular shadow with a
+legible top edge. The cause was the falloff shape: 216 px horizontally
+against only 120 px vertically, and since the zone is three times wider than
+it is tall, the short vertical ramp was the only straight edge in the mask -
+which is the first thing the eye finds. Vertical widened to 335 px and
+horizontal to 560 px; the shadow now has no readable boundary.
+
+## The uneven field does multiply the bone, and that is right
+
+It contributes **0.20 %** to whole-frame brightness at the live amount of
+0.35 (0.58 % even at 1.0), because it is noise on 90x40 px and 37x19 px
+cells and roughly 1450 of them average out across a 5616x432 wall. These
+looks' own motion swings the frame mean by **12 % to 23 %**. The field is two
+orders of magnitude below the look's own variation and cannot read as a
+whole-scene flicker. Multiplying the whole composite is also correct in
+principle: the entire picture is notionally on the tube, not just its
+annotation.
+
+## The rest
+
+| | checked | verdict |
+|---|---|---|
+| G20 | does it still read as a street | **yes** - alternating meander, varied spacing, amplitude decaying downstream. The sign perturbation did not break the physics reading. Also shows the open fault plainly: the right third is near-flat parallel lines. |
+| G23 | chroma fringing on dense linework | **clean** - teal traces crisp at 1:1, amber numerals carry the intended warm trail, no smearing between adjacent traces |
+| G17 | ring labels as the graticule breathes | **correct** - 1.2 / 2.3 / 3.4 / 4.5 all consistent with one breathing factor of 0.945 on base radii 1.3 / 2.45 / 3.6 / 4.75. The digits track the modulated radius and stay attached to their arcs. |
+| G26 | camera, lacquer, scanner | **fine** - camera held, row of axial sections reads correctly |
+
