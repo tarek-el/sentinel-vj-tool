@@ -14,6 +14,38 @@ RWTexture2D<float4>      OutputUAV : register(u0);
 StructuredBuffer<float4> Rec : register(t0);
 StructuredBuffer<float4> St  : register(t2);
 
+// --- surface relief -------------------------------------------------------
+// Bone is porous. A perfectly smooth analytic normal is what made the first
+// pass read as a row of inflated rubber apples at 1:1 on the wall, and no
+// amount of rim or glow fixes that, because the eye reads MATERIAL off the
+// break-up of the highlight, not off its brightness.
+//
+// Evaluated in WORLD space, so the texture is fixed to the bone and does not
+// swim as the column rolls - a relief that swims reads as sensor noise.
+float fgHash31(float3 p)
+{
+    p = frac(p * 0.3183099 + float3(0.11, 0.17, 0.13));
+    p *= 17.0;
+    return frac(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float fgVNoise(float3 p)
+{
+    float3 i = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(lerp(fgHash31(i + float3(0, 0, 0)), fgHash31(i + float3(1, 0, 0)), f.x),
+                     lerp(fgHash31(i + float3(0, 1, 0)), fgHash31(i + float3(1, 1, 0)), f.x), f.y),
+                lerp(lerp(fgHash31(i + float3(0, 0, 1)), fgHash31(i + float3(1, 0, 1)), f.x),
+                     lerp(fgHash31(i + float3(0, 1, 1)), fgHash31(i + float3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+// Two octaves: the coarse one is the cortical undulation, the fine one the
+// pitting. Both are needed - one octave reads as a regular bumpy pattern.
+float fgBoneRelief(float3 p)
+{
+    return fgVNoise(p * 38.0) * 0.64 + fgVNoise(p * 97.0) * 0.36;
+}
+
 static const float3 BONE = float3(0.92, 0.90, 0.85);
 static const float3 COOL = float3(0.55, 0.68, 0.86);
 static const float3 AMB  = float3(1.00, 0.62, 0.16);
@@ -133,16 +165,40 @@ void main(uint3 DTid : SV_DispatchThreadID)
 
         // Monochrome by intent. The reference is dark, monochromatic and
         // brutalist: the form comes from the edge, not from hue.
+        // Perturb the normal by the relief gradient, projected into the
+        // surface so the bump never tips the normal through the surface.
+        // Perturbing the NORMAL rather than the colour is the whole point: a
+        // colour-only grain is sensor noise, a perturbed normal is a surface.
+        {
+            const float he = 0.0014;
+            float b0 = fgBoneRelief(p);
+            float3 gr = float3(fgBoneRelief(p + float3(he, 0, 0)) - b0,
+                               fgBoneRelief(p + float3(0, he, 0)) - b0,
+                               fgBoneRelief(p + float3(0, 0, he)) - b0) / he;
+            gr -= dot(gr, n) * n;                    // tangential component
+            n = normalize(n - gr * 0.0016);
+        }
+
         float ndv  = saturate(dot(n, -rd));
-        float rimT = pow(1.0 - ndv, 2.6);
+        // 4.2, not 2.6. At 2.6 the rim is a broad wash that covers most of a
+        // small bone and reads as a glowing bubble; the edge has to be a thin
+        // bright line with the body falling away dark behind it, which is how
+        // a hard object photographs against a black ground. Past about 5 it
+        // becomes a drawn outline instead of a light.
+        float rimT = pow(1.0 - ndv, 4.2);
 
         // Keyed low on purpose. The house rules for this wall are a dark
         // frame with moving highlights and black that stays black; a lit
         // surface at anything like full value fills a 26 m strip with a
         // bright slab and the references sit near 0.02-0.06 mean.
         float key = 0.22 + 0.78 * saturate(dot(n, normalize(float3(-0.4, 0.8, 0.45))));
+        // Porosity in the diffuse term as well as in the normal: cortical
+        // bone is not one value, and a flat key over a perturbed normal still
+        // reads as painted plastic.
+        float pore = fgBoneRelief(p * 1.7);
+        key *= 0.80 + 0.40 * pore;
         col = BONE * key * 0.30 * bone_gain;
-        col += BONE * rimT * rim * 0.75;
+        col += BONE * rimT * rim * 1.20;
 
         // The scanned slice: this is the ONE place hue is spent, because it
         // carries information nothing else in the frame carries - which

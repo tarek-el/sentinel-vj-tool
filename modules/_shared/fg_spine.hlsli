@@ -137,17 +137,32 @@ float fgSdVertebra(float3 p, float4 A, float4 B, float rib)
     int reg = (int)B.x;
     float r = A.w;
 
-    // Body: a drum lying along the column, waisted at the middle the way a
-    // real centrum is, so consecutive bodies read as separate bones rather
-    // than as one extruded bar.
-    // 0.62, not 0.86: at 0.86 consecutive bodies very nearly touch and the
-    // ribs below close the gap, so the whole column fuses into one dark slab
-    // along the bottom of the strip and you cannot count the vertebrae.
-    float waist = 1.0 - 0.16 * exp(-pow(q.x / (r * 0.34), 2.0));
-    float body = fgSdCapsule(float3(q.x, q.y, q.z * 0.92),
-                             float3(-r * 0.26, 0.0, 0.0),
-                             float3( r * 0.26, 0.0, 0.0),
-                             r * 0.62 * waist);
+    // Body: a DRUM with flat endplates, not a ball.
+    //
+    // A capsule of radius 0.62r and half-length 0.26r is geometrically a
+    // sphere with a slight stretch - the radius dominates the segment - and at
+    // 1:1 on the wall it rendered as a row of smooth inflated apples. A real
+    // centrum photographs as a near-rectangle on a lateral film: straight
+    // superior and inferior endplates, a slightly concave anterior border,
+    // square-ish corners. That rectangle is the single strongest cue that the
+    // thing is bone and not a bubble, so the body is a rounded BOX whose
+    // rounding is small enough to leave the corners legible.
+    //
+    // The waist survives from the capsule version and still earns its place:
+    // without it consecutive bodies read as one extruded bar.
+    // A rounded BOX is the other failure: flat faces have constant ndv, so the
+    // whole face lights at once and a hard rim outlines it - the second pass
+    // rendered a rack of cardboard crates. The truth is between the two and it
+    // is simply the real shape: a CAPPED CYLINDER whose axis runs along the
+    // column. Flat endplates at +/-x, curved lateral wall, which from this
+    // lateral view gives a rectangular silhouette with a shading gradient
+    // across its height - exactly how a centrum photographs.
+    float waist = 1.0 - 0.15 * exp(-pow(q.x / (r * 0.34), 2.0));
+    float rr = r * 0.54 * waist;
+    float hx = r * 0.60;
+    float3 qb = float3(q.x, q.y, q.z * 0.94);
+    float2 cd = float2(length(qb.yz) - rr, abs(qb.x) - hx);
+    float body = min(max(cd.x, cd.y), 0.0) + length(max(cd, 0.0)) - r * 0.08;
 
     // Spinous process: a long blade raking UP and AFT. Tapered by stacking two
     // capsules - a single one of constant radius reads as a peg.

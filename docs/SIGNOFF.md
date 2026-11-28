@@ -1,12 +1,33 @@
 # Cinematic sign-off ledger
 
-The standing goal: all looks must read as realistic, high-definition **footage**
-- as if filmed, not rendered - using the full photographic toolkit (chromatic
-aberration, depth of field, film grain, halation, sensor response). The look
-book is reference, not a ceiling. **The advisor is the acceptance gate**, not my
-own judgement, and nothing below counts as signed off until it says so.
+## THE STANDING GOAL (re-set 2026-11-28; read this, not the table below)
 
-Target: 12 existing looks reviewed + 3 new ones = 15.
+> Every scene looks realistic, high def, detailed and has more than just one
+> action going on. It is continuous with no apparent looping (exception is the
+> signal scene) and could be played for a minute or more without getting bored.
+
+Three of those four criteria are about TIME and cannot be judged from a still.
+Measure with `docs/timelapse.py`; the per-look results are in
+`docs/TIME-AUDIT.md`.
+
+What that goal did NOT replace, and still stands:
+
+- **Photographic, not rendered.** As if filmed: chromatic aberration, depth of
+  field, grain, halation, sensor response. The look book is a floor, not a
+  ceiling.
+- **The advisor is the acceptance gate**, not my own judgement. Nothing counts
+  as signed off until it says so, on evidence in the transcript: the
+  motion-inventory row, self-similarity with periods in SECONDS, the filmstrip
+  actually opened, and a plain description of what is on screen. Healthy frames,
+  or statistics that match a still, do not earn a yes.
+- **An intuitive desk** whose faders and knobs can be MIDI-mapped.
+
+Scope is **every wired look** - 21 at the time the goal was set, plus the five
+being added for the 2026-11-29 techno set.
+
+The obsolete target "12 existing looks reviewed + 3 new = 15" is superseded.
+The status table below is the *stills* review from before the goal changed; it
+is kept as history. It is not the bar.
 
 ## Status
 
