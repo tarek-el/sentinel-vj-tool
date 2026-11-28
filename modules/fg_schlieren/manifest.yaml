@@ -1,0 +1,139 @@
+name: "FG 27 Schlieren"
+description: "A compressible flow across the 26 m, read the way a schlieren bench reads one: nothing is drawn but the density gradient, so the medium is invisible and only its disturbance is light. Wake streets shed off the bluff bodies continuously; the kick drives a front that steepens as it travels."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+output_format: RGBA16F
+
+# THE ONE LOOK IN THIS SHOW WITH NO ANNOTATION LAYER.
+#
+# Twenty-three of the looks are instruments: grids, codes, readouts, the
+# bracket register. That is the house voice and it is right for them. But the
+# standing goal asks for scenes that read as realistic high-definition
+# FOOTAGE, as if filmed, and a set in which every single look is an instrument
+# panel has no photograph in it to contrast against. This is the photograph:
+# greyscale, lens-shaded, grainy, no type anywhere on the wall.
+#
+# No `features: [camera]` and no 3D: a schlieren bench images a plane of the
+# working section onto film. There is no viewpoint to fly, and inventing one
+# would be a camera with nothing to look at from any other angle.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is." }
+
+  - { name: flow_speed, display: "Flow", group: "Tunnel", type: float, min: 0.0, max: 6.0, default: 1.45, description: "Free-stream speed in working-section widths per second. At 1.45 a parcel of gas crosses the whole 26 m in about 9 s, which is slow enough to follow a single wake and fast enough that the picture is never still." }
+  - { name: turbulence, display: "Turbulence", group: "Tunnel", type: float, min: 0.0, max: 2.0, default: 0.95, description: "Strength of the divergence-free eddy field stirred into the free stream. This is what stops the wakes being a repeating pattern: the stream function is sampled in three dimensions with TIME as the third, so the eddies are continuously reborn rather than convected through a fixed pattern, and the flow never returns to a state it has held." }
+  - { name: turb_scale, display: "Eddy Scale", group: "Tunnel", type: float, min: 0.4, max: 24.0, default: 9.0, description: "Eddies per working-section height. The section is one unit tall, so anything below about 3 makes eddies larger than the section itself, which does not stir the flow - it deflects the whole stream uniformly and the picture stays laminar. That was measured, not guessed: at 2.3 the first build rendered perfectly horizontal stripes." }
+  - { name: turb_rate, display: "Eddy Rate", group: "Tunnel", type: float, min: 0.0, max: 1.5, default: 0.21, description: "How fast the eddy field itself evolves, independent of how fast it is carried downstream. Deliberately not locked to the flow: with both on one clock the turbulence rides along unchanged and the wake repeats." }
+
+  - { name: bodies, display: "Bodies", group: "Tunnel", type: float, min: 0.0, max: 7.0, default: 5.0, description: "Number of bluff bodies in the working section. Each sheds a wake street, and because they sit at different heights and sizes the streets interleave instead of marching in step." }
+  - { name: body_size, display: "Body Size", group: "Tunnel", type: float, min: 0.02, max: 0.30, default: 0.105, description: "Cylinder radius in working-section heights. The flow around each is a real doublet solution, not a painted swirl, so the streamlines close correctly ahead of the body and the wake forms where the solution breaks down behind it." }
+
+  - { name: shedding, display: "Shedding", group: "Tunnel", type: float, min: 0.0, max: 2.0, default: 0.50, description: "Strength of the vortex street each body sheds. Potential flow has no separation, so without this term the streamlines close neatly behind every cylinder and the section photographs as laminar stripes with circles in it - which is exactly what the first build did. Each body sheds at its own Strouhal frequency, set by its own radius, so no two streets fall into step and the combined wake has no period." }
+  - { name: inject, display: "Seeding", group: "Tunnel", type: float, min: 0.0, max: 3.0, default: 1.0, description: "How much density is seeded at the upstream edge. A schlieren bench sees nothing in a uniform medium - the image is the GRADIENT - so the working gas is seeded with a banded density profile and the picture is what the flow then does to those bands." }
+  - { name: body_seed, display: "Body Plume", group: "Tunnel", type: float, min: 0.0, max: 1.0, default: 0.55, description: "How strongly each body seeds its own thermal plume. The classic schlieren subject is a HEATED cylinder and what the bench images is the plume it trails, so this is the honest configuration as well as the one that works: with the upstream edge as the only source the gas diffuses as it travels, and the measured fall-off across the wall was 35 to 1 between the first sixteenth of the width and the last." }
+  - { name: dissipation, display: "Dissipation", group: "Tunnel", type: float, min: 0.0, max: 2.0, default: 0.07, description: "How fast seeded density fades. Higher clears the section quickly and keeps the picture crisp; at 0 old structure accumulates until the whole field is grey and the gradient dies." }
+
+  - { name: knife, display: "Knife Edge", group: "Optics", type: float, min: 0.0, max: 4.0, default: 0.47, description: "Gain on the first derivative of density - the knife-edge schlieren term, which is the soft billowing structure. A real bench puts a mid-grey field on the film and the disturbance swings it either side; a mid-grey field on a 26 m wall is a lamp, so this is a DARK-FIELD bench: the magnitude of the gradient is the light and the undisturbed medium stays black." }
+  - { name: shock, display: "Shock", group: "Optics", type: float, min: 0.0, max: 4.0, default: 0.54, description: "Gain on the second derivative - the shadowgraph term. It vanishes wherever density varies smoothly and spikes where it kinks, which is exactly what makes a shock front photograph as a razor line and a plume as a soft billow. Having both terms is the whole point: one alone gives either mush or wire." }
+  - { name: halation, display: "Halation", group: "Optics", type: float, min: 0.0, max: 2.0, default: 0.42, description: "Bloom around the brightest fronts, the way a bright line on film spreads into the emulsion." }
+  - { name: grain, display: "Grain", group: "Optics", type: float, min: 0.0, max: 2.0, default: 0.55, description: "Film grain, scaled by local brightness the way real grain is: silver is only noisy where silver was exposed." }
+  - { name: vignette, display: "Vignette", group: "Optics", type: float, min: 0.0, max: 1.0, default: 0.38, description: "Fall-off toward the edges. A schlieren bench images through a circular mirror pair, so the working section is always brightest at its axis." }
+  - { name: output_gain, display: "Output Gain", group: "Optics", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Output Gain" }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. One number from clean to coming apart. At 0 the look is exactly as designed." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick envelope on top of the CHAOS fader. Off by default: it is a strong effect and it should be a decision." }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Pulses the free stream, which sends a compression front down the section." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Audio Depth" }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Momentary: fires a strong compression front from the upstream edge, which steepens into a visible shock as it crosses. The desk's HIT button writes it and takes it back." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 8, persistent: true }
+  # THE FIELD. Persistent, because this is a simulation and not a texture
+  # lookup: what is on the wall now is the consequence of everything that has
+  # happened to it, which is also why it cannot loop.
+  #
+  # Half scale. The sim is the expensive pass and the render samples it
+  # bilinearly, which also softens the field the way a bench's depth of focus
+  # does. scale IS NOT OPTIONAL on these.
+  - { name: dens, format: RGBA16F, scale: 0.5, persistent: true }
+  - { name: work, format: RGBA16F, scale: 0.5, persistent: false }
+  - { name: img,  format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5,   persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5,   persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  # FEEDBACK. This pass READS buffer:dens and is declared above the only pass
+  # that writes it, so per the pipeline's ordering rule it sees the PREVIOUS
+  # cook's field - which is what makes the loop a loop. Zeros on the first
+  # cook, so the section starts empty and fills from the upstream edge.
+  - name: advect
+    shader: advect.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:dens" }
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:work"
+
+  - name: store
+    shader: store.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:work" }
+    output: "buffer:dens"
+
+  # Declared AFTER the writer, so this one sees the field as of this cook.
+  - name: image
+    shader: image.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:dens" }
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:img"
+
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }
