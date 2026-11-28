@@ -2,6 +2,7 @@
 
 #define IL_TYPE_TEX _Tex1
 #include "../_shared/fg_hud.hlsli"
+#include "../_shared/fg_tube.hlsli"
 #include "terrain.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
@@ -19,6 +20,23 @@ void main(uint3 DTid : SV_DispatchThreadID)
     OutputUAV.GetDimensions(W, H);
     uint2 pix = DTid.xy;
     if (pix.x >= W || pix.y >= H) return;
+
+    // --- the tube's per-element scheduler ----------------------------------
+    //
+    // The goal's clause asks for glitches and flickers that affect INDIVIDUAL
+    // ELEMENTS and not the whole scene. This look used to satisfy the
+    // "analogue" half with a single whole-frame brightness drift in compose,
+    // which is the opposite of what is being asked for. That has been removed
+    // and its `flicker` value now feeds the fault RATE here instead, so the
+    // operator's live setting still means "how alive this panel looks" - it
+    // just acts on one element at a time now.
+    //
+    // Every element below is scheduled on its own clock, so no two ever fault
+    // together and the panel never pulses as a unit. Research, sources and
+    // the per-element proof: docs/ANALOG.md.
+    float tubeT = _Time;                                  // the DISPLAY's clock
+    float tubeA = saturate(tube + flicker * 2.0);
+
 
     float  Hf  = (float)H;
     float2 ppx = (float2)pix + 0.5;
@@ -148,7 +166,8 @@ void main(uint3 DTid : SV_DispatchThreadID)
             shown = 1.0;
         }
         c += AMB * peak_gain * 0.95 * hudLine(dMark, lw * 0.8);
-        c += AMB * peak_gain * 0.80 * hudInk(dLab, 0.12);
+        FgTubeEv e33 = fgTube(33u, tubeT, tubeA);
+        c += AMB * peak_gain * 0.80 * hudInk(dLab, 0.12) * e33.gain * e33.drop;
     }
 
     // ---------------------------------------------------------- data block
@@ -171,8 +190,10 @@ void main(uint3 DTid : SV_DispatchThreadID)
         dV = min(dV, hudNumSDF(ppx, float2(vx, o.y + lh),      TSZ, 2u, relief, 2));
         dV = min(dV, hudNumSDF(ppx, float2(vx, o.y + 2.0*lh),  TSZ, 2u, (float)profRow, 0));
 
-        c += AMB * 0.70 * hudInk(dL, 0.13);
-        c += AMB * 1.00 * hudInk(dV, 0.13);
+        FgTubeEv e34 = fgTube(34u, tubeT, tubeA);
+        c += AMB * 0.70 * hudInk(dL, 0.13) * e34.gain * e34.drop;
+        FgTubeEv e35 = fgTube(35u, tubeT, tubeA);
+        c += AMB * 1.00 * hudInk(dV, 0.13) * e35.gain * e35.drop;
 
         // Two lamps blinking on the transport, so the panel is never static.
         [unroll] for (int li = 0; li < 2; ++li) {
@@ -212,9 +233,20 @@ void main(uint3 DTid : SV_DispatchThreadID)
                                 float4(s0.x * 100.0, relief, (float)profRow, s0.y * 100.0),
                                 float3(saturate(chaos + chaos_audio * 0.5), saturate(hit), step(0.001, audio_depth)),
                                 alienD, alarmD, faultUp);
-        c += FG_BONE * 0.60 * hudInk(dReg, 0.11);
-        c += FG_IRON * 1.05 * hudLine(alienD, line_width * 0.85);
-        c += FG_BLOOD * 0.85 * faultUp * hudInk(alarmD, 0.12);
+        // THREE INDEPENDENT ELEMENTS from one hudChatter call. The registers,
+        // the alien run and the fault line share their geometry but fault on
+        // separate clocks, so one can sag, over-strike or drop out while the
+        // other two hold. That separation is the whole point of the clause.
+        FgTubeEv eReg = fgTube(30u, tubeT, tubeA);
+        FgTubeEv eAli = fgTube(31u, tubeT, tubeA);
+        FgTubeEv eAlm = fgTube(32u, tubeT, tubeA);
+        c += FG_BONE * 0.60 * hudInk(dReg, 0.11) * eReg.gain * eReg.drop;
+        c += FG_IRON * 1.05 * hudLine(alienD, line_width * 0.85) * eAli.gain * eAli.drop;
+        // The fault line is gated through the scheduler too. SIGNOFF records this
+        // chatter as a fixed 5.9 s metronome with the words in a fixed order on
+        // eight looks; a hash-scheduled gate on top of it breaks that period
+        // without touching hudChatter, which other looks still share.
+        c += FG_BLOOD * 0.85 * faultUp * hudInk(alarmD, 0.12) * eAlm.gain * eAlm.drop;
     }
     // ------------------------------------------------- gothic furniture
     // Armoured frame with riveted corner blocks, hazard chevrons at the ends

@@ -40,13 +40,18 @@ void main(uint3 DTid : SV_DispatchThreadID)
     float2 off = float2(0.016, 0.008) * float2(res.y / res.x, 1.0) * 1.0;
     c += _Tex1.SampleLevel(LinearSampler, uv + off, 0).rgb * ghost;
 
-    // Slow uneven brightness, drifting. A screen lit perfectly evenly is one
-    // of the loudest tells that nothing was photographed.
-    // From the drift accumulator at whole turns, for the same reason the field
-    // uses it: read at a fraction of a turn, its wrap steps the flicker.
-    float ph = St[17].x * 6.2831853;
-    float n = sin(uv.x * 6.1 + ph) * 0.5 + sin(uv.x * 2.3 - 2.0 * ph + uv.y * 3.0) * 0.5;
-    c *= lerp(1.0, 0.82 + 0.18 * (0.5 + 0.5 * n), flicker / 0.13 * 0.6);
+    // THE WHOLE-FRAME BRIGHTNESS DRIFT WAS REMOVED HERE.
+    //
+    // It read:
+    //   c *= lerp(1.0, 0.82 + 0.18 * (0.5 + 0.5 * n), flicker / 0.13 * 0.6);
+    // a slow uneven brightness across the entire picture. It is closer to a
+    // CRT uniformity error than to a glitch, but it is still whole-frame, and
+    // the goal asks for flicker that affects individual elements and not the
+    // whole scene. Eight looks shared this identical line.
+    //
+    // `flicker` is not orphaned: it now feeds the per-element fault RATE in
+    // this look's draw pass, so the operator's live value still means how
+    // alive the panel looks.
 
 
     // --- the tube, after the phosphor and before the camera ----------------
