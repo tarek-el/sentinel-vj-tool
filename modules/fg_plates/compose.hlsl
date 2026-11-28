@@ -8,6 +8,7 @@
 // instrument.
 
 #include "../_shared/fg_chaos_post.hlsli"
+#include "../_shared/fg_tube.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t3);
@@ -34,6 +35,16 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // strokes slightly, which is what makes a panel read as glowing rather
     // than as white ink on black paper.
     c += (0.45 * g1 + 0.22 * g2) * glow;
+
+    // The tube, after the phosphor and before the camera. Same stage and
+    // same include as G25, so the two projections of one column are shown on
+    // the same monitor as well as made of the same bone.
+    float tubeA = saturate(tube);
+    if (tubeA > 0.0001) {
+        c += tubeA * chroma_trail
+             * fgTubeChromaTrail(_Tex0, LinearSampler, uv, res, chroma_px);
+        c = fgTubeSpot(c, g1, tubeA * spot, spot_power);
+    }
 
     OutputUAV[pix] = float4(max(c * output_gain, 0.0), 1.0);
 }

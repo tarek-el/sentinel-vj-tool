@@ -285,3 +285,48 @@ step render says the opposite, and it is the one with a control.
 **Any A/B on these looks goes through `docs/tube_step.py` or it is not
 evidence.**
 
+# Rollout status
+
+| Look | Tier 1 (per-element faults) | Tier 2 (tube in compose) |
+|---|---|---|
+| G25 spine | yes, proven | yes, measured |
+| G26 axial | yes, proven | yes |
+| G18 terrain, G19 signal, G20 flow, G17 orbital, G21 tracks, G22 starchart, G23 circuit, G24 artifact | **no** | yes |
+
+All ten are wired to `root.tube_amount`, so one fader takes the whole display
+stage out of the show.
+
+G26 was proven with the same step test rather than assumed to inherit:
+control drift 0, 18 of 100 frames carrying an event, widest 0.94 % of the
+width, nothing frame-wide - the same figures as G25.
+
+## The one thing still against the clause
+
+The eight shared-compose looks keep this line:
+
+```hlsl
+c *= lerp(1.0, 0.82 + 0.18 * (0.5 + 0.5 * n), flicker / 0.13 * 0.6);
+```
+
+It is a slowly drifting uneven brightness across the whole frame. On
+inspection it is closer to a CRT UNIFORMITY error than to a glitch - it
+varies with uv.x and uv.y rather than pulsing the panel evenly - but it is
+still whole-frame, and the clause asks for per-element.
+
+**It is left in place deliberately**, not overlooked: the operator has live
+`flicker` values on those looks, and deleting it the night before a set would
+remove liveness from eight looks without putting per-element faults in their
+place, which needs a bespoke edit to each draw pass. The one-line change is
+to feed `flicker` into each look's `tube` amount and delete the multiply, and
+it should happen as each look gets its Tier 1 pass.
+
+## Not yet done
+
+- Tier 1 for the eight. Each needs element ids in its own draw pass; the
+  pattern is in `fg_spine/draw.hlsl`.
+- Tier 3, phosphor persistence on HUD ink only, which needs a new persistent
+  buffer.
+- The 5.9 s chatter metronome, still unchecked.
+- A TUBE fader on the desk bound to `root.tube_amount` - a root parameter
+  cannot be reached from the desk mid-set otherwise.
+

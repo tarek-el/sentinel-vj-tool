@@ -2050,7 +2050,8 @@
       "enabled": true,
       "expressions": {
         "kick_count": "ref(\"fg_bands/control_outputs/kick_count\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G19_signal",
@@ -2066,6 +2067,8 @@
       "parameters": {
         "chaos": "0.131000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "comb_gain": "1.000000",
         "envelope": "0.450000",
         "flicker": "0.500000",
@@ -2084,9 +2087,12 @@
         "resolution_width": "5616",
         "scope_gain": "2.000000",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "time_span": "200.000000",
         "trace_gain": "1.008500",
-        "trace_width": "2.600000"
+        "trace_width": "2.600000",
+        "tube": "0.350000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -2190,7 +2196,8 @@
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
         "snare_count": "ref(\"fg_bands/control_outputs/snare_count\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G18_terrain",
@@ -2204,6 +2211,8 @@
         "audio_depth": "1.000000",
         "chaos": "0.065000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "flicker": "0.500000",
         "flight_speed": "0.000000",
         "fog": "2.000000",
@@ -2211,7 +2220,7 @@
         "glow": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.501000",
-        "kick": "0.150934",
+        "kick": "0.283482",
         "label_size": "29.091000",
         "line_width": "2.600000",
         "output_gain": "0.906000",
@@ -2223,9 +2232,12 @@
         "resolution_width": "5616",
         "ridge_gain": "1.100000",
         "scan_rate": "16.000000",
-        "snare_count": "58767.000000",
+        "snare_count": "63697.000000",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "terrain_scale": "3.185000",
+        "tube": "0.350000",
         "wave_speed": "1.061000"
       },
       "running": true,
@@ -2691,7 +2703,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G26_axial",
@@ -2723,6 +2736,9 @@
         "camera_yaw": "0.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
+        "dwell": "0.800000",
         "ghost": "0.220000",
         "gloss": "0.400000",
         "glow": "0.850000",
@@ -2730,7 +2746,7 @@
         "helix": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.019697",
+        "kick": "0.183238",
         "label_size": "15.000000",
         "line_width": "2.600000",
         "output_gain": "1.000000",
@@ -2749,7 +2765,10 @@
         "scan_travel": "0.900000",
         "scroll_rate": "0.142000",
         "speed_mul": "1.000000",
-        "spin_rate": "0.062000"
+        "spin_rate": "0.062000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
+        "tube": "0.350000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3097,8 +3116,8 @@
         "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "G29_focal",
-        "selected": "25",
+        "on_air": "G18_terrain",
+        "selected": "16",
         "transition": "0"
       },
       "running": true,
@@ -3205,7 +3224,7 @@
         "focus_travel": "0.400000",
         "haze": "0.780000",
         "hit": "1.000000",
-        "kick": "0.222455",
+        "kick": "0.021703",
         "motes": "0.900000",
         "output_gain": "1.000000",
         "pitch_near": "0.400000",
@@ -3224,7 +3243,8 @@
       "expressions": {
         "hat": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/hat\")",
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G20_flow",
@@ -3238,6 +3258,8 @@
         "audio_depth": "1.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "cyl_radius": "0.170000",
         "cylinder_x": "3.350000",
         "flicker": "0.130000",
@@ -3262,6 +3284,9 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
+        "tube": "0.350000",
         "vortex_decay": "0.470000",
         "wake_strength": "0.460000"
       },
@@ -3274,7 +3299,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G17_orbital",
@@ -3289,6 +3315,8 @@
         "audio_depth": "1.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "flicker": "0.130000",
         "ghost": "0.060000",
         "glitch": "0.497000",
@@ -3317,10 +3345,13 @@
         "ring_outer": "3.490000",
         "speed_mul": "1.000000",
         "spin": "2.600001",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "telemetry": "1.456000",
         "terminator": "1.000000",
         "tilt": "-13.949995",
-        "traj_gain": "1.335000"
+        "traj_gain": "1.335000",
+        "tube": "0.350000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3332,7 +3363,8 @@
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
         "kick_count": "ref(\"fg_bands/control_outputs/kick_count\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G21_tracks",
@@ -3346,6 +3378,8 @@
         "audio_depth": "1.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "detector_gain": "1.000000",
         "field": "1.000000",
         "flicker": "0.130000",
@@ -3354,8 +3388,8 @@
         "glow": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.222455",
-        "kick_count": "97712.000000",
+        "kick": "0.283482",
+        "kick_count": "100000.000000",
         "label_size": "14.000000",
         "line_width": "2.600000",
         "multiplicity": "44.000000",
@@ -3365,8 +3399,11 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "spread": "0.085000",
         "track_gain": "1.500000",
+        "tube": "0.350000",
         "vertex_x": "1.250000"
       },
       "running": true,
@@ -3378,7 +3415,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G22_starchart",
@@ -3393,6 +3431,8 @@
         "band_gain": "0.300000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "constellation_gain": "2.000000",
         "drift": "0.117000",
         "ecliptic_gain": "2.000000",
@@ -3412,8 +3452,11 @@
         "resolution_width": "5616",
         "slew_interval": "8.000000",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "star_density": "1.600000",
         "star_gain": "0.550000",
+        "tube": "0.350000",
         "twinkle": "0.350000"
       },
       "running": true,
@@ -3425,7 +3468,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G23_circuit",
@@ -3439,6 +3483,8 @@
         "audio_depth": "1.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "density": "0.642000",
         "flicker": "0.130000",
         "ghost": "0.060000",
@@ -3459,7 +3505,10 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "speed_mul": "1.000000",
-        "trace_gain": "0.740000"
+        "spot": "0.500000",
+        "spot_power": "1.600000",
+        "trace_gain": "0.740000",
+        "tube": "0.350000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3470,7 +3519,8 @@
       "enabled": true,
       "expressions": {
         "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
-        "speed_mul": "ref(\"root.master_speed\")"
+        "speed_mul": "ref(\"root.master_speed\")",
+        "tube": "ref(\"root.tube_amount\")"
       },
       "fitMode": 1,
       "id": "G24_artifact",
@@ -3484,6 +3534,8 @@
         "audio_depth": "1.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "core_gain": "1.000000",
         "edge_gain": "1.000000",
         "flicker": "0.130000",
@@ -3505,7 +3557,10 @@
         "solid_r": "0.450000",
         "solid_x": "6.500000",
         "speed_mul": "1.000000",
-        "spin": "4.000000"
+        "spin": "4.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
+        "tube": "0.350000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3549,6 +3604,8 @@
         "camera_yaw": "0.000000",
         "chaos": "0.000000",
         "chaos_audio": "0.000000",
+        "chroma_px": "4.000000",
+        "chroma_trail": "0.700000",
         "column_len": "9.000000",
         "dwell": "0.800000",
         "ghost": "0.550000",
@@ -3557,7 +3614,7 @@
         "grid_gain": "0.550000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.201896",
+        "kick": "0.072935",
         "label_size": "15.000000",
         "line_width": "2.600000",
         "nod": "4.000000",
@@ -3579,6 +3636,8 @@
         "scan_travel": "0.850000",
         "scan_width": "0.130000",
         "speed_mul": "1.000000",
+        "spot": "0.500000",
+        "spot_power": "1.600000",
         "sweep": "0.260000",
         "sweep_rate": "0.008800",
         "tube": "0.350000"
@@ -3727,7 +3786,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795866876978,
+  "saved_at_ms": 1795868774214,
   "sources": [],
   "version": 7
 }

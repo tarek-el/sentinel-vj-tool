@@ -6,6 +6,7 @@
 // image passed through a physical screen and a lens.
 
 #include "../_shared/fg_chaos_post.hlsli"
+#include "../_shared/fg_tube.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t3);
@@ -46,6 +47,24 @@ void main(uint3 DTid : SV_DispatchThreadID)
     float ph = St[1].x * 6.2831853;
     float n = sin(uv.x * 6.1 + ph) * 0.5 + sin(uv.x * 2.3 - 2.0 * ph + uv.y * 3.0) * 0.5;
     c *= lerp(1.0, 0.82 + 0.18 * (0.5 + 0.5 * n), flicker / 0.13 * 0.6);
+
+
+    // --- the tube, after the phosphor and before the camera ----------------
+    //
+    // Both terms are LOCAL BY CONSTRUCTION - one follows edges, the other
+    // follows light - so neither can breach the goal's "individual elements,
+    // not the whole scene" clause however hard it is driven. Research and
+    // sources: docs/ANALOG.md.
+    //
+    // This is a display stage, so it lives here and not in fg_post, which is
+    // a camera and serves all 26 looks including three that must not get it.
+    float tubeA = saturate(tube);
+    if (tubeA > 0.0001) {
+        c += tubeA * chroma_trail
+             * fgTubeChromaTrail(_Tex0, LinearSampler, uv, res, chroma_px);
+        c = fgTubeSpot(c, _Tex1.SampleLevel(LinearSampler, uv, 0).rgb,
+                       tubeA * spot, spot_power);
+    }
 
     OutputUAV[pix] = float4(max(c * output_gain, 0.0), 1.0);
 }
