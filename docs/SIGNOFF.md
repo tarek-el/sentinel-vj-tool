@@ -22,6 +22,28 @@ What that goal did NOT replace, and still stands:
   or statistics that match a still, do not earn a yes.
 - **An intuitive desk** whose faders and knobs can be MIDI-mapped.
 
+### Added 2026-11-28, second clause
+
+> Furthermore use more post processing effects and tricks to make these HUDs
+> feel analoge. Do a deep research here with the advisor. CRT, analgue,
+> subtle glitches and flickers that only affect individual elements, not the
+> whole scene etc.
+
+Two things in that are load-bearing and easy to get wrong:
+
+- **A CRT is a DISPLAY, and `fg_post` is a CAMERA.** The existing chain is
+  lens -> sensor -> encode: dispersion, falloff, highlight shoulder, grain,
+  gamma. Those are the artefacts of photographing something. Scanlines,
+  phosphor persistence, interlace, composite chroma bleed and high-voltage
+  sag are artefacts of DISPLAYING something, and they happen upstream of a
+  camera, not downstream. Stacking them in the wrong order is the single
+  thing that makes this effect read as a filter preset.
+- **"Only individual elements, not the whole scene" is an ARCHITECTURAL
+  requirement.** A post pass cannot know what an element is; it sees pixels.
+  Per-element flicker has to be applied where the elements are drawn, or an
+  element id has to be carried to post in a buffer. The existing `chaos` and
+  `hudTear` are whole-frame by construction and cannot satisfy this clause.
+
 Scope is **every wired look** - 21 at the time the goal was set, plus the five
 being added for the 2026-11-29 techno set.
 
