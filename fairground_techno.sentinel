@@ -150,11 +150,31 @@
         "endPinId": 175,
         "id": 57,
         "startPinId": 178
+      },
+      {
+        "endPinId": 179,
+        "id": 59,
+        "startPinId": 182
+      },
+      {
+        "endPinId": 183,
+        "id": 60,
+        "startPinId": 186
+      },
+      {
+        "endPinId": 187,
+        "id": 61,
+        "startPinId": 190
+      },
+      {
+        "endPinId": 191,
+        "id": 62,
+        "startPinId": 194
       }
     ],
-    "nextLinkId": 58,
-    "nextNodeId": 38,
-    "nextPinId": 181,
+    "nextLinkId": 63,
+    "nextNodeId": 42,
+    "nextPinId": 197,
     "nodes": [
       {
         "displayName": "L07_slit",
@@ -735,6 +755,46 @@
         "entityId": "G25_spine",
         "id": 37,
         "posX": -150.0,
+        "posY": 2431.236572265625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G26_axial",
+        "entityId": "G26_axial",
+        "id": 38,
+        "posX": 100.0,
+        "posY": 2431.236572265625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G27_schlieren",
+        "entityId": "G27_schlieren",
+        "id": 39,
+        "posX": 350.0,
+        "posY": 2431.236572265625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G28_arc",
+        "entityId": "G28_arc",
+        "id": 40,
+        "posX": 600.0,
+        "posY": 2431.236572265625,
+        "positionSet": true,
+        "previewVisible": true,
+        "type": 1
+      },
+      {
+        "displayName": "G29_focal",
+        "entityId": "G29_focal",
+        "id": 41,
+        "posX": 850.0,
         "posY": 2431.236572265625,
         "positionSet": true,
         "previewVisible": true,
@@ -1559,6 +1619,70 @@
         "type": 12
       },
       {
+        "id": 183,
+        "kind": 0,
+        "name": "Input 23",
+        "nodeId": 22,
+        "slotIndex": 23,
+        "type": 0
+      },
+      {
+        "id": 184,
+        "kind": 0,
+        "name": "Input 23",
+        "nodeId": 22,
+        "slotIndex": 23,
+        "type": 12
+      },
+      {
+        "id": 187,
+        "kind": 0,
+        "name": "Input 24",
+        "nodeId": 22,
+        "slotIndex": 24,
+        "type": 0
+      },
+      {
+        "id": 188,
+        "kind": 0,
+        "name": "Input 24",
+        "nodeId": 22,
+        "slotIndex": 24,
+        "type": 12
+      },
+      {
+        "id": 191,
+        "kind": 0,
+        "name": "Input 25",
+        "nodeId": 22,
+        "slotIndex": 25,
+        "type": 0
+      },
+      {
+        "id": 192,
+        "kind": 0,
+        "name": "Input 25",
+        "nodeId": 22,
+        "slotIndex": 25,
+        "type": 12
+      },
+      {
+        "id": 195,
+        "kind": 0,
+        "name": "Input 26",
+        "nodeId": 22,
+        "slotIndex": 26,
+        "type": 0
+      },
+      {
+        "id": 196,
+        "kind": 0,
+        "name": "Input 26",
+        "nodeId": 22,
+        "slotIndex": 26,
+        "type": 12
+      },
+      {
         "id": 104,
         "kind": 1,
         "name": "Out",
@@ -1701,6 +1825,38 @@
         "nodeId": 37,
         "slotIndex": 0,
         "type": 0
+      },
+      {
+        "id": 182,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 38,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 186,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 39,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 190,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 40,
+        "slotIndex": 0,
+        "type": 0
+      },
+      {
+        "id": 194,
+        "kind": 1,
+        "name": "Out",
+        "nodeId": 41,
+        "slotIndex": 0,
+        "type": 0
       }
     ]
   },
@@ -1735,7 +1891,7 @@
     {
       "created": "2026-11-28T02:08:16",
       "id": "72615db5-ea9a-124f-7c2c81af5fb2",
-      "modified": "2026-11-28T02:08:16",
+      "modified": "2026-11-28T09:59:38",
       "name": "Frame: composed wall",
       "operatorMode": "normal",
       "parameters": [
@@ -1753,7 +1909,7 @@
         },
         {
           "name": "camera_pos_z",
-          "value": "-4.07"
+          "value": "-2.2"
         },
         {
           "name": "camera_yaw",
@@ -1777,6 +1933,53 @@
         }
       ],
       "pipelineType": "module:fg_spine",
+      "scope": "project"
+    },
+    {
+      "created": "2026-11-28T10:11:53",
+      "id": "9d33c9ed-72b5-801e-14e576cc90db",
+      "modified": "2026-11-28T10:11:53",
+      "name": "Frame: composed wall",
+      "operatorMode": "normal",
+      "parameters": [
+        {
+          "name": "camera_mode",
+          "value": "0"
+        },
+        {
+          "name": "camera_pos_x",
+          "value": "0.000000"
+        },
+        {
+          "name": "camera_pos_y",
+          "value": "0.000000"
+        },
+        {
+          "name": "camera_pos_z",
+          "value": "-3.1"
+        },
+        {
+          "name": "camera_yaw",
+          "value": "0.000000"
+        },
+        {
+          "name": "camera_pitch",
+          "value": "0.000000"
+        },
+        {
+          "name": "camera_fov",
+          "value": "14.000000"
+        },
+        {
+          "name": "camera_near",
+          "value": "0.1"
+        },
+        {
+          "name": "camera_far",
+          "value": "100.000000"
+        }
+      ],
+      "pipelineType": "module:fg_plates",
       "scope": "project"
     }
   ],
@@ -2008,7 +2211,7 @@
         "glow": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.501000",
-        "kick": "0.112836",
+        "kick": "0.201896",
         "label_size": "29.091000",
         "line_width": "2.600000",
         "output_gain": "0.906000",
@@ -2020,7 +2223,7 @@
         "resolution_width": "5616",
         "ridge_gain": "1.100000",
         "scan_rate": "16.000000",
-        "snare_count": "7816.000000",
+        "snare_count": "53094.000000",
         "speed_mul": "1.000000",
         "terrain_scale": "3.185000",
         "wave_speed": "1.061000"
@@ -2484,6 +2687,72 @@
       "type": "module"
     },
     {
+      "displayName": "G26_axial",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G26_axial",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G26_axial",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "bone_gain": "0.720000",
+        "breathe": "0.800000",
+        "breathe_rate": "0.071000",
+        "camera_distance": "5.000000",
+        "camera_far": "100.000000",
+        "camera_fov": "14.000000",
+        "camera_look_sensitivity": "6.000000",
+        "camera_mode": "0",
+        "camera_move_speed": "3.000000",
+        "camera_near": "0.100000",
+        "camera_pitch": "0.000000",
+        "camera_pos_x": "0.000000",
+        "camera_pos_y": "0.000000",
+        "camera_pos_z": "-3.100000",
+        "camera_target_x": "0.000000",
+        "camera_target_y": "1.000000",
+        "camera_target_z": "0.000000",
+        "camera_yaw": "0.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "ghost": "0.220000",
+        "glow": "0.850000",
+        "grid_gain": "0.550000",
+        "helix": "1.000000",
+        "hit": "0.000000",
+        "hud_gain": "1.000000",
+        "kick": "0.211927",
+        "label_size": "15.000000",
+        "line_width": "2.600000",
+        "output_gain": "1.000000",
+        "pitch": "0.740000",
+        "plate_thick": "0.055000",
+        "project_dir": "modules/fg_plates",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "rib_sweep": "0.920000",
+        "rim": "0.620000",
+        "scan_dwell": "2.200000",
+        "scan_gain": "1.300000",
+        "scan_jump": "0.600000",
+        "scan_travel": "0.900000",
+        "scroll_rate": "0.142000",
+        "speed_mul": "1.000000",
+        "spin_rate": "0.062000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
       "displayName": "L04_topo",
       "enabled": true,
       "expressions": {
@@ -2809,6 +3078,10 @@
         "G23_circuit",
         "G24_artifact",
         "G25_spine",
+        "G26_axial",
+        "G27_schlieren",
+        "G28_arc",
+        "G29_focal",
         ""
       ],
       "operator_mode": "normal",
@@ -2818,7 +3091,7 @@
       "panelOpen": false,
       "parameters": {
         "fade_time": "1.200000",
-        "inputs": "23",
+        "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
         "on_air": "G18_terrain",
@@ -2878,9 +3151,9 @@
         "facet_sharp": "4.000000",
         "focus_row": "0.530000",
         "glitter": "0.500000",
-        "hat": "0.615790",
+        "hat": "0.018765",
         "hit": "0.000000",
-        "kick": "0.112836",
+        "kick": "0.201896",
         "output_gain": "1.000000",
         "palette": "0.000000",
         "project_dir": "modules/fg_water",
@@ -2890,12 +3163,53 @@
         "ripple_scale": "7.000000",
         "ripple_speed": "0.550000",
         "sheen": "2.100000",
-        "snare": "0.076559",
+        "snare": "0.000001",
         "speed_mul": "1.000000",
         "throw_mul": "1.000000",
         "tube_count": "10.000000",
         "tube_gain": "0.950000",
         "tube_width": "0.085000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G29_focal",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G29_focal",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G29_focal",
+      "panelOpen": false,
+      "parameters": {
+        "aperture": "0.170000",
+        "audio_depth": "1.000000",
+        "bloom": "0.750000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "drift": "0.115000",
+        "filament_width": "2.600000",
+        "focus_centre": "0.460000",
+        "focus_rate": "0.013700",
+        "focus_travel": "0.400000",
+        "haze": "0.780000",
+        "hit": "0.000000",
+        "kick": "0.952672",
+        "motes": "0.900000",
+        "output_gain": "1.000000",
+        "pitch_near": "0.400000",
+        "project_dir": "modules/fg_focal",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "speed_mul": "1.000000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -2927,10 +3241,10 @@
         "flow_speed": "0.568000",
         "ghost": "0.060000",
         "glow": "0.877000",
-        "hat": "0.615790",
+        "hat": "0.018765",
         "hit": "0.000000",
         "hud_gain": "1.216000",
-        "kick": "0.112836",
+        "kick": "0.201896",
         "label_size": "27.336000",
         "line_density": "32.000000",
         "line_dim": "0.050000",
@@ -3037,8 +3351,8 @@
         "glow": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.112836",
-        "kick_count": "12477.000000",
+        "kick": "0.201896",
+        "kick_count": "84921.000000",
         "label_size": "14.000000",
         "line_width": "2.600000",
         "multiplicity": "44.000000",
@@ -3085,7 +3399,7 @@
         "grid_gain": "1.564000",
         "hit": "0.000000",
         "hud_gain": "2.000000",
-        "kick": "0.029031",
+        "kick": "0.040762",
         "label_size": "39.124001",
         "line_width": "2.600000",
         "min_radius": "1.600000",
@@ -3129,7 +3443,7 @@
         "hat": "0.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.040762",
+        "kick": "0.678495",
         "label_size": "38.407001",
         "lane_count": "39.000000",
         "line_width": "2.600000",
@@ -3175,7 +3489,7 @@
         "hit": "0.000000",
         "hud_gain": "1.000000",
         "inner_gain": "2.000000",
-        "kick": "0.076559",
+        "kick": "0.107496",
         "label_size": "14.000000",
         "line_width": "2.600000",
         "ortho_gain": "1.000000",
@@ -3197,7 +3511,10 @@
     {
       "displayName": "G25_spine",
       "enabled": true,
-      "expressions": null,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
       "fitMode": 1,
       "id": "G25_spine",
       "inputSlotSourceIds": [],
@@ -3209,7 +3526,7 @@
       "parameters": {
         "audio_depth": "1.000000",
         "bone_gain": "1.000000",
-        "breathe": "0.420000",
+        "breathe": "0.750000",
         "breathe_rate": "0.077000",
         "camera_distance": "5.000000",
         "camera_far": "100.000000",
@@ -3221,7 +3538,7 @@
         "camera_pitch": "0.000000",
         "camera_pos_x": "0.000000",
         "camera_pos_y": "0.000000",
-        "camera_pos_z": "-4.070000",
+        "camera_pos_z": "-2.200000",
         "camera_target_x": "0.000000",
         "camera_target_y": "1.000000",
         "camera_target_z": "0.000000",
@@ -3234,9 +3551,11 @@
         "grid_gain": "0.550000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.000000",
+        "kick": "0.460355",
         "label_size": "15.000000",
         "line_width": "2.600000",
+        "nod": "4.000000",
+        "nod_rate": "0.010300",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_spine",
         "resolution_height": "432",
@@ -3244,12 +3563,105 @@
         "rib_sweep": "0.850000",
         "rim": "0.950000",
         "roll": "0.000000",
+        "roll_rate": "0.085000",
         "scan_dwell": "1.900000",
         "scan_gain": "1.250000",
         "scan_jump": "0.550000",
+        "scan_span": "0.780000",
         "scan_travel": "0.850000",
         "scan_width": "0.130000",
-        "speed_mul": "1.000000"
+        "speed_mul": "1.000000",
+        "sweep": "0.260000",
+        "sweep_rate": "0.008800"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G27_schlieren",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G27_schlieren",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G27_schlieren",
+      "panelOpen": false,
+      "parameters": {
+        "audio_depth": "1.000000",
+        "bodies": "5.000000",
+        "body_seed": "0.850000",
+        "body_size": "0.105000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "dissipation": "0.330000",
+        "flow_speed": "1.450000",
+        "grain": "0.550000",
+        "halation": "0.700000",
+        "hit": "0.000000",
+        "inject": "1.000000",
+        "kick": "0.051945",
+        "knife": "0.470000",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_schlieren",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "shedding": "0.850000",
+        "shock": "0.540000",
+        "speed_mul": "1.000000",
+        "turb_rate": "0.210000",
+        "turb_scale": "2.300000",
+        "turbulence": "0.620000",
+        "vignette": "0.380000"
+      },
+      "running": true,
+      "secondaryInputFilePaths": null,
+      "type": "module"
+    },
+    {
+      "displayName": "G28_arc",
+      "enabled": true,
+      "expressions": {
+        "kick": "ref(\"root.audio_enable\") * ref(\"root.audio_depth\") * ref(\"fg_bands/control_outputs/kick\")",
+        "speed_mul": "ref(\"root.master_speed\")"
+      },
+      "fitMode": 1,
+      "id": "G28_arc",
+      "inputSlotSourceIds": [],
+      "operator_mode": "normal",
+      "outputFitMode": 1,
+      "outputSinkId": "",
+      "panelAnchorId": "G28_arc",
+      "panelOpen": false,
+      "parameters": {
+        "afterglow": "0.850000",
+        "audio_depth": "1.000000",
+        "bank_rate": "0.210000",
+        "branches": "2.000000",
+        "chaos": "0.000000",
+        "chaos_audio": "0.000000",
+        "core_width": "2.200000",
+        "corona": "0.800000",
+        "electrode_heat": "0.900000",
+        "glow": "0.900000",
+        "glow_tight": "1.000000",
+        "hit": "0.000000",
+        "kick": "0.118442",
+        "output_gain": "1.000000",
+        "project_dir": "modules/fg_arc",
+        "resolution_height": "432",
+        "resolution_width": "5616",
+        "speed_mul": "1.000000",
+        "streamers": "1.000000",
+        "strike_rate": "1.250000",
+        "trail_decay": "3.400000",
+        "wander": "1.000000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3298,7 +3710,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795828125330,
+  "saved_at_ms": 1795861058402,
   "sources": [],
   "version": 7
 }

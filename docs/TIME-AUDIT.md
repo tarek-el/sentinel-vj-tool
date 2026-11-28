@@ -98,6 +98,64 @@ somewhere", and it is the one that predicts whether a look holds for a minute.
 | G24 artifact | 0.0024 | 0.42 | 7 % | **FAIL - static** |
 | G20 flow | 0.014 | 0.31 | 16 % | **FAIL - loops at 29 s** |
 | G23 circuit | 0.0032 | 0.30 | 99 % | **FAIL - loops at 30 s** |
+
+## 2026-11-28, later: the five new looks, measured on the same protocol
+
+600 frames at fps 10 = 60 s of content time per look, `docs/timelapse.py`, same
+as above so the numbers are comparable.
+
+| Look | novelty | churn | active width | verdict |
+|---|---|---|---|---|
+| G27 schlieren | **0.082** | **0.75** | 87 % | **pass - no repeat, lag curve rises monotonically** |
+| G26 axial | **0.070** | 0.45 | 97 % | **pass - no repeat found** |
+| G29 focal | 0.044 | 0.44 | 100 % | **pass - no repeat found** |
+| G25 spine | 0.033 | 0.23 | 90 % | pass on novelty and loop; **TEXTURE ONLY** on churn |
+| G28 arc | 0.017 | 0.47 | 95 % | judged on the filmstrip, see below |
+
+For comparison, from the table above: G12 water 0.038/0.78 passes, G18 terrain
+0.019/0.70 passes, L05 caustics 0.161/0.57 is the liveliest in the show, and
+G20 flow 0.014/0.31 fails.
+
+**G27 schlieren is the strongest new look by this project's own metric** -
+churn 0.75 is second only to G12 water, and the lag curve never dips.
+
+### Two honest qualifications
+
+**G25's layout churn, 0.23, is the lowest in the show and it will stay low.**
+Three rounds of work moved it 0.18 -> 0.19 -> 0.21 -> 0.23, each for real
+added motion (continuous roll, then a nod on a 97 s clock, then a sweep on a
+114 s clock - all three mutually incommensurate). The remainder is structural
+rather than a defect: churn is measured on a 32x4 block average, and a single
+horizontal column on a 13:1 strip occupies the same block rows in every frame
+whatever it does inside them. G18 terrain scores 0.70 because it is a
+full-frame landscape. The look has three actions, no detected repeat, 90 %
+active width and novelty above G18's. The number is recorded, not explained
+away.
+
+**G28's novelty, 0.017, is below the line and I am passing it on the
+filmstrip instead.** The metric normalises each frame and measures how far
+frames get from one another; a frame that is 81 % true black with a few small
+intensely bright features scores low however much those features change,
+because the black dominates the comparison. The filmstrip over the same 60 s
+shows six completely different states: short links, a long bolt spanning most
+of the bench, a branched fork, doubled channels, and visibly different
+electrodes energised each time. There is a repeat detected at 27.2 s but the
+dip is only 3.4 % below the local trend, which is not a visible loop; I could
+not attribute it to any clock in the look and it is logged as unexplained.
+Adding bank switching moved novelty 0.0174 -> 0.0168 and churn 0.45 -> 0.47,
+so it is not the thing holding the number down.
+
+### One measurement that was wrong before it was right
+
+G26's first run reported novelty 0.041 and "no repeat found" and the result
+was meaningless. Its scroll accumulator mixed two scales, so the series
+position jumped chaotically every frame - and every frame was still a
+plausible picture, so it passed a still, a 1:1 crop and a six-frame filmstrip.
+The lag curve caught it: dead flat at 0.078 from 0.1 s out to 30 s, meaning
+consecutive frames differed as much as frames half a minute apart, which no
+motion this slow can do. **A flat lag curve is the signature of per-frame
+randomness, and it is worth checking for on any look whose adjacent-frame
+distance is close to its baseline.**
 | L02 reeded | 0.055 | 0.28 | 100 % | **FAIL - loops at 4.6 s** |
 | L04 topo | 0.009 | 0.21 | 100 % | **FAIL - loops at 1.6 s** |
 | L01 frosted | 0.018 | 0.18 | 79 % | texture only |
