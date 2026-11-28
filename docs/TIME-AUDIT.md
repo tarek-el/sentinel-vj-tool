@@ -272,3 +272,47 @@ well. It counts columns above three times the tenth percentile, and on a
 distribution this flat the threshold lands near the median, so the percentage
 says more about the threshold than about the look. The PROFILE above is the
 evidence; the single number is not.
+
+---
+
+# CORRECTION: G28's "27 s repeat" was never real, and I said it was explained
+
+Earlier in this file and in commit c70a745 the arc bench is recorded with an
+unexplained repeat near 27 s. A later commit then claimed the cause was found
+- a single frac-wrapped phase feeding two sines in the corona - and that it
+was "explained and gone". **Both halves of that were wrong.**
+
+The corona defect was real and worth fixing (one wrapped phase driving
+`sin(ph)` and `sin(ph*0.61)` makes the second jump 0.61 of a turn at every
+wrap). But it was not the cause, and after fixing it the detector still
+reported a repeat.
+
+What the three runs actually reported:
+
+| run | reported lag | ratio |
+|---|---|---|
+| G28_arc | 27.0 s | 0.946 |
+| G28_arc_v2 | 27.2 s | 0.966 |
+| G28_fixed (after the corona fix) | 28.5 s | 0.946 |
+
+**A real period does not wander.** Reading the lag curve directly settles it:
+
+```
+  5.0s 0.03100   15.0s 0.02989   26.0s 0.03187   28.0s 0.02987
+ 10.0s 0.03041   20.0s 0.03123   27.0s 0.03357   29.0s 0.03344
+```
+
+The curve is FLAT from about 5 s onward, wobbling 0.0299 to 0.0336. The
+"dip" at 28.5 s is 0.02987; the wobble at 15 s is 0.02989. They are the same
+number.
+
+**This is a property of the metric, not of the look.** A stochastic look
+plateaus - past a few seconds any two frames are equally unrelated - and the
+local-minimum detector will then always report *something*, because there is
+always a lowest point in noise. A 5 % dip on a plateau is the noise floor.
+
+**Rule for reading this file:** a reported repeat is only believable if (a)
+the dip is deep, and (b) the lag is STABLE across runs. G20 at 29 s and G23
+at 30 s in the original table should be re-checked against both tests before
+anyone acts on them.
+
