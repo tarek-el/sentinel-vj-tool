@@ -35,11 +35,13 @@ which is nothing - but it is event-driven and no kicks are arriving. Driven
 with a synthetic 150 BPM kick train it measures novelty 0.025, churn 0.42,
 41 % active, which is healthy. It will come alive the moment the feed does.
 
-**L09 behind is near-static BY DESIGN.** Motion 0.0002, and its Drift sits
-at its design default of 0.18 - nothing has drifted to zero, the look is
-just slow. Soft warm core, long tail, cold companion. Use it as a breather
-between energetic looks, not as a feature. Raise Drift if you want it to
-move.
+**L09 behind - FIXED before doors.** The sweep caught it at motion 0.0002,
+indistinguishable from a still, with its Drift sitting at the design
+default of 0.18 - so nothing had drifted, the look was simply authored too
+slow. Measured at Drift 0.75 it moves 0.00136, six times as much, with the
+frame mean unchanged at 0.062: the lamps move and the look keeps its
+character. Baked as the new default. It is still a slow atmospheric piece
+and is meant to be - a breather between energetic looks.
 
 ## Audio
 

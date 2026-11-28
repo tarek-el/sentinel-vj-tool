@@ -2321,7 +2321,7 @@
         "dark_amount": "0.920000",
         "dark_end": "0.220000",
         "dispersion": "0.220000",
-        "drift_speed": "0.180000",
+        "drift_speed": "0.750000",
         "frost_amount": "0.004500",
         "frost_aniso": "0.160000",
         "frost_scale": "210.000000",
@@ -3120,8 +3120,8 @@
         "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L10_eclipse",
-        "selected": "0",
+        "on_air": "L05_caustics",
+        "selected": "6",
         "transition": "0"
       },
       "running": true,
@@ -3791,7 +3791,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795877909110,
+  "saved_at_ms": 1795878177293,
   "sources": [],
   "version": 7
 }
