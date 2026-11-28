@@ -9,6 +9,7 @@
 // against real geometry.
 
 #include "../_shared/fg_spine.hlsli"
+#include "../_shared/fg_lacquer.hlsli"
 
 RWTexture2D<float4>      OutputUAV : register(u0);
 StructuredBuffer<float4> Rec : register(t0);
@@ -188,36 +189,35 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // surface so the bump never tips the normal through the surface.
         // Perturbing the NORMAL rather than the colour is the whole point: a
         // colour-only grain is sensor noise, a perturbed normal is a surface.
-        {
-            const float he = 0.0014;
-            float b0 = fgBoneRelief(p);
-            float3 gr = float3(fgBoneRelief(p + float3(he, 0, 0)) - b0,
-                               fgBoneRelief(p + float3(0, he, 0)) - b0,
-                               fgBoneRelief(p + float3(0, 0, he)) - b0) / he;
-            gr -= dot(gr, n) * n;                    // tangential component
-            n = normalize(n - gr * 0.0016);
-        }
+        // Ridged relief, from the shared material include. Crests rather
+        // than bumps: a highlight crossing a rounded bump just widens, which
+        // is why the first lacquer pass still read as polished pills.
+        n = fgLacquerNormal(n, p, relief_scale, relief * 0.010);
 
-        float ndv  = saturate(dot(n, -rd));
-        // 4.2, not 2.6. At 2.6 the rim is a broad wash that covers most of a
-        // small bone and reads as a glowing bubble; the edge has to be a thin
-        // bright line with the body falling away dark behind it, which is how
-        // a hard object photographs against a black ground. Past about 5 it
-        // becomes a drawn outline instead of a light.
-        float rimT = pow(1.0 - ndv, 4.2);
+        float ndv = saturate(dot(n, -rd));
 
-        // Keyed low on purpose. The house rules for this wall are a dark
-        // frame with moving highlights and black that stays black; a lit
-        // surface at anything like full value fills a 26 m strip with a
-        // bright slab and the references sit near 0.02-0.06 mean.
-        float key = 0.22 + 0.78 * saturate(dot(n, normalize(float3(-0.4, 0.8, 0.45))));
-        // Porosity in the diffuse term as well as in the normal: cortical
-        // bone is not one value, and a flat key over a perturbed normal still
-        // reads as painted plastic.
+        // WET BLACK LACQUER, shared with G26 through fg_lacquer.hlsli.
+        //
+        // This replaced a pale matte bone lit by a broad diffuse key. The
+        // reference's column is black on black and is drawn entirely by tight
+        // specular running along its contours; the note at the head of the
+        // include sets out why every term of the old material was the wrong
+        // way round for that.
+        //
+        // `bone_gain` now scales the HIGHLIGHT rather than a diffuse term,
+        // which is the right meaning for it here: it is this look's exposure.
+        // `rim` scales the Fresnel edge, which is still an edge light and so
+        // keeps its name honestly.
+        //
+        // Porosity still modulates, but it modulates the AMBIENT floor,
+        // because there is no diffuse key left for it to modulate. The house
+        // rule it used to serve is unchanged and is now structural rather
+        // than tuned: with an ambient of 0.03 the frame cannot help but keep
+        // its blacks.
         float pore = fgBoneRelief(p * 1.7);
-        key *= 0.80 + 0.40 * pore;
-        col = BONE * key * 0.30 * bone_gain;
-        col += BONE * rimT * rim * 1.20;
+        float amb  = 0.030 * (0.75 + 0.50 * pore);
+
+        col = fgLacquer(n, -rd, BONE, gloss, 1.15 * bone_gain, 0.55 * rim, amb);
 
         // The scanned slice: this is the ONE place hue is spent, because it
         // carries information nothing else in the frame carries - which

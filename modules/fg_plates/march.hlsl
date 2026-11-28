@@ -12,6 +12,7 @@
 // Linear depth is published in alpha so the annotation layer can depth-test.
 
 #include "../_shared/fg_spine.hlsli"
+#include "../_shared/fg_lacquer.hlsli"
 
 RWTexture2D<float4>      OutputUAV : register(u0);
 StructuredBuffer<float4> Rec : register(t0);
@@ -183,33 +184,22 @@ void main(uint3 DTid : SV_DispatchThreadID)
         float3 p = ro + rd * hitT;
         float3 n = calcNormal(p, pitchW, scroll, spin, twist, thick);
 
-        {
-            const float he = 0.0014;
-            float b0 = fgBoneRelief(p);
-            float3 gr = float3(fgBoneRelief(p + float3(he, 0, 0)) - b0,
-                               fgBoneRelief(p + float3(0, he, 0)) - b0,
-                               fgBoneRelief(p + float3(0, 0, he)) - b0) / he;
-            gr -= dot(gr, n) * n;
-            n = normalize(n - gr * 0.0016);
-        }
+        // Ridged relief, from the shared material include. Crests rather
+        // than bumps: a highlight crossing a rounded bump just widens, which
+        // is why the first lacquer pass still read as polished pills.
+        n = fgLacquerNormal(n, p, relief_scale, relief * 0.010);
 
-        float ndv  = saturate(dot(n, -rd));
-        float rimT = pow(1.0 - ndv, 4.2);
+        float ndv = saturate(dot(n, -rd));
 
-        // Monochrome by intent: the reference is dark, monochromatic and
-        // brutalist, and the form comes from the edge rather than from hue.
-        // Keyed low on purpose - the house rules for this wall are a dark
-        // frame with moving highlights and black that stays black.
-        float key = 0.22 + 0.78 * saturate(dot(n, normalize(float3(-0.35, 0.80, -0.48))));
+        // WET BLACK LACQUER, the same material G25 uses, from the same
+        // include. The two looks are projections of one column and they have
+        // to be made of the same substance; keeping the material in
+        // _shared/fg_lacquer.hlsli is the only way that stays true after
+        // either one is tuned.
         float pore = fgBoneRelief(p * 1.7);
-        key *= 0.80 + 0.40 * pore;
+        float amb  = 0.030 * (0.75 + 0.50 * pore);
 
-        col  = BONE * key * 0.30 * bone_gain;
-        // 0.95, not G25's 1.20. These are thin slabs seen at every angle
-        // across a 115-degree field, so a plate near the frame edge is almost
-        // entirely grazing and the rim covers the whole of it. The same gain
-        // that gives a fat bone an edge turns a slab into a lamp.
-        col += BONE * rimT * rim * 0.95;
+        col = fgLacquer(n, -rd, BONE, gloss, 1.15 * bone_gain, 0.55 * rim, amb);
 
         // The read plate: the ONE place hue is spent, because it carries what
         // nothing else in the frame carries - which vertebra is being read.
