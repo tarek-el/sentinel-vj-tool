@@ -485,10 +485,33 @@ function script.render(node, ui)
     ui.meter_bound("m_hat", "/sentinel/pipelines/fg_bands/control_outputs/hat",
                    0.0, 1.0, "vertical", 26, 56, "link")
     ui.same_line()
-    -- A manual kick, for testing reactivity with no music playing.
-    local tp = ui.pad("test_kick", "TEST", "momentary", "empty", "warn", nil, nil, 70, 56)
-    if tp and onAir then
-        sentinel.set("/sentinel/pipelines/" .. onAir.node .. "/parameters/hit", 1.0)
+    -- TEST AUDIO. A TOGGLE, and it plays the reference track.
+    --
+    -- This was a momentary pad writing `hit` on the on-air look, and it did
+    -- not do what its label implied. `hit` is a one-frame flash in a single
+    -- look - it proves nothing about whether audio is reaching the show, it
+    -- dies the instant you let go, and on a look with no `hit` parameter it
+    -- did nothing at all. What the operator needs when the wall looks dead
+    -- is a way to put REAL audio through the whole chain and watch the
+    -- meters, hands-free, while they look at the wall rather than the desk.
+    --
+    -- So it switches `show_audio` between the live endpoint and the bundled
+    -- reference WAV, and it latches. On means the file is playing and every
+    -- look is reacting to it; off returns to whatever device was selected,
+    -- which is remembered by show_audio itself rather than by this script.
+    local srcMode = sentinel.get("/sentinel/pipelines/show_audio/parameters/source_mode") or 0
+    local testOn  = srcMode > 0.5
+    local tp = ui.pad("test_audio", testOn and "TEST ON" or "TEST",
+                      "toggle", testOn and "active" or "empty",
+                      testOn and "go" or "warn", nil, nil, 70, 56)
+    if tp then
+        sentinel.set("/sentinel/pipelines/show_audio/parameters/source_mode",
+                     testOn and 0 or 1)
+        if not testOn then
+            -- Opening the gate too: leaving TEST on with the master shut is
+            -- a dead wall and a confusing one, because the file IS playing.
+            sentinel.set("/sentinel/pipelines/root/parameters/audio_enable", 1)
+        end
     end
     if sw.progress and sw.progress < 1.0 then
         ui.same_line()
