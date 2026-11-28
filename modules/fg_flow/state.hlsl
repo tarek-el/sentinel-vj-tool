@@ -106,7 +106,23 @@ void main(uint3 id : SV_DispatchThreadID)
         // Alternating sign above and below the wake axis: that alternation IS
         // the von Karman street, and it is why the wake snakes rather than
         // spreading.
-        float sgn  = (fmod(g.z, 2.0) < 0.5) ? 1.0 : -1.0;
+        // THE ALTERNATION IS PERTURBED, and this is the 1.0 s loop's root.
+        //
+        // A strict +,-,+,- sequence makes the wake pattern repeat every TWO
+        // sheds. At one shed per beat and 120 BPM that is exactly 1.0 s, and
+        // the lag curve showed it as a dip to 31% of its shoulder - the
+        // deepest periodicity in the show. Varying the convection speed and
+        // the birth point only softened it to 39%, because the SIGN was
+        // still a two-element cycle.
+        //
+        // A real street perturbed by upstream turbulence does occasionally
+        // shed two of the same sign in a row and then recover. Here that
+        // happens on about one shed in seven, chosen by a hash of the shed
+        // index, so the sign sequence has no period at all while the street
+        // still reads as an alternating wake.
+        float flip = frac(sin(g.z * 45.233 + 9.1) * 13758.1234);
+        float par  = fmod(g.z, 2.0) < 0.5 ? 1.0 : -1.0;
+        float sgn  = (flip < 0.14) ? -par : par;
         float seed = frac(sin(g.z * 12.9898) * 43758.5453);
 
         // The separation point wanders, so births are not evenly spaced.

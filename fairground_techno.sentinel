@@ -2220,10 +2220,10 @@
         "glow": "2.000000",
         "hit": "1.000000",
         "hud_gain": "0.501000",
-        "kick": "0.678495",
+        "kick": "0.158433",
         "label_size": "29.091000",
         "line_width": "2.600000",
-        "output_gain": "0.906000",
+        "output_gain": "1.769000",
         "peak_gain": "2.000000",
         "profile_gain": "1.972000",
         "project_dir": "modules/fg_terrain",
@@ -2232,7 +2232,7 @@
         "resolution_width": "5616",
         "ridge_gain": "1.100000",
         "scan_rate": "16.000000",
-        "snare_count": "70361.000000",
+        "snare_count": "70701.000000",
         "speed_mul": "1.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
@@ -3063,7 +3063,7 @@
         "render_budget_us": "2000",
         "rows_h": "260.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e0100000000000008400303000000637565010000000000002e4000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000304000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3388,7 +3388,7 @@
         "glow": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.130502",
+        "kick": "0.257284",
         "kick_count": "100000.000000",
         "label_size": "14.000000",
         "line_width": "2.600000",
@@ -3786,7 +3786,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795873853602,
+  "saved_at_ms": 1795874102377,
   "sources": [],
   "version": 7
 }

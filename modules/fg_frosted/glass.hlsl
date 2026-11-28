@@ -5,6 +5,7 @@
 // than flashing the brightness.
 
 #include "../_shared/fg_glass.hlsli"
+#include "../_shared/fg_venue.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t1);
@@ -30,6 +31,13 @@ void main(uint3 DTid : SV_DispatchThreadID) {
     col = lerp(col, fgSampleDispersed(_Tex0, LinearSampler, uv, off + off2, dispersion * 1.6), 0.45);
 
     col *= output_gain;
+    float2 res = _Resolution.xy;
+
+    // The DJ stands in front of part of this wall. This look measured 3x to
+    // 5x its own average brightness inside that rectangle, so the level is
+    // taken down there with a soft falloff. See _shared/fg_venue.hlsli for
+    // the zone, the measurement and why the edges must be soft.
+    col *= fgVenueSightline(uv, res, dj_dim);
 
     OutputUAV[pix] = float4(max(col, 0.0), 1.0);
 }

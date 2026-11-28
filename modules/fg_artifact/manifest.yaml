@@ -49,6 +49,7 @@ parameters:
   - { name: glow, display: "Phosphor Glow", group: "Finish", type: float, min: 0.0, max: 2.0, default: 1.0 }
   - { name: ghost, display: "Glass Ghost", group: "Finish", type: float, min: 0.0, max: 0.3, default: 0.06 }
   - { name: flicker, display: "Flicker", group: "Finish", type: float, min: 0.0, max: 0.5, default: 0.13 }
+  - { name: dj_dim, display: "DJ Sightline Dim", group: "Finish", type: float, min: 0.0, max: 1.0, default: 0.55, description: "Takes the level down where the DJ blocks the wall - x 2592 to 3024, bottom 172 rows - with a soft falloff. Measured across all 26 looks before this was added: most of the show is already clear there, and this look was one of only three putting three to five times its own average brightness exactly where the DJ stands. Light there is blocked from most of the floor and spills onto the DJ. At 0 the look is unchanged. The falloff is half the zone width horizontally so the dip reads as shading, never as a box." }
   - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
 
   - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0 }

@@ -18,6 +18,8 @@
 // to it: fog is only visible where there is light to scatter, which is what
 // keeps the far end of the wall dark instead of grey.
 
+#include "../_shared/fg_venue.hlsli"
+
 RWTexture2D<float4> OutputUAV : register(u0);
 StructuredBuffer<float4> St : register(t0);
 
@@ -111,6 +113,12 @@ void main(uint3 DTid : SV_DispatchThreadID) {
     // Fog lit by the room rather than by the slit, so the dark end of the wall
     // is still air and not a hole. Deliberately tiny.
     col += light_color * ambient * fog * 0.5;
+
+    // The DJ stands in front of part of this wall. This look measured 3x to
+    // 5x its own average brightness inside that rectangle, so the level is
+    // taken down there with a soft falloff. See _shared/fg_venue.hlsli for
+    // the zone, the measurement and why the edges must be soft.
+    col *= fgVenueSightline(uv, res, dj_dim);
 
     OutputUAV[pix] = float4(max(col * output_gain, 0.0), 1.0);
 }

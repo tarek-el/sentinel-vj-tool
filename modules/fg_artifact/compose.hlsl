@@ -6,6 +6,7 @@
 // image passed through a physical screen and a lens.
 
 #include "../_shared/fg_chaos_post.hlsli"
+#include "../_shared/fg_venue.hlsli"
 #include "../_shared/fg_tube.hlsli"
 
 RWTexture2D<float4> OutputUAV : register(u0);
@@ -72,6 +73,12 @@ void main(uint3 DTid : SV_DispatchThreadID)
         c = fgTubeSpot(c, _Tex1.SampleLevel(LinearSampler, uv, 0).rgb,
                        tubeA * spot, spot_power);
     }
+
+    // The DJ stands in front of part of this wall. This look measured 3x to
+    // 5x its own average brightness inside that rectangle, so the level is
+    // taken down there with a soft falloff. See _shared/fg_venue.hlsli for
+    // the zone, the measurement and why the edges must be soft.
+    c *= fgVenueSightline(uv, res, dj_dim);
 
     OutputUAV[pix] = float4(max(c * output_gain, 0.0), 1.0);
 }

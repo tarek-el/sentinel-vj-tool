@@ -544,3 +544,48 @@ moving: **L07 slit, L01 frosted and G24 artifact**.
 
 This is a layout fix per look, not a global one, and none of it is done.
 
+---
+
+# G20's loop fixed after all, and the sightline cleared on all three
+
+## G20: I handed this back too early
+
+I wrote that a von Karman street is periodic by definition and that the
+remaining 1.0 s loop was a creative decision. The first half is true and the
+second was wrong - the period was in the SIGN SEQUENCE, not in the physics.
+
+A strict +,-,+,- alternation makes the wake pattern repeat every two sheds,
+and at one shed per beat that is exactly 1.0 s. A real street perturbed by
+upstream turbulence does occasionally shed two of the same sign in a row.
+About one shed in seven now flips, chosen by a hash of the shed index, so the
+sign sequence has no period while the wake still reads as alternating.
+
+Measured as the ratio of the 1.0 s distance to its 0.5 s shoulder - 1.00
+would be no dip at all:
+
+| | 1 s / 0.5 s | |
+|---|---|---|
+| original | 0.33 | hard loop |
+| + per-eddy convection speed and wandering birth point | 0.39 | |
+| **+ perturbed sign** | **0.77** | shallow |
+
+Detector agrees: loop ratio 0.361 to 0.710. Novelty 0.0137 to 0.0184, churn
+0.31 to 0.46. **G20 no longer needs a creative decision.**
+
+## The DJ sightline, cleared on the three that needed it
+
+A soft dim in `_shared/fg_venue.hlsli`, applied only to the three looks the
+measurement found - the rest of the show was already clear and is untouched.
+Edges fall off over half the zone width so the dip reads as shading, not as
+a box, and `dj_dim` at 0 restores each look exactly.
+
+| look | zone / frame before | after |
+|---|---|---|
+| L07 slit | 4.99 | **1.42** (dim 0.85) |
+| L01 frosted | 3.82 | **1.75** |
+| G24 artifact | 3.16 | **1.77** |
+
+All three are now inside the range the rest of the show already occupied.
+L07 needed a stronger dim than the other two and its frame mean only moved
+0.056 to 0.043, so the look is not gutted.
+
