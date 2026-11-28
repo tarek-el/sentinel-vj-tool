@@ -2381,7 +2381,7 @@
         "input_gain_db": "0.000000",
         "kick_hi_hz": "110.000000",
         "kick_lo_hz": "40.000000",
-        "kick_min_gap_ms": "400.000000",
+        "kick_min_gap_ms": "250.000000",
         "kick_thresh_db": "14.000000",
         "project_dir": "modules/fg_bands",
         "resolution_height": "320",
@@ -3120,8 +3120,8 @@
         "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "G28_arc",
-        "selected": "24",
+        "on_air": "L05_caustics",
+        "selected": "6",
         "transition": "0"
       },
       "running": true,
@@ -3739,7 +3739,7 @@
         "glow": "0.900000",
         "glow_tight": "1.000000",
         "hit": "0.000000",
-        "kick": "0.000000",
+        "kick": "0.233506",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_arc",
         "resolution_height": "432",
@@ -3808,7 +3808,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795878472325,
+  "saved_at_ms": 1795879399916,
   "sources": [],
   "version": 7
 }

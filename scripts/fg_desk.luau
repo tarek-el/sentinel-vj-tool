@@ -508,7 +508,11 @@ function script.render(node, ui)
     -- copy of a list that changes when hardware is plugged in.
     local aSt = sentinel.get("/sentinel/pipelines/show_audio/control_outputs/level") or 0
     ui.section("audiosrc", string.format("AUDIO SOURCE  -  level %.3f", aSt))
-    ui.rows("audiorows", "show_audio", -1, 150)
+    -- 150 px clipped the list to its middle - Advanced and Analysis showed
+    -- while Source Mode and the endpoint selector, the only two anyone
+    -- needs on the night, were scrolled off the top. 330 fits the Source
+    -- group whole with room to scroll to the rest.
+    ui.rows("audiorows", "show_audio", -1, 430)
 
     ui.section("bank", "LOOKS  -  click to cue, double-click to launch")
     local labels, states = {}, {}

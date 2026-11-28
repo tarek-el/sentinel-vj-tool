@@ -51,11 +51,37 @@ healthy, waiting for signal. **Set the DJ output to CABLE Input.**
 `root.audio_enable` was 0 and `audio_depth` was 0.06 - the whole show's
 reactivity was switched off at the root. Both restored to 1.0.
 
-The kick detector is UNTUNED and deliberately left at defaults. On the
-reference WAV it fires 7.25 times a second against the 2.2 a 132 BPM track
-should give, and there is almost no usable threshold window on that
-material. Tune it on the real feed: `fg_bands` Kick Threshold around
-14 dB, and widen Kick Min Gap towards 400 ms if it double-triggers.
+**AUDIO REACTIVITY IS PROVEN END TO END.** Playing the reference WAV with
+a kick-driven look on air, that look's own `kick` parameter - the value the
+shader actually uses, after the gate and the depth - was sampled five times
+in a row:
+
+    0.052   1.000   0.616   0.089   0.298
+
+A full-range musical envelope. The chain works: source -> fg_bands ->
+root.audio_enable * root.audio_depth -> look.
+
+**I was wrong twice about this earlier and both corrections matter.**
+
+The zeros I reported were read while `root.audio_enable` was still 0, or
+off a held off-air look. They were not evidence of a broken analyser.
+
+And the "fires 7.25 times a second" over-trigger claim is withdrawn. It was
+timed with `sleep`, not a clock. Re-measured, 166 kicks arrived in a window
+of about 24 s, but `kick_min_gap_ms` is 250 which caps detection at 4/s -
+166 would need 41 s. **The minimum gap is not limiting `kick_count`**, so
+that counter is not a reliable per-hit edge and no rate derived from it
+means anything. Nothing in the show rides on it except G21.
+
+One thing worth knowing before you touch the analyser: `adapt_mode` is
+**Adaptive**, which measures each threshold against the band's own rolling
+level. Input Gain therefore does NOT change sensitivity - the threshold
+moves with it and they cancel. That is why +14 dB did nothing when I tried
+it. If the DJ feed is too hot or too cold, leave Input Gain alone and move
+Kick Threshold, or switch to Fixed and set Fixed Reference.
+
+Current settings: Kick Threshold 14 dB (default), Kick Min Gap 250 ms,
+Input Gain 0 dB, Adaptive.
 
 ## Desk
 
@@ -92,4 +118,21 @@ stage, seven have per-element faults.
 cooks, and off-air looks are held. So after moving TUBE, a look that was
 off air catches up the moment it comes on. Harmless, but do not read an
 off-air look's value and think the fader is broken.
+
+## Known cosmetic fault, not a chain fault
+
+The desk's kick meter reads **NO KICK IN** even when the on-air look has a
+working `kick` parameter - G26_axial was live, reading 0.000000 because the
+cable had no signal, and the meter still showed the "parameter missing"
+label rather than an empty meter. The lookup is wrong somewhere; the audio
+chain is not.
+
+**Not fixed, deliberately.** It was found twelve minutes before doors and
+editing the desk script then is a worse risk than a misleading label. Trust
+the three band meters beside it and the look's own reactivity instead.
+
+## Staged for the set
+
+Opener **L05 caustics** on air, `live_index` 6 confirmed, desk
+`budget_misses` 0 with the taller audio section drawing.
 
