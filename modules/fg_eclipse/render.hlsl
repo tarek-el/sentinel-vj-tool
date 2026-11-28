@@ -118,8 +118,15 @@ void main(uint3 DTid : SV_DispatchThreadID) {
         d = dContact * pow(1.0 - u, 1.35);
     }
 
-    float2 sunC  = float2(tx + d * 0.5, 0.0);
-    float2 moonC = float2(tx - d * 0.5, 0.0);
+    // HEIGHT, per disc. y spans [-0.5, 0.5] across the 2 m, so these are a
+    // fraction of the wall height and +-0.5 puts a disc centre on the top or
+    // bottom edge. The two are separate on purpose: moving them together
+    // raises the whole event, moving them apart changes the ANGLE the moon
+    // crosses the sun on, which is the difference between a central eclipse
+    // and a grazing one - and a grazing pass never reaches totality, which
+    // is a real look rather than a broken one.
+    float2 sunC  = float2(tx + d * 0.5, sun_y);
+    float2 moonC = float2(tx - d * 0.5, moon_y);
     // The drop trigger: the moon retreats the way it came and the sun blazes out.
     moonC.x -= moon_off * (halfW + rMoon) * 2.0;
 

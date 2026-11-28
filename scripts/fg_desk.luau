@@ -586,6 +586,46 @@ function script.render(node, ui)
             -- known to work. One click, not two, and it works with a
             -- controller as well as a mouse.
             ui.section("macros", "MACROS - " .. cued.name .. "   (drag knob, ALT for fine, RST to default)")
+
+            -- RESTART, for the looks that RUN rather than loop.
+            --
+            -- Eclipse is a 90 s transit: once totality has passed there is
+            -- nothing to see until it is retriggered, and on the night the
+            -- operator needs that on one button rather than by finding the
+            -- node and hunting for a parameter. The macro bank is knobs and
+            -- a trigger is not a knob, so it gets its own pad.
+            --
+            -- Offered for ANY cued look that declares `restart`, not just
+            -- eclipse, because a one-shot look with no way to re-arm it is
+            -- the same problem whatever it draws. Looks without one simply
+            -- do not show the pad.
+            local rsPath = "/sentinel/pipelines/" .. cued.node .. "/parameters/restart"
+            if sentinel.get(rsPath) ~= nil then
+                local prog = sentinel.get("/sentinel/pipelines/" .. cued.node ..
+                                          "/parameters/progress")
+                local lbl = "RESTART"
+                if type(prog) == "number" then
+                    lbl = string.format("RESTART  %.0f%%", prog * 100)
+                end
+                -- Amber while it still has somewhere to go, warn once it has
+                -- run out, so a spent look is visible before it is launched.
+                local spent = type(prog) == "number" and prog > 0.985
+                local rp = ui.pad("rs_" .. cued.node, lbl, "momentary",
+                                  spent and "empty" or "active",
+                                  spent and "warn" or "accent", nil, nil, 150, 56)
+                if rp then
+                    sentinel.set(rsPath, 1.0)
+                    sentinel.set("/sentinel/pipelines/" .. cued.node ..
+                                 "/parameters/play", 1.0)
+                elseif (sentinel.get(rsPath) or 0) > 0.5 then
+                    -- CLEAR IT ON THE NEXT TICK, because the shader fires on a
+                    -- RISING edge - `restart > 0.5 && prevReset <= 0.5` - so a
+                    -- value left at 1.0 restarts once and then never again.
+                    -- Writing 1.0 on press alone looked right and was broken
+                    -- from the second press onward.
+                    sentinel.set(rsPath, 0.0)
+                end
+            end
             -- TWO STRIPS, not a grid: the knob row and the reset row want
             -- different heights, and ui.grid_begin takes one cell size for
             -- every cell. Asking for a zero-height row stops the whole
