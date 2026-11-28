@@ -1,0 +1,100 @@
+name: "FG 29 Focal"
+description: "A deep curtain of filaments and suspended motes with the plane of focus travelling through it. The only look in this show with real depth of field - drawn analytically, so a defocused mote is a bokeh disc with a bright rim rather than a blurred dot."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+
+output_format: RGBA16F
+
+# No `features: [camera]`. The depth here is nine parallax layers with an
+# explicit circle of confusion per layer, not a marched scene, and there is no
+# viewpoint that could be flown without the layers losing their meaning.
+#
+# WHY THIS LOOK EXISTS: the standing goal names depth of field in the
+# photographic toolkit it asks for, and nothing in this show had any. Every
+# look was uniformly sharp, which is the clearest single tell that a picture
+# was computed rather than taken, because a real lens can only hold one plane.
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is." }
+
+  - { name: focus_centre, display: "Focus", group: "Lens", type: float, min: 0.0, max: 1.0, default: 0.46, description: "Where the plane of focus sits in the volume, 0 nearest and 1 furthest, before the travel is added. The layer at this depth is the only one drawn sharp." }
+  - { name: focus_travel, display: "Rack", group: "Lens", type: float, min: 0.0, max: 0.6, default: 0.40, description: "How far the plane of focus travels either side of centre. THE LOOK'S SUBJECT. At 0 it is a still curtain with one sharp layer; at 0.40 the focus crosses most of the volume, so every layer in turn resolves out of softness and goes soft again." }
+  - { name: focus_rate, display: "Rack Rate", group: "Lens", type: float, min: 0.0, max: 0.12, default: 0.0137, description: "Turns per second of the rack. 0.0137 is a 73 s cycle - slower than the one-minute bar on purpose, so a viewer never sees the focus return to where it started, and a rack that hurries reads as a zoom rather than as a focus pull." }
+  - { name: aperture, display: "Aperture", group: "Lens", type: float, min: 0.0, max: 0.6, default: 0.13, description: "How fast things go soft away from the plane of focus - a wide aperture in everything but name. It sets the circle of confusion, which sets both the width a filament is drawn at and the radius of a mote's bokeh disc, and the drawn energy is divided by that area, so opening up does not brighten the picture." }
+  - { name: filament_width, display: "Sharp Width (px)", group: "Lens", type: float, min: 1.0, max: 6.0, default: 2.6, description: "Native pixels across a filament that is exactly in focus. The house floor is 2.5 px, and it applies here with no exception: the in-focus layer is the one the eye is meant to read." }
+
+  - { name: pitch_near, display: "Spacing", group: "Curtain", type: float, min: 0.08, max: 1.20, default: 0.70, description: "Spacing of the nearest layer, in frame heights. Deeper layers are packed to 42% of this, because perspective makes a regular row denser with distance, and that density gradient is a depth cue that survives even when every layer is soft." }
+  - { name: drift, display: "Drift", group: "Curtain", type: float, min: 0.0, max: 1.2, default: 0.115, description: "Lateral travel, in frame heights per second, of the NEAREST layer. Deeper layers move at a fifth of it. Parallax is the only depth cue left when everything is out of focus, and it is what makes the volume read as a volume instead of as stacked wallpaper." }
+  - { name: haze, display: "Aerial Haze", group: "Curtain", type: float, min: 0.0, max: 1.0, default: 0.78, description: "How much contrast depth costs. Combined with the warm-to-cool shift across the layers this is aerial perspective, and it does real work here: it lets the eye sort the layers while they are all soft." }
+  - { name: motes, display: "Motes", group: "Curtain", type: float, min: 0.0, max: 2.0, default: 0.6, description: "Suspended points between the filaments. They are the part that reads unmistakably as a lens: a point out of focus becomes a DISC with a flat centre and a bright rim, which is the shape of an aperture and is something no amount of blurring a sharp render will produce." }
+
+  - { name: bloom, display: "Lens Bloom", group: "Finish", type: float, min: 0.0, max: 2.0, default: 0.75, description: "Veiling glare from scatter inside the glass. Weighted to the wide radius, because this is a lens and not a phosphor." }
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Output Gain" }
+
+  - { name: chaos, display: "CHAOS", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "THE DROP FADER. One number from clean to coming apart. At 0 the look is exactly as designed." }
+  - { name: chaos_audio, display: "Chaos from Kick", group: "Chaos", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Adds the live kick envelope on top of the CHAOS fader. Off by default: it is a strong effect and it should be a decision." }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Lifts individual filaments rather than the whole frame, so the curtain shivers instead of pulsing." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Audio Depth" }
+  - { name: hit, display: "Hit", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Momentary: flares a scattered subset of the curtain. The desk's HIT button writes it and takes it back." }
+
+buffers:
+  - { name: st, structured: true, element_size: 16, element_count: 8, persistent: true }
+  # scale IS NOT OPTIONAL on these.
+  - { name: img, format: RGBA16F, scale: 1.0, persistent: false }
+  - { name: g1h, format: RGBA16F, scale: 0.5,   persistent: false }
+  - { name: g1v, format: RGBA16F, scale: 0.5,   persistent: false }
+  - { name: g2h, format: RGBA16F, scale: 0.125, persistent: false }
+  - { name: g2v, format: RGBA16F, scale: 0.125, persistent: false }
+
+passes:
+  - name: state
+    shader: state.hlsl
+    target: cs_5_0
+    dispatch: [1, 1, 1]
+    thread_group_x: 1
+    thread_group_y: 1
+    output: "buffer:st"
+
+  - name: image
+    shader: image.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 2, source: "buffer:st" }
+    output: "buffer:img"
+
+  - name: g1_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g1h"
+  - name: g1_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g1h" }]
+    output: "buffer:g1v"
+  - name: g2_h
+    shader: blur_h.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:img" }]
+    output: "buffer:g2h"
+  - name: g2_v
+    shader: blur_v.hlsl
+    target: cs_5_0
+    inputs: [{ slot: 0, source: "buffer:g2h" }]
+    output: "buffer:g2v"
+
+  - name: compose
+    shader: compose.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "buffer:img" }
+      - { slot: 1, source: "buffer:g1v" }
+      - { slot: 2, source: "buffer:g2v" }
+      - { slot: 3, source: "buffer:st" }
+    output: output
+
+outputs:
+  - { name: "Out", pass: compose }

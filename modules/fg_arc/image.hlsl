@@ -68,11 +68,23 @@ void main(uint3 DTid : SV_DispatchThreadID)
         float d = length(q);
         float ph = coronaP * 6.2831853 + (float)k * 2.11;
         float breath = 0.55 + 0.45 * sin(ph) * sin(ph * 0.61 + 1.3);
+
+        // BANK SWITCHING. Posts energise and fall dark in a slow, irregular
+        // sequence, each on its own phase. A real bench switches banks; this
+        // one does it because the measured novelty was 0.0174 - the arcs
+        // never repeat, but fifteen electrodes drawn identically in every
+        // frame dominate the pixel energy and hold the whole look's
+        // self-similarity high. Making the subject itself change is the fix;
+        // brightening the arcs would only have moved the mean.
+        float ener = 0.18 + 0.82 * smoothstep(0.34, 0.66,
+                        fgaNoise1(elapsed * bank_rate + (float)k * 2.7,
+                                  (float)k * 2.0 + 1.0));
+        breath *= ener;
         // 14, not 46. At 46 the corona was about 20 px across on a 5616 px
         // wall - invisible at any viewing distance, which defeats the point
         // of it being the look's continuous action.
         float cor = exp(-d * 14.0) * (0.22 + 0.5 * breath) * corona;
-        col += CORE * post * 0.85;
+        col += CORE * post * (0.18 + 0.82 * ener) * 0.85;
         col += PLAS * cor * 0.55;
         col += WARM * exp(-d * 60.0) * (0.25 + 0.4 * breath) * corona * electrode_heat;
 
