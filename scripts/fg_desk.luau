@@ -495,6 +495,21 @@ function script.render(node, ui)
         ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
     end
 
+    -- THE AUDIO SOURCE ITSELF, because on the night the question is never
+    -- "is the gate open" but "is the right box plugged in". The desk had a
+    -- gate, a gain and three meters and no way to pick an input - so when
+    -- the feed was wrong there was nothing to do about it without leaving
+    -- the desk and hunting for the node.
+    --
+    -- `ui.rows` bound to show_audio draws the node's OWN parameter rows with
+    -- the host's own widgets, so Source Mode, the endpoint list, the WAV
+    -- path and Loop all arrive correct and stay correct if the node ever
+    -- gains a control. Writing a bespoke enum here would have been a second
+    -- copy of a list that changes when hardware is plugged in.
+    local aSt = sentinel.get("/sentinel/pipelines/show_audio/control_outputs/level") or 0
+    ui.section("audiosrc", string.format("AUDIO SOURCE  -  level %.3f", aSt))
+    ui.rows("audiorows", "show_audio", -1, 150)
+
     ui.section("bank", "LOOKS  -  click to cue, double-click to launch")
     local labels, states = {}, {}
     for i = 1, n do
