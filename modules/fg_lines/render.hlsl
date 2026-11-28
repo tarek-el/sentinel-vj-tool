@@ -136,6 +136,22 @@ void main(uint3 DTid : SV_DispatchThreadID) {
     col.g = lineField(zx + sh * chan.g, ph, n, thick_z, thick, line_glow);
     col.b = lineField(zx + sh * chan.b, ph, n, thick_z, thick, line_glow);
 
+    // DESATURATE THE TEAR. The three lookups above land on DIFFERENT rules
+    // when the shift is large, so each channel draws a different line and
+    // the patch comes out as pure red, green and blue bars side by side.
+    // That is datamosh - a compression artifact - and this show is trying
+    // to look like a tube. A CRT misregisters colour by a fraction of a
+    // stroke; it does not separate a white line into three saturated
+    // primaries several strokes apart.
+    //
+    // Pulling the result toward its own luminance keeps everything the
+    // tear actually contributes - the displacement, the squashed resample,
+    // the dropout, the hard block edges - and throws away only the part
+    // that reads as digital. `split_colour` 1.0 restores the old look
+    // exactly for anyone who wants it.
+    float tearLum = dot(col, float3(0.299, 0.587, 0.114));
+    col = lerp(float3(tearLum, tearLum, tearLum), col, saturate(split_colour));
+
     col *= gate;
 
     // Level crush inside the patch only. A clean image beside a crushed one is
