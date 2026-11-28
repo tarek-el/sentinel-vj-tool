@@ -456,9 +456,34 @@ function script.render(node, ui)
                      aOn > 0.5 and 0 or 1)
     end
     ui.same_line()
-    local ad = sentinel.get("/sentinel/pipelines/root/parameters/audio_depth") or 1
+    -- THE KNOB OWNS THE VALUE, because reading it back does not work.
+    --
+    -- This used to be `sentinel.get(root/audio_depth) or 1`, and the knob
+    -- could not be moved: every drag snapped straight back to 1.00. The
+    -- reason took a probe to establish rather than a guess. Writing to a
+    -- root parameter from a Script WORKS - the probe set audio_depth and
+    -- the value changed - but READING the same path returns nil, so the
+    -- `or 1` fired on every single frame and overwrote whatever the drag
+    -- had just produced. The knob was redrawing at its fallback 60 times a
+    -- second.
+    --
+    -- Proof, for whoever meets this next: with audio_depth genuinely at
+    -- 0.37 and no expression on it, the knob still rendered 1.00; a probe
+    -- that encoded the read's type into the value came back 0.99, the code
+    -- for nil. Note that root.audio_enable DOES read back, so this is not
+    -- "scripts cannot read root" - it is specific, and worth testing per
+    -- path rather than assuming either way.
+    --
+    -- So the knob keeps its own value and pushes it to root. The one thing
+    -- lost is that changing Audio Depth from somewhere else will not move
+    -- this knob; nothing else writes it.
+    local ad = node.state.gain
+    if type(ad) ~= "number" then ad = 1.0; node.state.gain = ad end
     local ch, av = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 2.0, 52, "accent")
-    if ch then sentinel.set("/sentinel/pipelines/root/parameters/audio_depth", av) end
+    if ch then
+        node.state.gain = av
+        sentinel.set("/sentinel/pipelines/root/parameters/audio_depth", av)
+    end
     ui.same_line()
     -- THE METER HAS TO SIT AFTER THE GATE.
     --
@@ -499,16 +524,45 @@ function script.render(node, ui)
     -- reference WAV, and it latches. On means the file is playing and every
     -- look is reacting to it; off returns to whatever device was selected,
     -- which is remembered by show_audio itself rather than by this script.
-    local srcMode = sentinel.get("/sentinel/pipelines/show_audio/parameters/source_mode") or 0
-    local testOn  = srcMode > 0.5
+    -- THE LATCH LIVES IN SCRIPT STATE, NOT IN A READ-BACK.
+    --
+    -- Two attempts failed before this one and both failed the same way.
+    -- source_mode is an ENUM, and reading it back to derive the pad's state
+    -- does not give a usable value here: with the source genuinely set to
+    -- File and the band meters moving, the pad still rendered "TEST", so
+    -- `testOn` was false. First I compared it as a number, then I accepted
+    -- a number or either spelling of the string, and neither latched. The
+    -- symptom the operator saw - "works but isn't a toggle" - is exactly
+    -- what a permanently-false state produces: every press writes File, and
+    -- nothing ever writes it back.
+    --
+    -- So the pad owns its own state. It cannot be wrong about what it last
+    -- did, and it does not care what type the host hands back for an enum.
+    -- The only cost is that changing Source Mode from the rows below will
+    -- not update this label, which is a fair trade for a control that
+    -- actually latches.
+    local testOn = node.state.test_on == true
     local tp = ui.pad("test_audio", testOn and "TEST ON" or "TEST",
                       "toggle", testOn and "active" or "empty",
                       testOn and "go" or "warn", nil, nil, 70, 56)
-    if tp then
+    -- DEBOUNCED, because I cannot click this pad to find out which of two
+    -- faults produced "works but isn't a toggle". A permanently-false state
+    -- does it - every press writes File and nothing writes it back - and so
+    -- does a pad that reports true on both press AND release, which flips
+    -- twice and lands back where it started. The state fix above cures the
+    -- first; this cures the second. Eight frames is about 0.14 s at the
+    -- rate this desk runs, far shorter than any real second click and far
+    -- longer than one click's worth of frames.
+    node.state.tick = (node.state.tick or 0) + 1
+    local sinceTest = node.state.tick - (node.state.test_tick or -999)
+    if tp and sinceTest > 8 then
+        node.state.test_tick = node.state.tick
+        local turningOn = not testOn
+        node.state.test_on = turningOn
         sentinel.set("/sentinel/pipelines/show_audio/parameters/source_mode",
-                     testOn and 0 or 1)
-        if not testOn then
-            -- Opening the gate too: leaving TEST on with the master shut is
+                     turningOn and 1 or 0)
+        if turningOn then
+            -- Opening the gate too: leaving TEST lit with the master shut is
             -- a dead wall and a confusing one, because the file IS playing.
             sentinel.set("/sentinel/pipelines/root/parameters/audio_enable", 1)
         end
