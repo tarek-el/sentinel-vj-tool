@@ -1,0 +1,76 @@
+name: "FG 35 Biomech Frieze"
+description: "A glossy black biomechanical relief running the full 26 m, lit only by tilted bar lights that travel across it. The geometry is baked into three data maps; this Module relights them, so the wall stays black and the picture is made of highlights that move."
+category: "FairGround"
+version: "1.0"
+mode: generator
+resolution: [5616, 432]
+working_format: RGBA16F
+# SCENE-REFERRED OUTPUT. The shader writes unclamped radiance - bar highlights
+# on wet black run well above 1.0 and that is the whole point of the material -
+# so the PUBLISH has to be 16F too. Left at the default BGRA8 every highlight
+# would be flattened to 1.0 on the way out and fg_post would receive an image
+# whose specular had already been destroyed. The compile lint catches this.
+output_format: RGBA16F
+
+# The maps hold DATA, not colour: height in two bytes, occlusion, masks and a
+# flow coordinate. srgb false on all three, and the shader reads them with
+# Load at exact texels - a filtered sampler would blend the high byte of one
+# height texel with the low byte of its neighbour.
+assets:
+  - { name: bio_a, type: texture, file: maps/bio_A.png, srgb: false }
+  - { name: bio_b, type: texture, file: maps/bio_B.png, srgb: false }
+  - { name: bio_c, type: texture, file: maps/bio_C.png, srgb: false }
+
+parameters:
+  - { name: speed_mul, display: "Speed", group: "Motion", type: float, min: 0.0, max: 3.0, default: 1.0, description: "Multiplies every clock in this look. Driven from root.master_speed by expression, as every look in this show is." }
+  - { name: motion, display: "Motion", group: "Motion", type: float, min: 0.0, max: 1.0, default: 1.0, description: "Hands the bars and the hose flow over to the transport. At 0 the three bars sit exactly where their own X parameters put them, which is how the three lighting-state presets are posed; at 1 bar 1 crosses the wall in four bars, bar 2 crosses the other way in six, and the pulse runs the hoses every eight beats. The two sweeps share no period, so the pair only returns to the same arrangement after twelve bars - 24 s at 120 BPM." }
+  - { name: breathe, display: "Relief Breathe", group: "Motion", type: float, min: 0.0, max: 1.0, default: 1.0, description: "A 16 s swell in the normal strength. It is the only thing in this look that changes the SURFACE rather than the light on it, which is what stops a slow section reading as a photograph being panned across." }
+
+  - { name: l1_x, display: "X", group: "Bar 1", type: float, min: -0.2, max: 1.2, default: 0.22, description: "Where bar 1 hangs along the wall, 0 at the left end and 1 at the right. Ignored while Motion is up." }
+  - { name: l1_z, display: "Distance", group: "Bar 1", type: float, min: 60.0, max: 400.0, default: 260.0, description: "How far the bar hangs in front of the surface, in wall pixels. Close gives a small hard pool, far gives a wide soft one." }
+  - { name: l1_tilt, display: "Tilt", group: "Bar 1", type: float, min: -1.0, max: 1.0, default: 0.5, description: "How far the bar leans. The streak highlights are the reflected image of the bar, so this is the angle of every highlight in its pool." }
+  - { name: l1_reach, display: "Reach", group: "Bar 1", type: float, min: 300.0, max: 2500.0, default: 1700.0, description: "Radius of the lit pool in pixels. Beyond it the wall is black." }
+  - { name: l1_gain, display: "Gain", group: "Bar 1", type: float, min: 0.0, max: 8.0, default: 3.2 }
+  - { name: l1_col, display: "Colour", group: "Bar 1", type: color, default: [0.86, 0.93, 1.0] }
+
+  - { name: l2_x, display: "X", group: "Bar 2", type: float, min: -0.2, max: 1.2, default: 0.60, description: "Where bar 2 hangs. Ignored while Motion is up, when it crosses right to left in six bars." }
+  - { name: l2_z, display: "Distance", group: "Bar 2", type: float, min: 60.0, max: 400.0, default: 220.0 }
+  - { name: l2_tilt, display: "Tilt", group: "Bar 2", type: float, min: -1.0, max: 1.0, default: -0.4 }
+  - { name: l2_reach, display: "Reach", group: "Bar 2", type: float, min: 300.0, max: 2500.0, default: 1600.0 }
+  - { name: l2_gain, display: "Gain", group: "Bar 2", type: float, min: 0.0, max: 8.0, default: 3.0 }
+  - { name: l2_col, display: "Colour", group: "Bar 2", type: color, default: [0.86, 0.93, 1.0] }
+
+  - { name: l3_x, display: "X", group: "Bar 3", type: float, min: -0.2, max: 1.2, default: 0.85, description: "Bar 3 never sweeps - it is the fixed accent that keeps the far end of the wall from going dead while the other two are elsewhere." }
+  - { name: l3_z, display: "Distance", group: "Bar 3", type: float, min: 60.0, max: 400.0, default: 240.0 }
+  - { name: l3_tilt, display: "Tilt", group: "Bar 3", type: float, min: -1.0, max: 1.0, default: 0.3 }
+  - { name: l3_reach, display: "Reach", group: "Bar 3", type: float, min: 300.0, max: 2500.0, default: 1300.0 }
+  - { name: l3_gain, display: "Gain", group: "Bar 3", type: float, min: 0.0, max: 8.0, default: 2.2 }
+  - { name: l3_col, display: "Colour", group: "Bar 3", type: color, default: [0.86, 0.93, 1.0] }
+
+  - { name: roughness, display: "Roughness", group: "Material", type: float, min: 0.2, max: 0.6, default: 0.34, description: "0.25 gives sharp streaks, 0.45 a broad soft sheen. At 0.34 the streaks are 3 to 8 px wide; much narrower and they will not carry to the back of the hall. In haze, raise this toward 0.42 before reaching for Ambient." }
+  - { name: f0, display: "Specular F0", group: "Material", type: float, min: 0.02, max: 0.6, default: 0.06, description: "Reflectance straight on. 0.04 is resin, 0.5 is black chrome. The whole look is reflection - the diffuse albedo is 0.012 and fixed - so this is the material." }
+  - { name: relief, display: "Relief", group: "Material", type: float, min: 0.4, max: 1.8, default: 1.0, description: "Normal strength. Above about 1.6 the fine wrinkles start to sparkle rather than shade." }
+  - { name: env, display: "Ambient", group: "Material", type: float, min: 0.0, max: 0.3, default: 0.05, description: "A trace of light from above so the silhouette never vanishes between pools. RAISE THIS LAST: it lifts the whole wall and flattens it, which undoes the thing the look is for." }
+  - { name: shadow_steps, display: "Shadow Steps", group: "Material", type: int, min: 2, max: 10, default: 10, description: "Height-field shadow samples per light. Ten is the full quality the reference renders at. Six is the honest working rung and costs about 40 percent less; below four the lattice cavities stop reading as deep. The cost is three lights times this many texel loads per pixel." }
+
+  - { name: core, display: "Cores", group: "Glow", type: float, min: 0.0, max: 3.0, default: 0.25, description: "The thirteen small lights sunk in the lattice cavities, and the light they spill on the surfaces around them. They are the only saturated colour in the look, so a little goes a long way." }
+  - { name: flow, display: "Hose Pulse", group: "Glow", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Position of the blob of light running down the nine hoses. Ignored while Motion is up, when it runs every eight beats." }
+  - { name: core_col, display: "Core Colour", group: "Glow", type: color, default: [1.0, 0.16, 0.07] }
+
+  - { name: output_gain, display: "Output Gain", group: "Finish", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+  - { name: kick, display: "Kick", group: "Audio", type: float, min: 0.0, max: 1.0, default: 0.0, description: "Drive from fg_bands/control_outputs/kick. Lifts bar 1 by 90 percent, bar 2 by 60 and the cores hard, so the wall and the rig hit together." }
+  - { name: audio_depth, display: "Audio Depth", group: "Audio", type: float, min: 0.0, max: 3.0, default: 1.0 }
+
+passes:
+  - name: shade
+    shader: shade.hlsl
+    target: cs_5_0
+    inputs:
+      - { slot: 0, source: "asset:bio_a" }
+      - { slot: 1, source: "asset:bio_b" }
+      - { slot: 2, source: "asset:bio_c" }
+    output: output
+
+outputs:
+  - { name: "Image", pass: shade, description: "The lit frieze, linear and unclamped." }
