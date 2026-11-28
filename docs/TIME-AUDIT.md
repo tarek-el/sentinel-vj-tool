@@ -494,3 +494,53 @@ because almost no track events have fired.
 **G21 cannot be judged by this audit without audio playing.** Its numbers in
 every table here, before and after, are measurements of a look with no input.
 
+---
+
+# G21 cleared, and the DJ sightline measured across all 26
+
+## G21 was never damaged - it had no input
+
+Driven with a deterministic 150 BPM kick train through `render_sequence`
+tracks, which is the right way to measure an event-driven look:
+
+| | novelty | churn | active |
+|---|---|---|---|
+| original audit | 0.0248 | 0.39 | 43 % |
+| measured with no audio | 0.0001 | 0.43 | 2 % |
+| **driven at 150 BPM** | **0.0251** | **0.42** | **41 %** |
+
+Driven, it reproduces its original figures almost exactly. **Nothing this
+session did to it changed anything.** Its "collapse" was the absence of
+kicks, and every G21 row in this file measured without audio should be
+ignored.
+
+Driven it reports a 6.4 s repeat, dip to 70 %. That is 16 beats at 150 BPM,
+and the kick train fed to it was perfectly regular - real audio is not - so
+the repeat is at least partly an artefact of the test signal. Not cleared,
+but not demonstrated either.
+
+## The DJ sightline, measured
+
+The pack gives the DJ zone as x 2592-3024, bottom 172 rows. Measured on the
+cached thumbnails as mean brightness inside that rectangle against the whole
+frame. **The ratio is the number that matters** - above 1.0 means the look
+concentrates light exactly where the DJ stands.
+
+| look | zone / frame | |
+|---|---|---|
+| L07 slit | **4.99** | worst |
+| L01 frosted | **3.82** | |
+| G24 artifact | **3.16** | |
+| L03 sort | 2.05 | |
+| L09 behind | 1.42 | |
+| L02 reeded, G27 schlieren, G18 terrain | 1.2-1.4 | mild |
+| G12, G21, G17, G20, G23, G25, G26, G28 | 0.3-0.8 | naturally clear |
+| G19 signal, L10 eclipse, L12 catenary | 0.18-0.31 | clearest |
+
+**"No look respects the DJ zone" was wrong** - I said that before measuring.
+Most are naturally clear, several markedly so. Three looks put three to five
+times their own average brightness behind the DJ and are the ones worth
+moving: **L07 slit, L01 frosted and G24 artifact**.
+
+This is a layout fix per look, not a global one, and none of it is done.
+
