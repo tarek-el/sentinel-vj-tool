@@ -376,3 +376,56 @@ part of G23's. **G21's novelty does not come back** - 0.0001 against 0.0248 -
 and that is unexplained and outstanding; the audit always called G21 "thin,
 event-driven, provisional".
 
+---
+
+# Two hard loops fixed at the structure, one attempt that failed
+
+All three had the same shape of fault: a constant rate across a wrapping
+coordinate, which is a metronome by construction. The operator's live rate
+values were left alone in every case - each is still the MEAN rate - and what
+changed is that the rate now wanders on its own slow accumulator, so
+successive passes take different lengths of time and there is no period to
+lock onto.
+
+| look | was | now |
+|---|---|---|
+| **L04 topo** | **1.6 s**, dip to 61 % of trend | partial 23.7 s, dip to 84 % |
+| **L02 reeded** | **4.6 s**, dip to 50 % | partial 27.0 s, dip to 73 % |
+| G20 flow | 29.0 s, dip to 36 % | 28.0 s, dip to 36 % - **unchanged** |
+
+- **L04** swept at `scan_speed` 0.623 wall-widths/s, so the bar crossed and
+  re-entered every 1.605 s. The audit's 1.6 s was that exactly.
+- **L02** had `travel` and `pane_slide` both at 0 live, so the chase was its
+  only wrapping motion: 1/0.65 = 1.538 s, and the audit's 4.6 s was the third
+  multiple. The fundamental was always 1.5 s.
+
+## G20: the attempt failed, and why
+
+Its pulse wave was one pure sine whose phase wrapped every 1/`pulse_rate` =
+0.476 s, which the cached pre-patch thumbnails confirmed. Splitting it into
+two incommensurate trains removed that term and moved nothing: 0.361 to
+0.356.
+
+The reason is in the look's own design. Vortices shed on the edge of
+`floor(_Beat)` and the kick surge crosses the wall on `frac(_Beat)`, so the
+dominant structure is BEAT-LOCKED on purpose - the state pass says so: "A
+real cylinder sheds at its own Strouhal frequency; this one sheds on the
+project transport's beat, because the look has to lock to the music." At
+120 BPM that is a 0.5 s grid and 28 s is 56 beats of it.
+
+**G20 therefore still fails the no-looping clause, and fixing it means
+deciding whether this look is allowed to be beat-locked at all.** That is a
+creative call, not a bug fix, and it is the user's. Its other fault is
+unchanged too: motion in 17 % of the width.
+
+## A stale note corrected
+
+SIGNOFF carries "find why `probe_progress` sits at 1.0" on G17. There is
+nothing to find: `probe_auto` is 1.0, so the shader takes the transport
+branch and `probe_progress` is unused. The transport is playing, and the
+probe crosses once per 32 bars - 64 s at the current 120 BPM. G17's real
+fault is the one the audit named, motion in 19 % of the width.
+
+**Note the tempo.** The root transport is at **120 BPM**; the supplied pack
+is written for **150**. Worth settling before the set.
+

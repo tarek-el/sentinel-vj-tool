@@ -42,6 +42,20 @@ void main(uint3 id : SV_DispatchThreadID)
     float4 dr = St[17];
     dr.x += dt * 0.037 * speed_mul;
     dr.x = frac(dr.x);
+
+    // A SECOND PULSE PHASE, at a rate that shares no common period with the
+    // first. The pulse wave was one pure sine whose phase wrapped with g.x,
+    // so the entire train repeated exactly once per 1/pulse_rate - 0.476 s at
+    // the live value of 2.1. Measured on the cached pre-patch thumbnails: the
+    // lag curve dipped to 0.0114 at 1.0 s and 0.0156 at 2.0 s against
+    // shoulders of 0.0346 and 0.0395, so every multiple of the pulse period
+    // was a near-repeat. That is the deepest loop in the show and the audit
+    // had misread it as 29 s, which was only a far multiple of the same thing.
+    //
+    // 0.6137 is deliberately not a simple ratio: two trains at 1 and 0.6137
+    // come back into phase only after about 1600 pulses, which at this rate
+    // is over ten minutes.
+    dr.y = frac(dr.y + dt * pulse_rate * 0.6137 * speed_mul * (1.0 + 2.0 * g.w));
     St[17] = dr;
 
     float beat = floor(_Beat);

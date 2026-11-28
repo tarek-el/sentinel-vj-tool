@@ -19,12 +19,28 @@ void main(uint3 id : SV_DispatchThreadID) {
     float dt = (max(_DeltaTime, 0.0) * speed_mul);
 
     float4 a = St[0];
+
+    float4 b = St[1];
     a.x += dt * swing_speed;                 // pools wandering about their homes
     a.y += dt * travel;                      // pools travelling ALONG the wall
     a.z += dt * pane_slide;                  // the pane itself sliding
-    a.w += dt * chase_speed;                 // the chase running down the flutes
+    // THE CHASE RATE WANDERS, so it is not a metronome.
+    //
+    // `travel` and `pane_slide` are both at 0 live, so the chase is the only
+    // wrapping motion this look has, and a constant rate across a wrapping
+    // coordinate repeats by construction: at chase_speed 0.65 it came round
+    // every 1/0.65 = 1.538 s, and three of those is 4.6 s - exactly the
+    // repeat the time audit measured. The audit found the third multiple
+    // because that is where its detector happened to look; the fundamental
+    // was always 1.5 s.
+    //
+    // chase_speed stays the operator's control and is still the MEAN rate.
+    // Its own slow modulator shares no common period with it, so successive
+    // passes down the flutes take different lengths of time.
+    b.z = frac(b.z + dt * 0.0371);
+    float cm = 6.2831853 * b.z;
+    a.w += dt * chase_speed * (1.0 + 0.40 * sin(cm) + 0.24 * sin(cm * 2.31 + 0.7));
 
-    float4 b = St[1];
     b.x += dt * breathe_rate;                // the lens breathing in and out
     b.y += dt * ripple_speed;                // a wave running through the glass
 

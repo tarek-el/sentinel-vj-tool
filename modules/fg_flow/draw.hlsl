@@ -182,7 +182,13 @@ void main(uint3 DTid : SV_DispatchThreadID)
         float2 dc = p - cc;
         float  r2 = max(dot(dc, dc), 1e-5);
         float phiPot = p.x * (1.0 + a * a / r2);
-        float s = sin(6.2831853 * (phiPot * 0.55 - g.x));
+        // TWO TRAINS, incommensurate in both rate and wavelength. One pure
+        // sine here was the look's 1 s loop: the whole pulse pattern repeated
+        // every 1/pulse_rate. Summing a second train at 0.6137 of the rate
+        // and 0.613 of the spatial frequency means the pair only returns to
+        // the same relative phase after about ten minutes.
+        float s = sin(6.2831853 * (phiPot * 0.55  - g.x))      * 0.62
+                + sin(6.2831853 * (phiPot * 0.337 - St[17].y)) * 0.38;
         bright *= lerp(1.0, 0.35 + 1.30 * (0.5 + 0.5 * s), pulse);
 
         // The kick surge: a band of light leaving the cylinder and reaching the
