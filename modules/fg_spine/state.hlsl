@@ -107,7 +107,14 @@ void main(uint3 id : SV_DispatchThreadID)
         // column. The column deliberately runs out past both edges of the
         // frame, so a scanner free to pick any vertebra regularly parks on one
         // nobody can see - and the accent is the only hue in the picture.
-        float lo = (1.0 - scan_span) * 0.5 * last;
+        // Scaled by the SWEEP. `scan_span` is calibrated against the column
+        // at its nominal length; the sweep makes it up to 1.26 times longer,
+        // and at the long end only 0.62 of it is on the wall while the span
+        // still said 0.78. The fix the sweep broke is restored by dividing
+        // the span by the same factor the records were laid out with.
+        float sweepF = 1.0 + sweep * sin(St[3].y * 6.2831853);
+        float spanEff = saturate(scan_span / max(sweepF, 1e-3));
+        float lo = (1.0 - spanEff) * 0.5 * last;
         float hi = last - lo;
         if (tgt < lo) tgt = 2.0 * lo - tgt;
         if (tgt > hi) tgt = 2.0 * hi - tgt;

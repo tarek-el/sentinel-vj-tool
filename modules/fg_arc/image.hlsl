@@ -46,6 +46,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
     float kickE   = St[0].y;
     float hitE    = St[0].z;
     float coronaP = St[1].y;
+    float coronaQ = St[1].z;        // the second sine's own wrapped phase
 
     float3 col = 0.0;
 
@@ -66,8 +67,9 @@ void main(uint3 DTid : SV_DispatchThreadID)
         float post = 1.0 - smoothstep(0.0, 0.004, dr);
 
         float d = length(q);
-        float ph = coronaP * 6.2831853 + (float)k * 2.11;
-        float breath = 0.55 + 0.45 * sin(ph) * sin(ph * 0.61 + 1.3);
+        float ph  = coronaP * 6.2831853 + (float)k * 2.11;
+        float ph2 = coronaQ * 6.2831853 + (float)k * 1.29 + 1.3;
+        float breath = 0.55 + 0.45 * sin(ph) * sin(ph2);
 
         // BANK SWITCHING. Posts energise and fall dark in a slow, irregular
         // sequence, each on its own phase. A real bench switches banks; this

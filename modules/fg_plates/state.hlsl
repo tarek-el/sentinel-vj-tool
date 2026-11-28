@@ -78,7 +78,15 @@ void main(uint3 id : SV_DispatchThreadID)
         b.w = saturate(b.w + dt / max(scan_travel, 0.05));
         float t = b.w;
         t = t * t * (3.0 - 2.0 * t);
-        a.x = lerp(b.z, b.y, t);
+        // TRAVEL THE SHORT WAY ROUND. The series is a ring - vertebra 24 and
+        // vertebra 0 are neighbouring slots on the wall - so a plain lerp
+        // from 23 to 1 walks backwards through all twenty-two plates between
+        // them and flashes every one of them on the way. The reader has to
+        // take the shortest wrapped path, which is also the one it looks
+        // like it is taking.
+        float dlt = b.y - b.z;
+        dlt -= round(dlt / (float)FG_SPINE_N) * (float)FG_SPINE_N;
+        a.x = fmod(b.z + dlt * t + (float)FG_SPINE_N, (float)FG_SPINE_N);
     } else {
         c.x += dt;
         a.x = b.y;

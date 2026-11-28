@@ -87,9 +87,16 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // the left edge of the wall - which is what the 60 s filmstrip showed
         // in five of its six frames. Adding an x-varying term and a second
         // octave turns it into texture the flow can take hold of.
+        // The x-dependence has to be GENTLE. Breaking the comb up in both
+        // axes was right, but swinging the phase by eleven radians over an
+        // x-noise of scale five put a hard ripple into the seeding along the
+        // flow direction, and a bench images gradients - so the first eighth
+        // of the wall came out as regular vertical striations. That was my
+        // own fix creating a second artefact in place of the first. Slower in
+        // x, and a smaller swing.
         float band = 0.5 + 0.5 * sin(p.y * 15.0
-                        + fgtNoise3(float3(p.x * 5.0, p.y * 3.0, eddyT * 0.8)) * 11.0);
-        band *= 0.45 + 0.55 * fgtNoise3(float3(p.x * 9.0, p.y * 17.0, eddyT * 1.3));
+                        + fgtNoise3(float3(p.x * 1.5, p.y * 3.0, eddyT * 0.8)) * 5.0);
+        band *= 0.55 + 0.45 * fgtNoise3(float3(p.x * 2.5, p.y * 17.0, eddyT * 1.3));
         d = max(d, edge * band * inject * 0.62);
     }
 

@@ -4,7 +4,7 @@
     "vsyncEnabled": false
   },
   "graph": {
-    "canvasZoom": 0.2026669979095459,
+    "canvasZoom": 0.16251863539218903,
     "links": [
       {
         "endPinId": 122,
@@ -764,8 +764,8 @@
         "displayName": "G26_axial",
         "entityId": "G26_axial",
         "id": 38,
-        "posX": 100.0,
-        "posY": 2431.236572265625,
+        "posX": -150.0,
+        "posY": 2691.236572265625,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -774,8 +774,8 @@
         "displayName": "G27_schlieren",
         "entityId": "G27_schlieren",
         "id": 39,
-        "posX": 350.0,
-        "posY": 2431.236572265625,
+        "posX": -150.0,
+        "posY": 2951.236572265625,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -784,8 +784,8 @@
         "displayName": "G28_arc",
         "entityId": "G28_arc",
         "id": 40,
-        "posX": 600.0,
-        "posY": 2431.236572265625,
+        "posX": -150.0,
+        "posY": 3211.236572265625,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -794,8 +794,8 @@
         "displayName": "G29_focal",
         "entityId": "G29_focal",
         "id": 41,
-        "posX": 850.0,
-        "posY": 2431.236572265625,
+        "posX": -150.0,
+        "posY": 3471.236572265625,
         "positionSet": true,
         "previewVisible": true,
         "type": 1
@@ -1864,9 +1864,9 @@
     {
       "level": "",
       "name": "Graph",
-      "pan_x": -63.57598876953125,
-      "pan_y": -127.92001342773438,
-      "zoom": 0.2026669979095459
+      "pan_x": 77.6064682006836,
+      "pan_y": -12.93402099609375,
+      "zoom": 0.16251863539218903
     }
   ],
   "hostPanelVisibility": {
@@ -1885,7 +1885,7 @@
   "input": {
     "activeSource": ""
   },
-  "layout": "[Window][Terminal]\nPos=0,37\nSize=341,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=344,1398\nSize=540,296\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=344,1398\nSize=540,296\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2598,37\nSize=282,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=887,1398\nSize=1708,296\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][G12_water]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=341,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1577,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1293,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,734 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,296 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=310,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=981,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
+  "layout": "[Window][Terminal]\nPos=0,37\nSize=341,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=344,879\nSize=540,815\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=344,879\nSize=540,815\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2598,37\nSize=282,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=887,879\nSize=1708,815\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=344,37\nSize=2251,839\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][G12_water]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=344,37\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=341,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1577,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1293,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,839 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x04653074\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,815 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=310,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=981,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
   "name": "fairground_techno",
   "nodePresets": [
     {
@@ -2211,7 +2211,7 @@
         "glow": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.501000",
-        "kick": "0.201896",
+        "kick": "0.183238",
         "label_size": "29.091000",
         "line_width": "2.600000",
         "output_gain": "0.906000",
@@ -2223,7 +2223,7 @@
         "resolution_width": "5616",
         "ridge_gain": "1.100000",
         "scan_rate": "16.000000",
-        "snare_count": "53094.000000",
+        "snare_count": "55030.000000",
         "speed_mul": "1.000000",
         "terrain_scale": "3.185000",
         "wave_speed": "1.061000"
@@ -2729,7 +2729,7 @@
         "helix": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.211927",
+        "kick": "0.107496",
         "label_size": "15.000000",
         "line_width": "2.600000",
         "output_gain": "1.000000",
@@ -3142,7 +3142,7 @@
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "G12_water",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "audio_flash": "1.200000",
         "chase": "0.000000",
@@ -3151,9 +3151,9 @@
         "facet_sharp": "4.000000",
         "focus_row": "0.530000",
         "glitter": "0.500000",
-        "hat": "0.018765",
+        "hat": "0.327866",
         "hit": "0.000000",
-        "kick": "0.201896",
+        "kick": "0.060077",
         "output_gain": "1.000000",
         "palette": "0.000000",
         "project_dir": "modules/fg_water",
@@ -3163,7 +3163,7 @@
         "ripple_scale": "7.000000",
         "ripple_speed": "0.550000",
         "sheen": "2.100000",
-        "snare": "0.000001",
+        "snare": "0.040762",
         "speed_mul": "1.000000",
         "throw_mul": "1.000000",
         "tube_count": "10.000000",
@@ -3202,7 +3202,7 @@
         "focus_travel": "0.400000",
         "haze": "0.780000",
         "hit": "0.000000",
-        "kick": "0.952672",
+        "kick": "0.097561",
         "motes": "0.900000",
         "output_gain": "1.000000",
         "pitch_near": "0.400000",
@@ -3230,7 +3230,7 @@
       "outputFitMode": 1,
       "outputSinkId": "",
       "panelAnchorId": "G20_flow",
-      "panelOpen": true,
+      "panelOpen": false,
       "parameters": {
         "audio_depth": "1.000000",
         "chaos": "0.000000",
@@ -3241,10 +3241,10 @@
         "flow_speed": "0.568000",
         "ghost": "0.060000",
         "glow": "0.877000",
-        "hat": "0.018765",
+        "hat": "0.297565",
         "hit": "0.000000",
         "hud_gain": "1.216000",
-        "kick": "0.201896",
+        "kick": "0.051945",
         "label_size": "27.336000",
         "line_density": "32.000000",
         "line_dim": "0.050000",
@@ -3351,8 +3351,8 @@
         "glow": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.201896",
-        "kick_count": "84921.000000",
+        "kick": "0.183238",
+        "kick_count": "88018.000000",
         "label_size": "14.000000",
         "line_width": "2.600000",
         "multiplicity": "44.000000",
@@ -3551,7 +3551,7 @@
         "grid_gain": "0.550000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.460355",
+        "kick": "0.398036",
         "label_size": "15.000000",
         "line_width": "2.600000",
         "nod": "4.000000",
@@ -3606,7 +3606,7 @@
         "halation": "0.700000",
         "hit": "0.000000",
         "inject": "1.000000",
-        "kick": "0.051945",
+        "kick": "0.049486",
         "knife": "0.470000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_schlieren",
@@ -3652,7 +3652,7 @@
         "glow": "0.900000",
         "glow_tight": "1.000000",
         "hit": "0.000000",
-        "kick": "0.118442",
+        "kick": "0.124326",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_arc",
         "resolution_height": "432",
@@ -3710,7 +3710,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795861058402,
+  "saved_at_ms": 1795862466600,
   "sources": [],
   "version": 7
 }

@@ -122,6 +122,20 @@ local MACROS = {
                          {"Density","density",0.1,1,0.62}, {"Reroute","reroute",0,1000,0} },
     ["G24_artifact"] = { {"Spin","spin",0,20,4}, {"CHAOS","chaos",0,1,0},
                          {"Core","core_gain",0,3,1}, {"Scan","scan_rate",1,32,8} },
+    -- The five added for the 2026-11-29 set. macro_path() already returns nil
+    -- for an unlisted look, so their absence would not have errored the desk -
+    -- it would just have left five of the twenty-six looks with no knobs,
+    -- which is worse on the night than a crash would be in rehearsal.
+    ["G25_spine"]    = { {"Roll","roll_rate",0,1.2,0.085}, {"CHAOS","chaos",0,1,0},
+                         {"Dwell","scan_dwell",0.2,6,1.9}, {"Ribs","rib_sweep",0,1.6,0.85} },
+    ["G26_axial"]    = { {"Scroll","scroll_rate",0,1.2,0.142}, {"CHAOS","chaos",0,1,0},
+                         {"Spin","spin_rate",0,1,0.062}, {"Pitch","pitch",0.25,1.4,0.74} },
+    ["G27_schlieren"]= { {"Flow","flow_speed",0,6,1.45}, {"CHAOS","chaos",0,1,0},
+                         {"Turb","turbulence",0,2,0.95}, {"Shed","shedding",0,2,0.50} },
+    ["G28_arc"]      = { {"Rate","strike_rate",0,16,7.5}, {"CHAOS","chaos",0,1,0},
+                         {"Wander","wander",0,2.5,1.35}, {"Trail","afterglow",0,2,0.85} },
+    ["G29_focal"]    = { {"Rack","focus_travel",0,0.6,0.40}, {"CHAOS","chaos",0,1,0},
+                         {"Focus","focus_centre",0,1,0.46}, {"Stop","aperture",0,0.6,0.13} },
 }
 
 local function macro_path(nodeId, i)

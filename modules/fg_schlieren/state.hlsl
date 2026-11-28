@@ -23,7 +23,16 @@ void main(uint3 id : SV_DispatchThreadID)
     // downstream; the eddy clock evolves the stream function in place. With
     // one clock for both, the turbulence rides along unchanged and the wake
     // repeats as soon as the pattern has travelled its own wavelength.
-    a.x += dt * flow_speed;
+    // The flow phase integrates the KICKED speed, so it is a distance, not a
+    // time. That matters for the vortex shedding: its frequency used to be
+    // 0.2*U/(2r) evaluated against this accumulator, so every change in the
+    // kick envelope changed f and the shedding phase f*t jumped by
+    // (delta f) * t - hundreds of cycles once t is large. The wake would have
+    // been torn apart on every kick, and a CONSTANT kick override could never
+    // have shown it. With the speed inside the integral the frequency becomes
+    // a per-distance constant and the phase is continuous whatever the kick
+    // does.
+    a.x += dt * flow_speed * (1.0 + 0.55 * a.z);
     a.y += dt * turb_rate;
 
     // A compression front launched by HIT, and nudged along by the kick.

@@ -114,7 +114,11 @@ float2 fgtVelocity(float2 p, float t, float tf, float U, float turb, float scale
         // goes. Each body has its own frequency because each has its own
         // radius, so the streets never fall into step with one another.
         if (shed > 0.001 && d.x > r * 0.6) {
-            float f  = 0.20 * U / max(2.0 * r, 1e-4);
+            // PER DISTANCE, not per time. `tf` is the integral of the kicked
+            // free-stream speed, so a Strouhal number of 0.2 becomes a spatial
+            // frequency and U must NOT appear here as well. Leaving it in made
+            // the phase jump by (delta f) * tf on every change of the kick.
+            float f  = 0.20 / max(2.0 * r, 1e-4);
             float ph = 6.2831853 * (f * tf - d.x / max(5.0 * r, 1e-4));
             float env = exp(-d.x / max(10.0 * r, 1e-4))
                       * exp(-pow(d.y / max(1.7 * r, 1e-4), 2.0));
@@ -179,7 +183,9 @@ float fgtBodySeed(float2 p, int nb, float size, float tf, float U)
         float shell = exp(-pow((dist - r * 1.22) / (r * 0.42), 2.0));
         // Alternate which side is fed, in step with the street this body is
         // shedding, so the plume leaves as discrete puffs and not as a ring.
-        float f  = 0.20 * U / max(2.0 * r, 1e-4);
+        // Per distance, for the same reason as the shedding above: `tf` is an
+        // integrated speed and U must not be counted twice.
+        float f  = 0.20 / max(2.0 * r, 1e-4);
         float sw = 0.5 + 0.5 * sin(6.2831853 * f * tf);
         float side = lerp(1.0 - smoothstep(-r * 0.2, r * 0.6, d.y),
                           smoothstep(-r * 0.6, r * 0.2, d.y), sw);

@@ -28,7 +28,18 @@ void main(uint3 id : SV_DispatchThreadID)
     a.z = max(saturate(hit), a.z * pow(0.20, dt));
 
     a.x += dt;
-    b.y = frac(b.y + dt * 0.37);        // corona shimmer, its own slow clock
+    // Corona shimmer. TWO accumulators, not one phase used at two rates.
+    //
+    // The breath was 0.55 + 0.45*sin(ph)*sin(ph*0.61 + 1.3) with a single
+    // frac-wrapped phase. sin(ph) survives the wrap, but sin(ph*0.61) jumps by
+    // 0.61 turns every time, and after ten wraps the accumulated offset is
+    // 6.1 turns, which is 0.1 of a turn from where it started - so the whole
+    // bench very nearly repeats every ten periods. At 0.37 per second that is
+    // 27.0 s, which is exactly the repeat the time audit flagged and I logged
+    // as unexplained. It is now explained and gone: each sine wraps on its
+    // own whole turn.
+    b.y = frac(b.y + dt * 0.37);
+    b.z = frac(b.z + dt * 0.37 * 0.61);
 
     // The bench recharges between discharges. Faster when the track is
     // driving it, so the rate follows the music without the TIMING being
