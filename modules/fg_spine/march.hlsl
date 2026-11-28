@@ -53,12 +53,17 @@ static const float3 AMB  = float3(1.00, 0.62, 0.16);
 // Scene distance. Only the handful of vertebrae whose span can reach p are
 // evaluated: spacing varies smoothly by under 2x, so a linear estimate plus a
 // +/-3 window is exact, and it turns 25 evaluations per step into 7.
-float mapScene(float3 p, float rib, out float regOut)
+// `len` is the SWEPT column length, not the raw `column_len` parameter. The
+// records are laid out at the swept length, so a window computed from the
+// unswept one drifts by up to a quarter of the column at the extremes of the
+// sweep and the marcher evaluates the wrong seven vertebrae - which shows as
+// bones vanishing and reappearing, not as a subtle error.
+float mapScene(float3 p, float rib, float len, out float regOut)
 {
     float d = 1e9;
     regOut = 0.0;
 
-    float fi = fgSpineIndexAt(p.x, column_len);
+    float fi = fgSpineIndexAt(p.x, len);
     int c = (int)round(fi);
 
     [loop] for (int k = -3; k <= 3; ++k) {
@@ -72,17 +77,17 @@ float mapScene(float3 p, float rib, out float regOut)
     return d;
 }
 
-float mapD(float3 p, float rib) { float r; return mapScene(p, rib, r); }
+float mapD(float3 p, float rib, float len) { float r; return mapScene(p, rib, len, r); }
 
-float3 calcNormal(float3 p, float rib)
+float3 calcNormal(float3 p, float rib, float len)
 {
     const float e = 0.0025;
     float2 k = float2(1.0, -1.0);
     return normalize(
-        k.xyy * mapD(p + k.xyy * e, rib) +
-        k.yyx * mapD(p + k.yyx * e, rib) +
-        k.yxy * mapD(p + k.yxy * e, rib) +
-        k.xxx * mapD(p + k.xxx * e, rib));
+        k.xyy * mapD(p + k.xyy * e, rib, len) +
+        k.yyx * mapD(p + k.yyx * e, rib, len) +
+        k.yxy * mapD(p + k.yxy * e, rib, len) +
+        k.xxx * mapD(p + k.xxx * e, rib, len));
 }
 
 [numthreads(8, 8, 1)]
@@ -125,6 +130,9 @@ void main(uint3 DTid : SV_DispatchThreadID)
     ro.xy = mul(N, ro.xy);
     rd.xy = mul(N, rd.xy);
 
+    // The same swept length the records were laid out at.
+    float colLen = column_len * (1.0 + sweep * sin(St[3].y * 6.2831853));
+
     float scanIdx = St[0].x;
     float kickE   = St[2].y;
     float hitE    = St[0].z;
@@ -144,11 +152,11 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // Bounding slab: the column is about 1.2 units tall and `column_len` long.
     [loop] for (int s = 0; s < 96; ++s) {
         float3 p = ro + rd * t;
-        if (abs(p.x) > column_len * 0.62 + 1.2 || abs(p.y) > 2.2 || abs(p.z) > 2.2) {
+        if (abs(p.x) > colLen * 0.62 + 1.2 || abs(p.y) > 2.2 || abs(p.z) > 2.2) {
             if (t > 2.0) break;
         }
         float reg;
-        float d = mapScene(p, rib_sweep, reg);
+        float d = mapScene(p, rib_sweep, colLen, reg);
 
         // GHOSTED SHELL. Inside the scan plane the bone is let through much
         // harder, which is the whole conceit of the reference: the scanner
@@ -172,7 +180,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
 
     if (hitT > 0.0) {
         float3 p = ro + rd * hitT;
-        float3 n = calcNormal(p, rib_sweep);
+        float3 n = calcNormal(p, rib_sweep, colLen);
 
         // Monochrome by intent. The reference is dark, monochromatic and
         // brutalist: the form comes from the edge, not from hue.

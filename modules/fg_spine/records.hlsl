@@ -18,8 +18,14 @@ void main(uint3 id : SV_DispatchThreadID)
     uint i = id.x;
     if (i >= (uint)FG_SPINE_N) return;
 
+    // The column extends and contracts along its own axis on its own clock.
+    // Applied HERE, in the plan authority, so the marcher and the annotation
+    // layer both see one column of one length and a label cannot end up on
+    // the vertebra next door at the extremes of the sweep.
+    float len = column_len * (1.0 + sweep * sin(St[3].y * 6.2831853));
+
     float4 A, B;
-    fgSpineNode((int)i, column_len, A, B);
+    fgSpineNode((int)i, len, A, B);
 
     // Breathing acts on the records, not on the marcher, so every consumer
     // sees the same expanded cage. Costal breathing lifts and widens the

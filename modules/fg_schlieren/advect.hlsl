@@ -62,6 +62,18 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // a banded profile and the picture is what the flow does to those bands.
     // The band pattern itself drifts, so the wake is not stamped from one
     // fixed comb.
+    // PRIME THE WHOLE SECTION ON A COLD START. The field is persistent, so
+    // once it is running it stays running, but from zeros it takes about ten
+    // seconds for gas to reach the far end - and the 60 s filmstrip's first
+    // frame is almost empty because of it. A look that fades up from black
+    // over ten seconds when it is selected cold is not something to discover
+    // during a set.
+    if (St[1].x < 0.25) {
+        float pr = fgtNoise3(float3(p.x * 2.3, p.y * 14.0, 0.0)) * 0.5
+                 + fgtNoise3(float3(p.x * 7.1, p.y * 31.0, 4.0)) * 0.5;
+        d = max(d, pr * inject * 0.5);
+    }
+
     if (p.x < 0.30) {
         float edge = 1.0 - smoothstep(0.0, 0.30, p.x);
         // A soft, drifting band profile. The first version squared a
@@ -70,9 +82,15 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // of the wall came out four times brighter than anywhere else. The
         // seeding has to be gentle precisely because the optics differentiate
         // it.
-        float band = 0.5 + 0.5 * sin(p.y * 19.0
-                        + fgtNoise3(float3(p.y * 3.0, eddyT * 0.8, 0.0)) * 7.0);
-        d = max(d, edge * band * inject * 0.55);
+        // Broken up in BOTH axes. A band profile that varies only with y is a
+        // comb, and a comb at the inlet photographs as a ruled grid stuck to
+        // the left edge of the wall - which is what the 60 s filmstrip showed
+        // in five of its six frames. Adding an x-varying term and a second
+        // octave turns it into texture the flow can take hold of.
+        float band = 0.5 + 0.5 * sin(p.y * 15.0
+                        + fgtNoise3(float3(p.x * 5.0, p.y * 3.0, eddyT * 0.8)) * 11.0);
+        band *= 0.45 + 0.55 * fgtNoise3(float3(p.x * 9.0, p.y * 17.0, eddyT * 1.3));
+        d = max(d, edge * band * inject * 0.62);
     }
 
     // Each body is a heated cylinder trailing its own plume, so the

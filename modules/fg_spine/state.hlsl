@@ -56,6 +56,7 @@ void main(uint3 id : SV_DispatchThreadID)
     // turns and wrapped at a whole turn, so the wrap is exactly continuous.
     float4 e = St[3];
     e.x = frac(e.x + dt * nod_rate);
+    e.y = frac(e.y + dt * sweep_rate);     // the column's own extension clock
     St[3] = e;
 
     float last = (float)(FG_SPINE_N - 1);
