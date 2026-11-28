@@ -495,25 +495,6 @@ function script.render(node, ui)
         ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
     end
 
-    -- THE AUDIO SOURCE ITSELF, because on the night the question is never
-    -- "is the gate open" but "is the right box plugged in". The desk had a
-    -- gate, a gain and three meters and no way to pick an input - so when
-    -- the feed was wrong there was nothing to do about it without leaving
-    -- the desk and hunting for the node.
-    --
-    -- `ui.rows` bound to show_audio draws the node's OWN parameter rows with
-    -- the host's own widgets, so Source Mode, the endpoint list, the WAV
-    -- path and Loop all arrive correct and stay correct if the node ever
-    -- gains a control. Writing a bespoke enum here would have been a second
-    -- copy of a list that changes when hardware is plugged in.
-    local aSt = sentinel.get("/sentinel/pipelines/show_audio/control_outputs/level") or 0
-    ui.section("audiosrc", string.format("AUDIO SOURCE  -  level %.3f", aSt))
-    -- 150 px clipped the list to its middle - Advanced and Analysis showed
-    -- while Source Mode and the endpoint selector, the only two anyone
-    -- needs on the night, were scrolled off the top. 330 fits the Source
-    -- group whole with room to scroll to the rest.
-    ui.rows("audiorows", "show_audio", -1, 430)
-
     ui.section("bank", "LOOKS  -  click to cue, double-click to launch")
     local labels, states = {}, {}
     for i = 1, n do
@@ -759,6 +740,36 @@ function script.render(node, ui)
     end
 
     node.state.rows_node = rowsFor
+
+    -- ---- SETUP, LAST ON PURPOSE -------------------------------------
+    --
+    -- This block used to sit directly under the header, 430 px of it,
+    -- which pushed the looks grid, the transport, the macros AND the cued
+    -- look's own parameter rows below the fold. The operator had to scroll
+    -- past the audio endpoint picker to reach the controls they actually
+    -- play, every single time.
+    --
+    -- Nothing here is touched during a set: the source and the endpoint are
+    -- chosen once at soundcheck. So it goes to the bottom, where scrolling
+    -- to it is the rare case rather than the constant one.
+    -- THE AUDIO SOURCE ITSELF, because on the night the question is never
+    -- "is the gate open" but "is the right box plugged in". The desk had a
+    -- gate, a gain and three meters and no way to pick an input - so when
+    -- the feed was wrong there was nothing to do about it without leaving
+    -- the desk and hunting for the node.
+    --
+    -- `ui.rows` bound to show_audio draws the node's OWN parameter rows with
+    -- the host's own widgets, so Source Mode, the endpoint list, the WAV
+    -- path and Loop all arrive correct and stay correct if the node ever
+    -- gains a control. Writing a bespoke enum here would have been a second
+    -- copy of a list that changes when hardware is plugged in.
+    local aSt = sentinel.get("/sentinel/pipelines/show_audio/control_outputs/level") or 0
+    ui.section("audiosrc", string.format("AUDIO SOURCE  -  level %.3f", aSt))
+    -- 150 px clipped the list to its middle - Advanced and Analysis showed
+    -- while Source Mode and the endpoint selector, the only two anyone
+    -- needs on the night, were scrolled off the top. 330 fits the Source
+    -- group whole with room to scroll to the rest.
+    ui.rows("audiorows", "show_audio", -1, 430)
 end
 
 return script
