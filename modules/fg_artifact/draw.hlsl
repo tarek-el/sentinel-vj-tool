@@ -48,7 +48,18 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // together and the panel never pulses as a unit. Research, sources and
     // the per-element proof: docs/ANALOG.md.
     float tubeT = _Time;                                  // the DISPLAY's clock
-    float tubeA = saturate(tube + flicker * 2.0);
+    // MULTIPLICATIVE, so the root fader still reaches zero.
+    //
+    // This was `tube + flicker * 2.0`, which is broken in a way that matters
+    // on the night: G18 runs Flicker at 0.5, so the sum saturated to 1.0 and
+    // the look sat at MAXIMUM fault rate permanently - and taking
+    // root.tube_amount to zero left it there, because the flicker term does
+    // not depend on it. The one control the operator has for backing this
+    // out did nothing on the look that was on air.
+    //
+    // As a product, `flicker` still scales how alive a panel looks relative
+    // to the others, and zero still means zero everywhere.
+    float tubeA = saturate(tube * (1.0 + 1.5 * flicker));
 
 
     float  Hf = (float)H;
@@ -274,10 +285,13 @@ void main(uint3 DTid : SV_DispatchThreadID)
         FgTubeEv eAlm = fgTube(32u, tubeT, tubeA);
         col += FG_BONE * 0.60 * hudInk(dReg, 0.11) * eReg.gain * eReg.drop;
         col += FG_IRON * 1.05 * hudLine(alienD, line_width * 0.85) * eAli.gain * eAli.drop;
-        // The fault line is gated through the scheduler too. SIGNOFF records this
-        // chatter as a fixed 5.9 s metronome with the words in a fixed order on
-        // eight looks; a hash-scheduled gate on top of it breaks that period
-        // without touching hudChatter, which other looks still share.
+        // The fault line's BRIGHTNESS faults like the others. Its APPEARANCES are
+        // not touched, and do not need to be: hudChatter's own header records
+        // that the 5.9 s metronome SIGNOFF complains about was already replaced
+        // - which fault shows is now chosen from real conditions (chaos, the
+        // hit envelope, whether audio is present) and not from a timer. The
+        // only clock left in it is a 6 Hz blink while an alarm is up, which is
+        // what an alarm lamp does.
         col += FG_BLOOD * 0.85 * faultUp * hudInk(alarmD, 0.12) * eAlm.gain * eAlm.drop;
     }
     // ------------------------------------------------- gothic furniture

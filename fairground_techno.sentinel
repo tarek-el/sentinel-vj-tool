@@ -2220,7 +2220,7 @@
         "glow": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.501000",
-        "kick": "0.283482",
+        "kick": "0.784723",
         "label_size": "29.091000",
         "line_width": "2.600000",
         "output_gain": "0.906000",
@@ -2232,7 +2232,7 @@
         "resolution_width": "5616",
         "ridge_gain": "1.100000",
         "scan_rate": "16.000000",
-        "snare_count": "63697.000000",
+        "snare_count": "65252.000000",
         "speed_mul": "1.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
@@ -3388,7 +3388,7 @@
         "glow": "1.000000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.283482",
+        "kick": "0.784723",
         "kick_count": "100000.000000",
         "label_size": "14.000000",
         "line_width": "2.600000",
@@ -3720,7 +3720,7 @@
         "glow": "0.900000",
         "glow_tight": "1.000000",
         "hit": "0.000000",
-        "kick": "0.044913",
+        "kick": "0.030473",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_arc",
         "resolution_height": "432",
@@ -3786,7 +3786,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795868774214,
+  "saved_at_ms": 1795869905459,
   "sources": [],
   "version": 7
 }

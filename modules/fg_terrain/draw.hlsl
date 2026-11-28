@@ -35,7 +35,18 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // together and the panel never pulses as a unit. Research, sources and
     // the per-element proof: docs/ANALOG.md.
     float tubeT = _Time;                                  // the DISPLAY's clock
-    float tubeA = saturate(tube + flicker * 2.0);
+    // MULTIPLICATIVE, so the root fader still reaches zero.
+    //
+    // This was `tube + flicker * 2.0`, which is broken in a way that matters
+    // on the night: G18 runs Flicker at 0.5, so the sum saturated to 1.0 and
+    // the look sat at MAXIMUM fault rate permanently - and taking
+    // root.tube_amount to zero left it there, because the flicker term does
+    // not depend on it. The one control the operator has for backing this
+    // out did nothing on the look that was on air.
+    //
+    // As a product, `flicker` still scales how alive a panel looks relative
+    // to the others, and zero still means zero everywhere.
+    float tubeA = saturate(tube * (1.0 + 1.5 * flicker));
 
 
     float  Hf  = (float)H;
@@ -139,6 +150,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         float TSZ = label_size * 1.4328;
         uint  prow = 18u;
         float dMark = 1e4, dLab = 1e4;
+        float labE = 0.0;      // per-label intensity, so each faults alone
         float shown = 0.0;
 
         [loop] for (uint sI = 0u; sI < 5u; ++sI) {
@@ -161,13 +173,26 @@ void main(uint3 DTid : SV_DispatchThreadID)
 
             dMark = min(dMark, hudCross(ppx, mp, 7.0));
             // Elevation in metres from the real sampled height.
-            dLab = min(dLab, hudNumSDF(ppx, mp + float2(11.0, -9.0), TSZ * 0.8, 2u,
-                                       em.w * 4200.0, 0));
+            //
+            // THE SLOT INDEX IS IN THE ELEMENT ID. Five summit labels are
+            // scattered right across the 26 m, and folding them into one
+            // `dLab` before applying one event made all five dim together -
+            // which is a group flicker across the whole wall, the exact
+            // thing the clause rules out. Each label carries its own id and
+            // its own already-inked intensity instead.
+            // Base 50, not 33: `33u + sI` spans 33..37 and would have
+            // collided with the literal 34u and 35u elements in this
+            // same pass, making them fault in lockstep with two of the
+            // peak labels. Indexed ids get a range of their own.
+            FgTubeEv eP = fgTube(50u + sI, tubeT, tubeA);
+            float dL1 = hudNumSDF(ppx, mp + float2(11.0, -9.0), TSZ * 0.8, 2u,
+                                  em.w * 4200.0, 0);
+            labE = max(labE, hudInk(dL1, 0.12) * eP.gain * eP.drop);
+            dLab = min(dLab, dL1);
             shown = 1.0;
         }
         c += AMB * peak_gain * 0.95 * hudLine(dMark, lw * 0.8);
-        FgTubeEv e33 = fgTube(33u, tubeT, tubeA);
-        c += AMB * peak_gain * 0.80 * hudInk(dLab, 0.12) * e33.gain * e33.drop;
+        c += AMB * peak_gain * 0.80 * labE;
     }
 
     // ---------------------------------------------------------- data block
@@ -242,10 +267,13 @@ void main(uint3 DTid : SV_DispatchThreadID)
         FgTubeEv eAlm = fgTube(32u, tubeT, tubeA);
         c += FG_BONE * 0.60 * hudInk(dReg, 0.11) * eReg.gain * eReg.drop;
         c += FG_IRON * 1.05 * hudLine(alienD, line_width * 0.85) * eAli.gain * eAli.drop;
-        // The fault line is gated through the scheduler too. SIGNOFF records this
-        // chatter as a fixed 5.9 s metronome with the words in a fixed order on
-        // eight looks; a hash-scheduled gate on top of it breaks that period
-        // without touching hudChatter, which other looks still share.
+        // The fault line's BRIGHTNESS faults like the others. Its APPEARANCES are
+        // not touched, and do not need to be: hudChatter's own header records
+        // that the 5.9 s metronome SIGNOFF complains about was already replaced
+        // - which fault shows is now chosen from real conditions (chaos, the
+        // hit envelope, whether audio is present) and not from a timer. The
+        // only clock left in it is a 6 Hz blink while an alarm is up, which is
+        // what an alarm lamp does.
         c += FG_BLOOD * 0.85 * faultUp * hudInk(alarmD, 0.12) * eAlm.gain * eAlm.drop;
     }
     // ------------------------------------------------- gothic furniture
