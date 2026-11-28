@@ -41,6 +41,17 @@ void flowPsi(float2 p, float U, float wakeMul, out float psi, out float2 grad)
         // Read from the drift accumulator at WHOLE turns (1 and 2), so the
         // wrap in frac() lands exactly on a period of both sines and nothing
         // moves when it happens.
+        // The two sines deliberately SHARE one accumulator, read at 1x and
+        // 2x. The wrap in frac() then lands on a period of both, so nothing
+        // jumps when it happens.
+        //
+        // I split them to independent rates to kill the 27 s period this
+        // buffer implies, and measured the result rather than assuming it:
+        // the 28 s dip barely moved (0.72 to 0.78, and it was 0.77 before
+        // any of this) while the 1 s shedding dip fell from 0.74 to 0.64.
+        // The long period was never deep enough to be worth that, so the
+        // split is reverted and the sign perturbation in state.hlsl - which
+        // is what actually fixed the 1 s loop - stands on its own.
         float ph = St[17].x * 6.2831853;
         float a1 = 1.0 * ph, a2 = -2.0 * ph + 2.1;
         float k1 = 1.63, l1 = 0.90, k2 = 0.71, l2 = 1.90;

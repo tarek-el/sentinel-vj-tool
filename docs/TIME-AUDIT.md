@@ -589,3 +589,61 @@ All three are now inside the range the rest of the show already occupied.
 L07 needed a stronger dim than the other two and its frame mean only moved
 0.056 to 0.043, so the look is not gutted.
 
+---
+
+# Corrections: five measurements were taken from truncated renders
+
+I ran `tl_process.py` in the same breath as `render_sequence` instead of
+waiting for the job to report `completed`. The script read whatever frames
+existed at that moment and then DELETED the directory, so the short clip is
+all that survives. Five measurements were affected and **three of them I had
+already reported as results**.
+
+Re-rendered at a full 600 frames and waited for the frame count before
+processing:
+
+| | reported | truncated at | **corrected** |
+|---|---|---|---|
+| G17 active width | 0.45 | 322 f | **0.34** |
+| G17 novelty | 0.0034 | 322 f | **0.0018** |
+| G21 driven | nov 0.0251 | 148 f | re-run pending |
+| L07 DJ zone | 1.42 | 231 f | **1.39** |
+
+**The G17 novelty claim is withdrawn.** I said the breathing graticule more
+than doubled novelty; at full length it moved 0.0016 to 0.0018, which is
+nothing. The ACTIVE WIDTH gain is real but smaller than claimed: 19 % to
+34 %, not 45 %. L07's sightline figure holds.
+
+Any measurement in this file taken from a clip shorter than 60 s is not
+comparable to the rest, because active width and novelty both grow with
+observation time.
+
+## G20, settled, including what cannot be claimed
+
+All four variants re-measured at 600 frames:
+
+| | 1 s dip | 27 s dip | novelty | churn | active |
+|---|---|---|---|---|---|
+| original | 0.31 | 0.83 | 0.0137 | 0.31 | 0.16 |
+| sign fix only | 0.74 | 0.84 | 0.0184 | 0.47 | 0.14 |
+| sign + phase split | 0.64 | 0.83 | 0.0165 | 0.48 | 0.15 |
+| **sign fix, split reverted** | 0.67 | 0.80 | 0.0165 | 0.48 | 0.15 |
+
+**The sign perturbation is the real fix**: the 1 s dip goes from 0.31 to
+about 0.68, and churn from 0.31 to 0.48.
+
+**Two things I cannot claim.** The last two rows are the SAME CODE and they
+measure 0.74 and 0.67, so this metric carries about +/-0.07 of run-to-run
+noise from the persistent state buffer - which means the 0.74-against-0.64
+gap I used to justify reverting the phase split was inside the noise. The
+split is reverted for simplicity, not on evidence.
+
+And the 27 s dip is 0.80 to 0.84 in EVERY variant **including the original**.
+The 27 s drift period the split was meant to remove was never deep enough to
+matter, so that whole detour fixed nothing. The detector still flags 27 s at
+a 65 % dip against its local trend where this shoulder measure says 0.80;
+the two disagree and I am not claiming the look is clean there.
+
+**Still open on G20: motion is confined to 15 % of the width** and none of
+this changed that.
+

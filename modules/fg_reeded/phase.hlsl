@@ -37,9 +37,14 @@ void main(uint3 id : SV_DispatchThreadID) {
     // chase_speed stays the operator's control and is still the MEAN rate.
     // Its own slow modulator shares no common period with it, so successive
     // passes down the flutes take different lengths of time.
+    // TWO ACCUMULATORS, for the reason set out in fg_topo/phase.hlsl: one
+    // wrapped phase read at 1x and 2.31x gives the modulator the period of
+    // its own accumulator. 1/0.0371 is 27.0 s and the look measured exactly
+    // a 27.0 s repeat afterwards - my own modulator, not the look.
     b.z = frac(b.z + dt * 0.0371);
-    float cm = 6.2831853 * b.z;
-    a.w += dt * chase_speed * (1.0 + 0.40 * sin(cm) + 0.24 * sin(cm * 2.31 + 0.7));
+    b.w = frac(b.w + dt * 0.0214);
+    a.w += dt * chase_speed * (1.0 + 0.40 * sin(6.2831853 * b.z)
+                                   + 0.24 * sin(6.2831853 * b.w + 0.7));
 
     b.x += dt * breathe_rate;                // the lens breathing in and out
     b.y += dt * ripple_speed;                // a wave running through the glass
