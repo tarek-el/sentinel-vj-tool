@@ -1,0 +1,158 @@
+{
+ "L10_eclipse": [
+  "moon_off",
+  "contact_frac",
+  "sun_y",
+  "moon_y"
+ ],
+ "L01_frosted": [
+  "field_height",
+  "wander",
+  "frost_scale",
+  "frost_aniso"
+ ],
+ "L02_reeded": [
+  "beam_count",
+  "beam_spread",
+  "beam_width",
+  "beam_core"
+ ],
+ "L07_slit": [
+  "traverse",
+  "slit_height",
+  "slit_width",
+  "fog_scale"
+ ],
+ "L08_lines": [
+  "line_thickness",
+  "line_glow",
+  "block_x",
+  "block_y"
+ ],
+ "L09_behind": [
+  "pool_y",
+  "cool_offset",
+  "cool_gain",
+  "smear_len"
+ ],
+ "L05_caustics": [
+  "wave_count",
+  "aniso",
+  "focus",
+  "sharpness"
+ ],
+ "L04_topo": [
+  "terrain_scale",
+  "terrain_aniso",
+  "drift",
+  "evolve"
+ ],
+ "L03_sort": [
+  "field_detail",
+  "contrast",
+  "floor_cut",
+  "drift_speed"
+ ],
+ "L06_dust": [
+  "scale_far",
+  "scale_mid",
+  "scale_near",
+  "aniso"
+ ],
+ "L11_horizon": [
+  "horizon_soft",
+  "masses",
+  "mass_width",
+  "mirage_depth"
+ ],
+ "L12_catenary": [
+  "sag_var",
+  "span_var",
+  "thickness",
+  "glow"
+ ],
+ "G12_water": [
+  "ripple_scale",
+  "ripple_speed",
+  "chop",
+  "tube_count"
+ ],
+ "G20_flow": [
+  "cyl_radius",
+  "vortex_decay",
+  "line_warp",
+  "line_dim"
+ ],
+ "G17_orbital": [
+  "planet_x",
+  "planet_r",
+  "globe_gain",
+  "grat_step"
+ ],
+ "G19_signal": [
+  "trace_width",
+  "envelope",
+  "marker_gain",
+  "inset_zoom"
+ ],
+ "G18_terrain": [
+  "terrain_scale",
+  "wave_speed",
+  "fog",
+  "ridge_gain"
+ ],
+ "G21_tracks": [
+  "spread",
+  "front_time",
+  "vertex_x",
+  "track_gain"
+ ],
+ "G22_starchart": [
+  "star_gain",
+  "min_radius",
+  "band_gain",
+  "twinkle"
+ ],
+ "G23_circuit": [
+  "pulse_rate",
+  "pulse_gain",
+  "trace_gain",
+  "lane_count"
+ ],
+ "G24_artifact": [
+  "solid_r",
+  "solid_x",
+  "edge_gain",
+  "inner_gain"
+ ],
+ "G25_spine": [
+  "column_len",
+  "roll",
+  "sweep",
+  "sweep_rate"
+ ],
+ "G26_axial": [
+  "helix",
+  "plate_thick",
+  "rib_sweep",
+  "breathe"
+ ],
+ "G27_schlieren": [
+  "turb_scale",
+  "turb_rate",
+  "bodies",
+  "body_size"
+ ],
+ "G28_arc": [
+  "branches",
+  "corona",
+  "streamers",
+  "bank_rate"
+ ],
+ "G29_focal": [
+  "focus_rate",
+  "filament_width",
+  "pitch_near",
+  "drift"
+ ]
+}

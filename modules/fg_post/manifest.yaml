@@ -60,6 +60,15 @@ parameters:
   - { name: grain_rate, display: "Grain Rate (Hz)", group: "Sensor", type: float, min: 1.0, max: 60.0, default: 24.0, description: "How often the noise is redrawn. Below the frame rate it holds for a frame or two instead of crawling." }
   - { name: grain_chroma, display: "Chroma Noise", group: "Sensor", type: float, min: 0.0, max: 1.0, default: 0.12, description: "A real sensor's colour channels are independent, so its noise has a chroma component. Kept low because on an LED wall strong chroma noise reads as dead pixels." }
 
+  # THE GRADE. A colour grade is a CAMERA operation, so it belongs in this node
+  # - the one every look funnels through - and never in a look's own compose,
+  # which is where the CRT/tube DISPLAY stage lives. All three default to
+  # EXACT identity, by construction rather than by tuning, so the grade can sit
+  # in the chain permanently without changing a signed-off look.
+  - { name: grade_temp, display: "Temperature", group: "Grade", type: float, min: -1.0, max: 1.0, default: 0.0, description: "Warm/cool. Positive raises red and drops blue; negative does the reverse. A plain channel gain rather than a chromatic-adaptation transform, because at a gig the control has to be predictable - and the whole range is a nudge, not a correction. Runs in scene-referred light BEFORE the gamma encode, because white balance is a property of the light that reached the sensor; grading after the encode tints the blacks and shifts the midpoint. 0 is a gain of exactly (1,1,1)." }
+  - { name: grade_tint, display: "Tint", group: "Grade", type: float, min: -1.0, max: 1.0, default: 0.0, description: "Green against magenta, the other axis of white balance. Deliberately gentler than Temperature: a green cast reads as a fault on skin and on haze, so this is for correcting one, not creating one." }
+  - { name: grade_sat, display: "Saturation", group: "Grade", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Pulls toward or away from Rec.709 luma, so desaturating HOLDS perceived brightness instead of darkening the reds. At 0 the show is monochrome; above 1 it pushes and is allowed to clip at the encode, which is where clipping belongs. At exactly 1 the code returns the colour untouched with no luminance round-trip at all." }
+
   - { name: level, display: "Level", group: "Output", type: float, min: 0.0, max: 2.0, default: 1.0, description: "Global master. The one fader to pull if the wall is too hot for the room." }
   - { name: gamma_out, display: "Gamma", group: "Output", type: float, min: 0.4, max: 2.5, default: 1.0 }
   - { name: black_lift, display: "Black Lift", group: "Output", type: float, min: 0.0, max: 0.08, default: 0.006, description: "Keeps the bottom of the range off absolute zero, where LED drivers are least well behaved - and where a recording never sits either, because there is always a little flare and sensor bias." }

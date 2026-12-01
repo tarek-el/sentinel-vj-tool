@@ -214,7 +214,8 @@ function script.control_process(node, ctx)
     sentinel.subscribe("/sentinel/pipelines/root/parameters/tube_amount")
     sentinel.subscribe("/sentinel/pipelines/root/parameters/tempo")
     sentinel.subscribe("/sentinel/pipelines/root/control_outputs/bar_phase")
-    for _, nm in { "camera", "level", "gamma_out", "glare_gain" } do
+    for _, nm in { "camera", "level", "gamma_out", "glare_gain",
+                   "grade_temp", "grade_tint", "grade_sat" } do
         sentinel.subscribe("/sentinel/pipelines/fg_post/parameters/" .. nm)
     end
     -- The canvas size has to come from a GENERATOR: fg_post is a filter and
@@ -238,10 +239,16 @@ function script.control_process(node, ctx)
         sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/palette")
     end
 
+    -- MACRO SUBSCRIPTIONS FOLLOW THE BANK'S REAL LENGTH, never a constant.
+    -- These loops were hard-coded to 4 while the bank grew to 8, which does
+    -- not error: `sentinel.get` on an unsubscribed path simply returns nil, so
+    -- knobs 5 to 8 would have drawn at their defaults for ever and silently
+    -- ignored the look's actual values. The same class of fault as the CANVAS
+    -- tile, and just as quiet.
     if cueNode ~= node.state.subbed then
         local prev = node.state.subbed
         if prev then
-            for i = 1, 4 do
+            for i = 1, macro_count(prev) do
                 local pth = macro_path(prev, i)
                 -- Keep the live look's paths: the macros still read them.
                 if pth and prev ~= (looks[(sw.on_air or -1) + 1] or {}).node then
@@ -252,7 +259,7 @@ function script.control_process(node, ctx)
         node.state.subbed = cueNode
     end
     if cueNode then
-        for i = 1, 4 do
+        for i = 1, macro_count(cueNode) do
             local pth = macro_path(cueNode, i)
             if pth then sentinel.subscribe(pth) end
         end

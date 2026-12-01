@@ -158,6 +158,43 @@ void main(uint3 DTid : SV_DispatchThreadID) {
     // but on an LED wall it reads as dead pixels, so it stays low by default.
     col += lerp(gY.xxx, gC, saturate(grain_chroma)) * amp;
 
+    // ---- GRADE --------------------------------------------------------------
+    //
+    // A COLOUR GRADE IS A CAMERA OPERATION, which is why it lives here and not
+    // in any look's compose: this is the one node all 26 looks funnel through
+    // on their way out, so grading here grades the show rather than a look.
+    // (The reverse of the rule for the CRT/tube stage, which is a DISPLAY and
+    // must stay in each look's own compose.)
+    //
+    // IT RUNS BEFORE level/gamma/black_lift, in scene-referred light, because
+    // white balance is a property of the light that reached the sensor. Doing
+    // it after the gamma encode would tint the blacks and shift the midpoint.
+    //
+    // EXACT IDENTITY AT THE DEFAULTS, and by construction rather than by
+    // tuning: temperature 0 and tint 0 give a gain of exactly (1,1,1), and
+    // saturation 1 returns `col` unchanged with no luminance round-trip at
+    // all. This is the kit's identity contract and it is what lets the grade
+    // be left in the chain permanently.
+    if (abs(grade_temp) > 1e-6 || abs(grade_tint) > 1e-6)
+    {
+        // Warm raises red and drops blue; tint trades green against magenta.
+        // Deliberately a simple channel gain, not a chromatic-adaptation
+        // transform: the control has to be predictable on a wall at a gig,
+        // and the whole range is a nudge rather than a correction.
+        float3 g = float3(1.0 + 0.30 * grade_temp,
+                          1.0 + 0.18 * grade_tint,
+                          1.0 - 0.30 * grade_temp);
+        col *= g;
+    }
+    if (abs(grade_sat - 1.0) > 1e-6)
+    {
+        // Rec.709 luma, so desaturating holds perceived brightness instead of
+        // darkening the reds. Values above 1 push saturation and are allowed
+        // to clip at the encode below, which is where clipping belongs.
+        float y = dot(col, float3(0.2126, 0.7152, 0.0722));
+        col = lerp(y.xxx, col, grade_sat);
+    }
+
     // ---- ENCODE ------------------------------------------------------------
     col *= level;
     col = max(col, 0.0);

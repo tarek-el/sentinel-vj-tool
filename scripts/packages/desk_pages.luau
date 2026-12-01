@@ -164,36 +164,50 @@ function P.macros(ctx)
         end
     end
 
-    -- TWO STRIPS, NOT A GRID. The knob row and the reset row want different
-    -- heights and `ui.grid_begin` takes one cell size for every cell; asking
-    -- for a zero-height row stops the whole surface with "UI grid cell size
-    -- must be positive".
-    ui.strip_begin("mstrip", "horizontal", -1, 8)
-    for i = 1, count do
-        local pth  = ctx.macro_path(cued.node, i)
-        local dflt = m[i][5]
-        if type(dflt) ~= "number" then dflt = m[i][3] end
-        local curv = ctx.sentinel.get(pth)
-        if type(curv) ~= "number" then curv = dflt end
-        local c, v = ui.knob("mk" .. i, m[i][1], curv, dflt, m[i][3], m[i][4], 52)
-        if c then ctx.sentinel.set(pth, v) end
-    end
-    ui.strip_end()
+    -- ROWS OF FOUR, EACH WITH ITS OWN RESET STRIP.
+    --
+    -- The bank is now up to EIGHT per look. Eight knobs in one strip share the
+    -- row width between them and each ends up too narrow to read its label or
+    -- grab reliably, so the bank wraps at four - which also keeps the familiar
+    -- four-knob shape for the hardware CC lane.
+    --
+    -- TWO STRIPS PER ROW, NOT A GRID: the knob row and the reset row want
+    -- different heights and `ui.grid_begin` takes one cell size for every
+    -- cell; asking for a zero-height row stops the whole surface with
+    -- "UI grid cell size must be positive".
+    local PER_ROW = 4
+    local rowCount = math.ceil(count / PER_ROW)
+    for r = 0, rowCount - 1 do
+        local first = r * PER_ROW + 1
+        local last  = math.min(first + PER_ROW - 1, count)
 
-    ui.strip_begin("mrststrip", "horizontal", -1, 8)
-    for i = 1, count do
-        local pth  = ctx.macro_path(cued.node, i)
-        local dflt = m[i][5]
-        if type(dflt) ~= "number" then dflt = m[i][3] end
-        local curv = ctx.sentinel.get(pth)
-        if type(curv) ~= "number" then curv = dflt end
-        -- Dim while the knob already sits at its default, so the row shows at
-        -- a glance what has been touched.
-        local atDef = math.abs(curv - dflt) <= 1e-6
-        ui.pad("mrst" .. i, "RST", "momentary",
-               atDef and "empty" or "loaded", "link", nil, nil, -1, 20)
+        ui.strip_begin("mstrip" .. r, "horizontal", -1, 8)
+        for i = first, last do
+            local pth  = ctx.macro_path(cued.node, i)
+            local dflt = m[i][5]
+            if type(dflt) ~= "number" then dflt = m[i][3] end
+            local curv = ctx.sentinel.get(pth)
+            if type(curv) ~= "number" then curv = dflt end
+            local c, v = ui.knob("mk" .. i, m[i][1], curv, dflt, m[i][3], m[i][4], 52)
+            if c then ctx.sentinel.set(pth, v) end
+        end
+        ui.strip_end()
+
+        ui.strip_begin("mrststrip" .. r, "horizontal", -1, 8)
+        for i = first, last do
+            local pth  = ctx.macro_path(cued.node, i)
+            local dflt = m[i][5]
+            if type(dflt) ~= "number" then dflt = m[i][3] end
+            local curv = ctx.sentinel.get(pth)
+            if type(curv) ~= "number" then curv = dflt end
+            -- Dim while the knob already sits at its default, so the row shows
+            -- at a glance what has been touched.
+            local atDef = math.abs(curv - dflt) <= 1e-6
+            ui.pad("mrst" .. i, "RST", "momentary",
+                   atDef and "empty" or "loaded", "link", nil, nil, -1, 20)
+        end
+        ui.strip_end()
     end
-    ui.strip_end()
 end
 
 -- Program and cue previews, stacked, each at an exact width.
@@ -301,13 +315,31 @@ function P.show(ctx)
                                "horizontal", role or "link", nil, 230, 40)
         if c then sentinel.set(p, nv) end
     end
+    ui.strip_begin("camstrip", "horizontal", -1, 10)
     post("camera", "Camera", 1.0, 0.0, 1.5, "accent")
-    ui.same_line()
     post("level", "Level", 1.0, 0.0, 2.0)
-    ui.same_line()
     post("gamma_out", "Gamma", 1.0, 0.4, 2.5)
-    ui.same_line()
     post("glare_gain", "Scatter", 0.38, 0.0, 2.0)
+    ui.strip_end()
+
+    -- COLOUR, and it is deliberately HERE rather than per look.
+    --
+    -- Sized by reading all 32 manifests rather than guessed: colour parameters
+    -- existed on exactly TWO looks (fg_starchart's palette and accent_sat,
+    -- fg_water's palette), and the shared HUD palette is `static const
+    -- float3`. So show-wide colour could not be exposed - it had to be BUILT,
+    -- and the honest place is fg_post, the one node all 26 looks funnel
+    -- through. A grade is a camera operation; the CRT/tube stage is a display
+    -- one and stays in each look's compose.
+    --
+    -- All three default to exact identity by early-out, so leaving them in the
+    -- chain cannot change a signed-off look.
+    ui.section("colour", "COLOUR")
+    ui.strip_begin("gradestrip", "horizontal", -1, 10)
+    post("grade_temp", "Temp", 0.0, -1.0, 1.0, "warn")
+    post("grade_tint", "Tint", 0.0, -1.0, 1.0, "warn")
+    post("grade_sat", "Saturation", 1.0, 0.0, 2.0, "accent")
+    ui.strip_end()
 
     -- CANVAS, read from a real node rather than stated. The show was
     -- composed for 5616x432 and now renders 1920x1080, and a desk that does
