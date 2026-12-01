@@ -33,3 +33,6 @@ refs/
 
 # Local pre-edit copies of scripts. Git history is the real rollback.
 scripts/_backup/
+
+# Reframe survey evidence: the 26 looks at 1920x1080, as source for the fix.
+!docs/reframe/*.png
