@@ -181,7 +181,7 @@
         "entityId": "show_audio",
         "id": 2,
         "logicalSize": [
-          3448555.25,
+          3691086.75,
           390.3999938964844
         ],
         "posX": -700.0,
@@ -195,8 +195,8 @@
         "entityId": "L07_slit",
         "id": 10,
         "logicalSize": [
-          3448004.75,
-          523.7999877929688
+          3690536.75,
+          515.7999877929688
         ],
         "posX": -150.0,
         "posY": 293.72412109375,
@@ -209,7 +209,7 @@
         "entityId": "fg_bands",
         "id": 3,
         "logicalSize": [
-          3448359.25,
+          3690890.75,
           406.3999938964844
         ],
         "posX": -504.0,
@@ -223,7 +223,7 @@
         "entityId": "L10_eclipse",
         "id": 4,
         "logicalSize": [
-          3448004.75,
+          3690536.75,
           763.7000122070313
         ],
         "posX": -150.0,
@@ -237,7 +237,7 @@
         "entityId": "L01_frosted",
         "id": 5,
         "logicalSize": [
-          3448004.75,
+          3690536.75,
           518.4000244140625
         ],
         "posX": -150.0,
@@ -250,15 +250,9 @@
         "displayName": "fg_post",
         "entityId": "fg_post",
         "id": 7,
-        "logicalPreview": [
-          8.0,
-          39.5,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          68.19999694824219
+          3581864.5,
+          32.0
         ],
         "posX": 874.7621459960938,
         "posY": 745.475341796875,
@@ -271,7 +265,7 @@
         "entityId": "FairGround_Wall",
         "id": 8,
         "logicalSize": [
-          3446705.5,
+          3582490.75,
           161.6999969482422
         ],
         "posX": 1149.293701171875,
@@ -285,8 +279,8 @@
         "entityId": "L02_reeded",
         "id": 9,
         "logicalSize": [
-          3448004.75,
-          634.0
+          3690536.75,
+          626.0
         ],
         "posX": -150.0,
         "posY": 167.49432373046875,
@@ -299,8 +293,8 @@
         "entityId": "L08_lines",
         "id": 11,
         "logicalSize": [
-          3448004.75,
-          413.29998779296875
+          3690536.75,
+          405.29998779296875
         ],
         "posX": -150.0,
         "posY": 420.1776123046875,
@@ -313,8 +307,8 @@
         "entityId": "L09_behind",
         "id": 12,
         "logicalSize": [
-          3448004.75,
-          301.1000061035156
+          3690536.75,
+          293.1000061035156
         ],
         "posX": -150.0,
         "posY": 548.3423461914063,
@@ -327,8 +321,8 @@
         "entityId": "L05_caustics",
         "id": 13,
         "logicalSize": [
-          3448004.75,
-          189.39999389648438
+          3690536.75,
+          181.39999389648438
         ],
         "posX": -150.0,
         "posY": 676.0309448242188,
@@ -340,15 +334,9 @@
         "displayName": "L04_topo",
         "entityId": "L04_topo",
         "id": 14,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          66.0
+          3583798.0,
+          69.80000305175781
         ],
         "posX": -150.0,
         "posY": 803.6774291992188,
@@ -360,15 +348,9 @@
         "displayName": "L03_sort",
         "entityId": "L03_sort",
         "id": 15,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          66.4000015258789
+          3583051.5,
+          32.0
         ],
         "posX": -150.0,
         "posY": 931.3239135742188,
@@ -380,15 +362,9 @@
         "displayName": "L06_dust",
         "entityId": "L06_dust",
         "id": 16,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          65.5
+          3583051.5,
+          32.0
         ],
         "posX": -150.0,
         "posY": 1058.97021484375,
@@ -400,15 +376,9 @@
         "displayName": "preview_wall",
         "entityId": "preview_wall",
         "id": 17,
-        "logicalPreview": [
-          8.0,
-          39.5,
-          140.0,
-          78.69999694824219
-        ],
         "logicalSize": [
-          156.0,
-          126.19999694824219
+          3581617.25,
+          211.1999969482422
         ],
         "posX": 1122.142333984375,
         "posY": 887.7214965820313,
@@ -420,15 +390,9 @@
         "displayName": "L11_horizon",
         "entityId": "L11_horizon",
         "id": 18,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          65.5999984741211
+          3583051.5,
+          32.0
         ],
         "posX": -150.0,
         "posY": 1187.004638671875,
@@ -461,7 +425,7 @@
         "entityId": "fg_desk",
         "id": 21,
         "logicalSize": [
-          3447173.5,
+          3582958.5,
           970.0999755859375
         ],
         "posX": 681.4786376953125,
@@ -474,15 +438,9 @@
         "displayName": "look_switch",
         "entityId": "look_switch",
         "id": 22,
-        "logicalPreview": [
-          8.0,
-          38.70000076293945,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          133.3000030517578,
-          893.5999755859375
+          3582684.75,
+          540.7999877929688
         ],
         "posX": 216.8125,
         "posY": 822.3658447265625,
@@ -494,15 +452,9 @@
         "displayName": "fg_loupe",
         "entityId": "fg_loupe",
         "id": 26,
-        "logicalPreview": [
-          8.0,
-          39.5,
-          140.0,
-          31.5
-        ],
         "logicalSize": [
-          156.0,
-          79.0
+          3582158.0,
+          646.0
         ],
         "posX": 1139.823974609375,
         "posY": 741.158935546875,
@@ -1845,7 +1797,7 @@
   "input": {
     "activeSource": ""
   },
-  "layout": "[Window][Terminal]\nPos=0,37\nSize=686,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=689,1594\nSize=469,100\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=689,1594\nSize=469,100\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2440,37\nSize=440,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=1161,1594\nSize=1276,100\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=689,37\nSize=1748,1554\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G12_water]\nPos=1088,489\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=1088,489\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=686,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=2191,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1748,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,930 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,100 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=469,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=1276,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=440,887 Selected=0x8C72BEA8\n\n",
+  "layout": "[Window][Terminal]\nPos=0,37\nSize=686,1644\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=689,1581\nSize=150,100\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=689,1581\nSize=150,100\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=996,37\nSize=440,1644\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=842,1581\nSize=151,100\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=1436,1644\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=689,37\nSize=304,1541\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G12_water]\nPos=1088,489\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=1088,489\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=2,82 Size=1436,1644 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=686,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=2191,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1748,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,930 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,100 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=469,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=1276,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=440,887 Selected=0x8C72BEA8\n\n",
   "name": "fairground_techno",
   "nodePresets": [
     {
@@ -3031,7 +2983,7 @@
         "render_budget_us": "2000",
         "rows_h": "430.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030400000070616765010000000000000840030700000076657273696f6e0100000000000010400303000000637565010000000000002a4000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"0403040000006761696e01000000000000f03f0307000000746573745f6f6e0200030700000076657273696f6e0100000000000010400303000000637565010000000000002a4003040000007061676501000000000000f03f00\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3193,10 +3145,10 @@
         "flow_speed": "0.568000",
         "ghost": "0.060000",
         "glow": "0.877000",
-        "hat": "0.183238",
+        "hat": "0.051945",
         "hit": "0.000000",
         "hud_gain": "1.216000",
-        "kick": "0.031987",
+        "kick": "0.558881",
         "label_size": "27.336000",
         "line_density": "32.000000",
         "line_dim": "0.050000",
@@ -3417,7 +3369,7 @@
         "grid_gain": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.589000",
-        "kick": "0.031987",
+        "kick": "0.558881",
         "label_size": "39.124001",
         "line_width": "5.186000",
         "min_radius": "1.600000",
@@ -3777,7 +3729,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1796166940748,
+  "saved_at_ms": 1796167457231,
   "sources": [],
   "version": 7
 }
