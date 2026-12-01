@@ -139,7 +139,8 @@ end
 -- desk that came back on a page that no longer exists would be a reload that
 -- loses the operator's place for no reason.
 function script.serialize(node)
-    return { version = 4, cue = node.state.cue, page = node.state.page }
+    return { version = 4, cue = node.state.cue, page = node.state.page,
+             gain = node.state.gain, test_on = node.state.test_on }
 end
 
 function script.deserialize(node, saved)
@@ -150,6 +151,8 @@ function script.deserialize(node, saved)
         local p = tonumber(saved.page)
         if type(p) ~= "number" or p < 1 or p > 4 then p = 1 end
         node.state.page = p
+        if type(saved.gain) == "number" then node.state.gain = saved.gain end
+        node.state.test_on = saved.test_on == true
         node.state.launch_held = true
     end
 end
@@ -207,6 +210,11 @@ function script.control_process(node, ctx)
     sentinel.subscribe("/sentinel/pipelines/root/parameters/wall_level")
     sentinel.subscribe("/sentinel/pipelines/root/parameters/master_speed")
     sentinel.subscribe("/sentinel/pipelines/root/parameters/audio_enable")
+    -- PROBED 2026-12-02. v1 recorded "scripts can WRITE root but cannot READ
+    -- it" and had the GAIN knob own its value because of it. That diagnosis
+    -- never accounted for the fact that `sentinel.get` reads only SUBSCRIBED
+    -- paths - and this path was never subscribed. Subscribing it is the test.
+    sentinel.subscribe("/sentinel/pipelines/root/parameters/audio_depth")
     -- SHOW page reads these. `sentinel.get` only reads SUBSCRIBED paths and
     -- returns nil otherwise, which is how the CANVAS tile silently fell back
     -- to printing a bare aspect ratio - the read was never going to work, and
@@ -463,6 +471,15 @@ function script.render(node, ui)
     -- is cued, LAUNCH, HIT, the fade progress, and the audio gate with its
     -- meters.
     ui.section("hdr", "FAIRGROUND WALL", "monitor")
+    -- A STRIP, for the reason the masters row needed one: this is a long
+    -- same_line() chain of fixed pixel widths, and on a narrow window the
+    -- right-hand end of it - the hat meter, TEST and the fade readout - ran
+    -- off the edge where nobody could reach them. A strip shares the row.
+    -- TWO ROWS, NOT ONE STRIP. A single strip shares its row EQUALLY, so a
+    -- 24 px band meter claimed as much width as the LIVE tile and the look
+    -- names truncated to "G22_starch". The transport tiles keep explicit
+    -- widths on their own row; the audio cluster gets a strip of its own,
+    -- which is the part that was overflowing in the first place.
     ui.value_tile("tile_live", "LIVE", onAir and onAir.name or "-", "go", 260, 56)
     ui.same_line()
     ui.value_tile("tile_cue", "CUE", cued and cued.name or "-", "accent", 260, 56)
@@ -487,7 +504,13 @@ function script.render(node, ui)
     -- with this window closed - which is the point, because the drop is
     -- played from a controller.
     ui.pad("hit", "HIT", "momentary", "loaded", "warn", nil, nil, 110, 56)
-    ui.same_line()
+    if sw.progress and sw.progress < 1.0 then
+        ui.same_line()
+        ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
+    end
+
+    -- Row two: the audio cluster, in a strip of its own.
+    ui.strip_begin("audiostrip", "horizontal", -1, 6)
 
     -- AUDIO, with its own controls where they cannot be missed. The whole
     -- show's reactivity is gated by root.audio_enable, and it was once found
@@ -501,24 +524,41 @@ function script.render(node, ui)
         sentinel.set("/sentinel/pipelines/root/parameters/audio_enable",
                      aOn > 0.5 and 0 or 1)
     end
-    ui.same_line()
-    -- THE KNOB OWNS THE VALUE, because reading it back does not work.
-    -- Writing a root parameter from a Script WORKS; READING this one returns
-    -- nil, so an `or 1` fallback fired every frame and overwrote whatever the
-    -- drag had just produced - the knob redrew at its fallback 60 times a
-    -- second and could not be moved. Proof is in the v1 history: with
-    -- audio_depth genuinely at 0.37 the knob still rendered 1.00.
+    -- THE OLD DIAGNOSIS HERE WAS WRONG, and it is worth keeping the
+    -- correction because it misled two sessions.
     --
-    -- RANGE CORRECTED TO 0..1. v1 gave this knob 0..2 while root.audio_depth
-    -- is declared max 1.0, so the whole upper half of its travel did nothing.
-    local ad = node.state.gain
-    if type(ad) ~= "number" then ad = 1.0; node.state.gain = ad end
+    -- v1 concluded "scripts can WRITE root but cannot READ it" - there is even
+    -- a commit by that name - and gave this knob ownership of its own value as
+    -- the fix. The evidence was real (with audio_depth genuinely at 0.37 the
+    -- knob still rendered 1.00) but the cause was not: **`sentinel.get` reads
+    -- only SUBSCRIBED paths and returns nil otherwise, and this path was never
+    -- subscribed.** Note that root.audio_enable WAS subscribed and did read
+    -- back, which is what made "root is unreadable" look plausible.
+    --
+    -- Probed 2026-12-02: subscribe it, set it to 0.37 from outside, reload -
+    -- the knob reads 0.37. Scripts read root fine.
+    --
+    -- RANGE ALSO CORRECTED, to 0..1. v1 gave this knob 0..2 while
+    -- root.audio_depth is declared max 1.0, so half its travel did nothing.
+    -- PREFER THE LIVE VALUE, fall back to the knob's own. If the subscribed
+    -- read works, the knob now tracks the parameter - so changing Audio Depth
+    -- from anywhere else moves it, and a reload no longer resets it to 1.00.
+    -- If the read really does return nil, this is exactly v1's behaviour and
+    -- nothing is lost.
+    local live = sentinel.get("/sentinel/pipelines/root/parameters/audio_depth")
+    local ad
+    if type(live) == "number" then
+        ad = live
+        node.state.gain = live
+    else
+        ad = node.state.gain
+        if type(ad) ~= "number" then ad = 1.0; node.state.gain = ad end
+    end
     local ch, av = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 1.0, 52, "accent")
     if ch then
         node.state.gain = av
         sentinel.set("/sentinel/pipelines/root/parameters/audio_depth", av)
     end
-    ui.same_line()
     -- THE METER HAS TO SIT AFTER THE GATE. Bound to fg_bands it read 0.44
     -- with audio switched OFF, because fg_bands is upstream of
     -- root.audio_enable - proving the analyser runs, which was never in
@@ -535,17 +575,13 @@ function script.render(node, ui)
     else
         ui.readout("audio_na", "NOT GATED", 14, "warn")
     end
-    ui.same_line()
     -- Per-band meters, so a missing band is visible rather than inferred.
     ui.meter_bound("m_bass", "/sentinel/pipelines/fg_bands/control_outputs/bass",
                    0.0, 1.0, "vertical", 24, 56, "link")
-    ui.same_line()
     ui.meter_bound("m_snare", "/sentinel/pipelines/fg_bands/control_outputs/snare",
                    0.0, 1.0, "vertical", 24, 56, "link")
-    ui.same_line()
     ui.meter_bound("m_hat", "/sentinel/pipelines/fg_bands/control_outputs/hat",
                    0.0, 1.0, "vertical", 24, 56, "link")
-    ui.same_line()
     -- TEST AUDIO. A TOGGLE that plays the reference track through the whole
     -- chain, hands-free, so the operator can watch the wall rather than the
     -- desk. THE LATCH LIVES IN SCRIPT STATE, NOT IN A READ-BACK: source_mode
@@ -572,10 +608,7 @@ function script.render(node, ui)
             sentinel.set("/sentinel/pipelines/root/parameters/audio_enable", 1)
         end
     end
-    if sw.progress and sw.progress < 1.0 then
-        ui.same_line()
-        ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
-    end
+    ui.strip_end()
 
     -- ---- THE PAGE TABS --------------------------------------------------
     --
@@ -644,7 +677,12 @@ function script.render(node, ui)
         -- ASK THE RENDERER ITS OWN SIZE. v1 hard-coded the 13:1 wall, and the
         -- canvas is now 16:9; a constant here would letterbox every preview
         -- while reporting success.
-        aspect = PAGES.wall_aspect(sentinel, node.params.live_preview),
+        -- Taken from the on-air LOOK, which is a generator and owns real
+        -- resolution numbers. Passing `live_preview` here asked fg_post, a
+        -- filter that declares none, so this always silently fell through to
+        -- the 16/9 fallback.
+        aspect = PAGES.wall_aspect(sentinel,
+                 (onAir and onAir.node) or (cued and cued.node) or node.params.live_preview),
     }
 
     if page == 1 then

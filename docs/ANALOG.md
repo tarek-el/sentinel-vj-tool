@@ -291,10 +291,23 @@ evidence.**
 |---|---|---|
 | G25 spine | yes, proven | yes, measured |
 | G26 axial | yes, proven | yes |
-| G18 terrain, G19 signal, G20 flow, G17 orbital, G21 tracks, G22 starchart, G23 circuit, G24 artifact | **no** | yes |
+| G19 signal, G20 flow, G17 orbital, G21 tracks, G22 starchart | **no** | yes |
+| G27 schlieren, G28 arc, G29 focal | **no** | yes |
+| G18 terrain, G23 circuit, G24 artifact | **no** | **declared but NOT wired** |
 
-All ten are wired to `root.tube_amount`, so one fader takes the whole display
-stage out of the show.
+**CORRECTED 2026-12-02, counted from the live expression list against the
+manifests.** The previous version of this table was wrong in BOTH directions:
+it listed G18, G23 and G24 as wired when they are not, and omitted G27, G28
+and G29, which are.
+
+THIRTEEN looks declare a `tube` parameter. Only TEN carry the expression
+`ref("root.tube_amount")` that binds it. So the desk's TUBE fader reaches ten
+looks, and **G18_terrain, G23_circuit and G24_artifact keep whatever value
+their `tube` parameter holds, whatever the fader is doing.**
+
+Wiring the missing three is three `sentinel_expression set` calls, but it
+would change three signed-off looks the moment the fader is non-zero, so it
+is a decision rather than a repair.
 
 G26 was proven with the same step test rather than assumed to inherit:
 control drift 0, 18 of 100 frames carrying an event, widest 0.94 % of the

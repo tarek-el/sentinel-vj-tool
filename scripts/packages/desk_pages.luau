@@ -37,6 +37,10 @@ P.NAMES = { "PERFORM", "LOOK", "SHOW", "SETUP" }
 -- the canvas changed to 1920x1080 that constant would have drawn every
 -- preview at 13:1 - a letterboxed sliver of a 16:9 image - while reporting
 -- success. The renderer knows its own size; ask it.
+-- THE FOURTH NIL READ. This asked the PREVIEW node for its resolution, and
+-- the preview node is fg_post - a filter, which declares no resolution
+-- parameters at all. So it always fell through to the 16/9 fallback and
+-- happened to be right, which is the worst way to be right. Ask a GENERATOR.
 function P.wall_aspect(sentinel, node_id)
     local w = sentinel.get("/sentinel/pipelines/" .. node_id .. "/parameters/resolution_width")
     local h = sentinel.get("/sentinel/pipelines/" .. node_id .. "/parameters/resolution_height")
@@ -317,9 +321,15 @@ function P.show(ctx)
     end
     ui.strip_begin("camstrip", "horizontal", -1, 10)
     post("camera", "Camera", 1.0, 0.0, 1.5, "accent")
-    post("level", "Level", 1.0, 0.0, 2.0)
+    -- NO "LEVEL" FADER HERE. `fg_post/parameters/level` carries the
+    -- expression `ref("root.wall_level")`, so a fader writing it would either
+    -- be stamped back by the driver every frame or CLEAR the expression and
+    -- silently kill the Wall fader on PERFORM, which is the control that
+    -- actually owns the show's output level. Two controls over one value, one
+    -- of them driven, is a trap rather than a convenience.
     post("gamma_out", "Gamma", 1.0, 0.4, 2.5)
     post("glare_gain", "Scatter", 0.38, 0.0, 2.0)
+    post("vignette", "Vignette", 0.22, 0.0, 1.0)
     ui.strip_end()
 
     -- COLOUR, and it is deliberately HERE rather than per look.

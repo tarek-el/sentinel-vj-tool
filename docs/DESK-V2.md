@@ -292,21 +292,49 @@ chroma spread    0.0056 -> 0.0091    (saturation up)
 Identity at the defaults is by **early-out**, not by tuning, so the grade can
 live in the chain permanently without altering a signed-off look.
 
-## The same bug, a third time
+## The same bug, FOUR times
 
 The macro subscribe loops were still `for i = 1, 4` while the bank grew to 8.
 That does not error - an unsubscribed `sentinel.get` returns nil - so knobs 5
 to 8 would have drawn at their defaults for ever and silently ignored the
 look's real values.
 
-**This is now three instances of one fault**: the CANVAS tile reading a filter
-that has no resolution parameters, the `kick`/`restart`/`palette` reads that
-were never subscribed, and this. The lesson is worth stating plainly:
+**This is now FOUR instances of one fault**, and the fourth is the worst
+because it was written down as a conclusion:
+
+1. The CANVAS tile asked `fg_post` - a filter - for `resolution_width`.
+2. `kick`, `restart` and `palette` were read but never subscribed.
+3. The macro subscribe loops stayed at 4 while the bank grew to 8.
+4. **`root.audio_depth`.** v1 concluded "scripts can WRITE root but cannot
+   READ it" - there is a commit by that name - and gave the GAIN knob
+   ownership of its own value as the fix. The evidence was real (the knob
+   rendered 1.00 while the parameter was 0.37) but the cause was not: the
+   path was never subscribed. Subscribe it, set it to 0.37 externally,
+   reload - the knob reads 0.37. **Scripts read root fine.** What made the
+   wrong conclusion plausible is that `root.audio_enable` WAS subscribed and
+   did read back.
+
+The lesson is worth stating plainly:
 
 > In this host, a read that was never going to work does not announce itself.
 > It returns nil, the UI renders a plausible fallback, and nothing at the call
 > site is wrong. **Every new `sentinel.get` needs a matching subscribe added in
 > the same edit**, and any fallback should look suspicious rather than tidy.
+
+## Two more faults found by driving the new pages
+
+- **The SHOW page had a "Level" fader over a DRIVEN path.**
+  `fg_post/parameters/level` carries `ref("root.wall_level")`, so that fader
+  would either be stamped back every frame or clear the expression and
+  silently kill the Wall fader that actually owns the show's output level.
+  Removed; Vignette took its place.
+- **The header overflowed.** It was a long `same_line()` chain at fixed pixel
+  widths, so on a narrow window the hat meter, TEST and the fade readout ran
+  off the right edge. Now two rows: the transport tiles keep explicit widths,
+  and the audio cluster has a strip of its own. A single strip for the whole
+  header was tried first and was worse - it shares the row EQUALLY, so a 24 px
+  band meter claimed as much width as the LIVE tile and the look names
+  truncated to "G22_starch".
 
 ## Verified by pointer, not asserted
 
@@ -317,8 +345,28 @@ NO STOMP   cue then moved to 13 while on_air STAYED 18
 RST        line_density forced to 50, pad clicked, landed on 32
 PAGES      all four drawn and screenshotted
 NOTES      tile reads "all looks reachable" after the 34/35 move
-DESK       tick 86 us, p99 238 us, misses 0, errors 0
+RST 5      cyl_radius forced to 0.95, pad clicked, landed on 0.17 -
+           proving the SECOND row of macros, which the first RST test
+           predated
+GAIN       reads 0.37 set externally, after a reload
+WARM       exactly [on-air, cue] after all the launch and cue moves, so the
+           reconcile still holds and nothing leaked
 ```
+
+## The acceptance test this document asked for
+
+Taken after cue changes, a launch and page changes **with no reload between**,
+which is what DESK-V2.md named as the test for the 10 ms spike:
+
+```
+budget_misses 0   render_misses 0   errors 0   skipped 0   budget_pauses 0
+tick 24.5 us (p99 283)   render 113 us (p50 82, p99 230) vs a 2000 us budget
+subscriptions 33 of 256   heap 824 kB
+```
+
+No spike reproduced. Note the subscription count: the on-air and cue macro
+paths are never unsubscribed, which is comfortable at 26 looks and worth
+watching nearer 40.
 
 ## Still open
 
@@ -331,3 +379,10 @@ DESK       tick 86 us, p99 238 us, misses 0, errors 0
 - **Per-look audio off** - deferred by the user. Note that the master gate
   does not silence `G19_signal` at all.
 - **A deliberate visual restyle** of the desk, as opposed to better structure.
+- **TAP is unproven in motion.** `root/actions/tap` exists (confirmed by
+  `list_actions`, so the invoke is correct), but setting a tempo needs
+  rhythmic taps at a known interval, which is a hand test rather than
+  something an injected click can do honestly.
+- **RESTART has not been seen.** It only draws for a look declaring
+  `restart`, which is L10_eclipse; the path is now subscribed but the pad has
+  not been observed appearing.
