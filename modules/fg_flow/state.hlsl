@@ -131,7 +131,13 @@ void main(uint3 id : SV_DispatchThreadID)
         float seed2 = frac(sin(g.z * 78.233 + 3.7) * 24634.6345);
 
         St[1 + slot] = float4(
-            cylinder_x + a * (1.15 + 0.55 * (seed2 - 0.5)),
+            // Vortices spawn just downstream of the cylinder, so this follows
+            // the SCALED centre or they would shed where the cylinder is not.
+            // `aspect` is not in scope in this pass, so it is derived here from
+            // _Resolution rather than assumed. FG_REF_ASPECT 13.0 keeps the
+            // reference frame exact: at 5616x432 this multiplier is 1.0.
+            cylinder_x * ((_Resolution.x / max(_Resolution.y, 1.0)) / 13.0)
+                + a * (1.15 + 0.55 * (seed2 - 0.5)),
             0.5 - sgn * a * (0.62 + 0.10 * seed),
             sgn * wake_strength * (0.80 + 0.35 * seed),
             0.0001);

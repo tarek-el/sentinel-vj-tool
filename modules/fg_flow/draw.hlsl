@@ -17,10 +17,40 @@ static const float3 ACC_COL  = float3(1.00, 0.60, 0.16);   // amber, measurement
 // ---------------------------------------------------------------- the field
 
 // Stream function and its exact gradient at p (screen heights).
-void flowPsi(float2 p, float U, float wakeMul, out float psi, out float2 grad)
+// ---------------------------------------------------------------------------
+// ASPECT-AGNOSTIC FRAMING
+//
+// This shader measures the world in SCREEN HEIGHTS (`p = ppx / Hf`), so the
+// visible horizontal extent IS the aspect ratio: 0..13.0 on the 13:1 wall this
+// look was composed for, but only 0..1.78 at 16:9. Every X POSITION authored
+// against that 13-unit-wide frame therefore falls off the edge on a narrower
+// one - the cylinder at 3.35 and the rake at 5.25 both did, which is why the
+// look appeared "sparse" at 1920x1080 when in fact its subject was gone.
+//
+// FIX: X POSITIONS SCALE WITH THE FRAME, SIZES DO NOT.
+//
+//   fxX(x) = x * (aspect / FG_REF_ASPECT)
+//
+// so a position authored at 3.35 of 13.0 stays at the same FRACTION of the
+// width at any aspect. Radii, distances, offsets and all Y coordinates are
+// left in screen heights, so the cylinder stays a circle, the wake keeps its
+// thickness, and the flow geometry is undistorted - only WHERE the subject
+// sits changes.
+//
+// EXACT AT THE REFERENCE FRAME. At 5616x432 the aspect is exactly 13.0, so
+// the multiplier is exactly 1.0 and every parameter, saved value and desk row
+// keeps its meaning. That is the regression gate: this look must still render
+// as signed off at its reference size.
+// ---------------------------------------------------------------------------
+#define FG_REF_ASPECT 13.0
+
+float fxScale(float aspect) { return aspect / FG_REF_ASPECT; }
+float fxX(float x, float aspect) { return x * fxScale(aspect); }
+
+void flowPsi(float2 p, float cx, float U, float wakeMul, out float psi, out float2 grad)
 {
     float  a  = cyl_radius;
-    float2 c  = float2(cylinder_x, 0.5);
+    float2 c  = float2(cx, 0.5);
     float2 d  = p - c;
     float  r2 = max(dot(d, d), 1e-5);
 
@@ -137,11 +167,14 @@ void main(uint3 DTid : SV_DispatchThreadID)
     float  hitE = g.w;
     float  U  = flow_speed * (1.0 + 2.0 * hitE);
     float  a  = cyl_radius;
-    float2 cc = float2(cylinder_x, 0.5);
+    // Scaled X positions. Sizes (a) deliberately NOT scaled.
+    float  cxS = fxX(cylinder_x, aspect);
+    float  rxS = fxX(rake_x,     aspect);
+    float2 cc = float2(cxS, 0.5);
 
     float psi; float2 grad;
     float wakeMul = 1.0 + hitE;
-    flowPsi(p, U, wakeMul, psi, grad);
+    flowPsi(p, cxS, U, wakeMul, psi, grad);
 
     float speed = length(grad);
     float inCyl = length(p - cc) < a ? 1.0 : 0.0;
@@ -205,7 +238,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // The kick surge: a band of light leaving the cylinder and reaching the
         // right-hand end of the wall in one beat. Its position is the real beat
         // phase and its size is the real kick envelope.
-        float surgeX = cylinder_x + (aspect - cylinder_x) * frac(_Beat);
+        float surgeX = cxS + (aspect - cxS) * frac(_Beat);
         float surge  = kick * audio_depth * exp(-pow((p.x - surgeX) / 0.9, 2.0));
         bright *= 1.0 + 1.6 * surge;
 
@@ -225,7 +258,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // does not fade at all, and the stagnation line followed psi = 0 right
         // through the vortex street - a measurement annotation drawn across
         // the whole wall, wandering through eddies it has no meaning inside.
-        float up  = 1.0 - smoothstep(cylinder_x + 0.1, cylinder_x + 2.2, p.x);
+        float up  = 1.0 - smoothstep(cxS + 0.1, cxS + 2.2, p.x);
         acc += ACC_COL * hudLine(dpx, line_width * 0.9) * up * (1.0 - inCyl);
     }
 
@@ -246,19 +279,19 @@ void main(uint3 DTid : SV_DispatchThreadID)
 
         // Diameter dimension under the cylinder, with its end ticks.
         float dy = (0.5 + a + 0.085) * Hf;
-        float dl = hudSeg(ppx, float2((cylinder_x - a) * Hf, dy), float2((cylinder_x + a) * Hf, dy));
-        float t1 = hudSeg(ppx, float2((cylinder_x - a) * Hf, dy - 5.0), float2((cylinder_x - a) * Hf, dy + 5.0));
-        float t2 = hudSeg(ppx, float2((cylinder_x + a) * Hf, dy - 5.0), float2((cylinder_x + a) * Hf, dy + 5.0));
+        float dl = hudSeg(ppx, float2((cxS - a) * Hf, dy), float2((cxS + a) * Hf, dy));
+        float t1 = hudSeg(ppx, float2((cxS - a) * Hf, dy - 5.0), float2((cxS - a) * Hf, dy + 5.0));
+        float t2 = hudSeg(ppx, float2((cxS + a) * Hf, dy - 5.0), float2((cxS + a) * Hf, dy + 5.0));
         acc += ACC_COL * 0.7 * hudLine(min(dl, min(t1, t2)), line_width * 0.75);
 
         // "D" and the live diameter, in screen heights.
         uint4 sD = uint4(68u, 0u, 0u, 0u);                       // "D"
-        acc += ACC_COL * 0.9 * hudInk(hudTextSDF(ppx, float2((cylinder_x - a) * Hf, dy + label_size * 1.5), TSZ, 2u, sD, 1u), 0.15);
-        acc += ACC_COL * 0.9 * hudInk(hudNumSDF(ppx, float2((cylinder_x - a) * Hf + label_size * 1.5, dy + label_size * 1.5), TSZ, 2u, 2.0 * a, 3), 0.15);
+        acc += ACC_COL * 0.9 * hudInk(hudTextSDF(ppx, float2((cxS - a) * Hf, dy + label_size * 1.5), TSZ, 2u, sD, 1u), 0.15);
+        acc += ACC_COL * 0.9 * hudInk(hudNumSDF(ppx, float2((cxS - a) * Hf + label_size * 1.5, dy + label_size * 1.5), TSZ, 2u, 2.0 * a, 3), 0.15);
 
         // Stagnation callout: a leader from the upstream stagnation point up
         // and to the left, with the label on its shoulder.
-        float2 sp  = float2((cylinder_x - a) * Hf, 0.5 * Hf);
+        float2 sp  = float2((cxS - a) * Hf, 0.5 * Hf);
         float2 kn  = sp + float2(-0.55 * Hf, -0.30 * Hf);
         float2 end = kn + float2(-0.75 * Hf, 0.0);
         acc += ACC_COL * 0.75 * hudLine(min(hudSeg(ppx, sp, kn), hudSeg(ppx, kn, end)), line_width * 0.7);
@@ -268,7 +301,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         uint4 sS = uint4(FG_C4(83u, 84u, 65u, 71u), FG_C4(78u, 65u, 84u, 73u), FG_C4(79u, 78u, 0u, 0u), 0u);
         acc += ACC_COL * hudInk(hudTextSDF(ppx, end + float2(4.0, -label_size * 0.55), TSZ, 1u, sS, 10u), 0.15);
         // ... and the real x of that point, in screen heights.
-        acc += ACC_COL * 0.85 * hudInk(hudNumSDF(ppx, end + float2(4.0, label_size * 1.1), TSZ, 2u, cylinder_x - a, 2), 0.15);
+        acc += ACC_COL * 0.85 * hudInk(hudNumSDF(ppx, end + float2(4.0, label_size * 1.1), TSZ, 2u, cxS - a, 2), 0.15);
     }
 
     // The probe rake, and the velocity profile across it. The profile is the
@@ -279,7 +312,9 @@ void main(uint3 DTid : SV_DispatchThreadID)
 
         if (abs(ppx.x - rpx) < 0.9 * Hf) {
             float psiR; float2 gradR;
-            flowPsi(float2(rake_x, p.y), U, wakeMul, psiR, gradR);
+            // The rake probes the flow at its own SCALED x, so the readout
+            // describes where the rake actually stands.
+            flowPsi(float2(rxS, p.y), cxS, U, wakeMul, psiR, gradR);
 
             // CLAMPED. A probe rake has a physical span, and an unclamped
             // deflection sends the trace off across the wall whenever a vortex
@@ -306,7 +341,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         // Second line, so the station never collides with the name however
         // many digits it grows.
         uint4 sXD = uint4(FG_C4(88u, 47u, 68u, 32u), 0u, 0u, 0u);     // "X/D "
-        float xd = (rake_x - cylinder_x) / max(2.0 * a, 1e-3);
+        float xd = (rxS - cxS) / max(2.0 * a, 1e-3);
         float ly = 0.052 * Hf + label_size * 1.55;
         acc += ACC_COL * 0.8 * hudInk(hudTextSDF(ppx, float2(rpx + 8.0, ly), TSZ, 2u, sXD, 3u), 0.15);
         acc += ACC_COL * 0.8 * hudInk(hudNumSDF(ppx, float2(rpx + 8.0 + label_size * 3.0, ly), TSZ, 2u, xd, 1), 0.15);
@@ -375,7 +410,12 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // of this claims to be one of the instrument's real measurements.
     {
         float alienD = 1e9, alarmD = 1e9, faultUp = 0.0;
-        float2 cOrg = float2(aspect - 2.10, 0.075) * Hf;
+        // RIGHT-ANCHORED, BUT CLAMPED ON SCREEN. This block is about 2.10 screen
+        // heights wide, and at 16:9 the whole frame is only 1.78 heights across,
+        // so `aspect - 2.10` went NEGATIVE and the readout anchored off the left
+        // edge. Clamping keeps it visible; on a frame this narrow it simply sits
+        // at the margin instead of right-aligned.
+        float2 cOrg = float2(max(aspect - 2.10, 0.04), 0.075) * Hf;
         float cz = label_size * 1.4328 * 0.70;
         float dReg = hudChatter(ppx, cOrg, cz, 0u, _Time, 3u,
                                 float4(line_density, cylinder_x, _Tempo, wake_strength),
