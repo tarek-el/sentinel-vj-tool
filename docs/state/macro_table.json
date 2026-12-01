@@ -1,0 +1,812 @@
+{
+ "order": [
+  "L10_eclipse",
+  "L01_frosted",
+  "L02_reeded",
+  "L07_slit",
+  "L08_lines",
+  "L09_behind",
+  "L05_caustics",
+  "L04_topo",
+  "L03_sort",
+  "L06_dust",
+  "L11_horizon",
+  "L12_catenary",
+  "G12_water",
+  "G20_flow",
+  "G17_orbital",
+  "G19_signal",
+  "G18_terrain",
+  "G21_tracks",
+  "G22_starchart",
+  "G23_circuit",
+  "G24_artifact",
+  "G25_spine",
+  "G26_axial",
+  "G27_schlieren",
+  "G28_arc",
+  "G29_focal"
+ ],
+ "banks": {
+  "L10_eclipse": [
+   {
+    "label": "Run",
+    "param": "run_seconds",
+    "min": "2",
+    "max": "240",
+    "def": "90"
+   },
+   {
+    "label": "Prog",
+    "param": "progress",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Corona",
+    "param": "corona_gain",
+    "min": "0",
+    "max": "4",
+    "def": "1"
+   },
+   {
+    "label": "Dust",
+    "param": "dust",
+    "min": "0",
+    "max": "1",
+    "def": "0.45"
+   }
+  ],
+  "L01_frosted": [
+   {
+    "label": "Gain",
+    "param": "field_gain",
+    "min": "0",
+    "max": "3",
+    "def": "1"
+   },
+   {
+    "label": "Width",
+    "param": "field_width",
+    "min": "0.01",
+    "max": "0.5",
+    "def": "0.055"
+   },
+   {
+    "label": "Drift",
+    "param": "drift_speed",
+    "min": "0",
+    "max": "2",
+    "def": "0.7"
+   },
+   {
+    "label": "Frost",
+    "param": "frost_amount",
+    "min": "0",
+    "max": "0.08",
+    "def": "0.045"
+   }
+  ],
+  "L02_reeded": [
+   {
+    "label": "Travel",
+    "param": "travel",
+    "min": "-1",
+    "max": "1",
+    "def": "0.035"
+   },
+   {
+    "label": "Pane",
+    "param": "pane_slide",
+    "min": "-1",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Chase",
+    "param": "chase_amount",
+    "min": "0",
+    "max": "3",
+    "def": "0.85"
+   },
+   {
+    "label": "Breathe",
+    "param": "breathe_amount",
+    "min": "0",
+    "max": "0.8",
+    "def": "0.30"
+   }
+  ],
+  "L07_slit": [
+   {
+    "label": "Slit X",
+    "param": "slit_x",
+    "min": "0",
+    "max": "1",
+    "def": "0.50"
+   },
+   {
+    "label": "Reach",
+    "param": "glow_reach",
+    "min": "0.05",
+    "max": "4",
+    "def": "1.35"
+   },
+   {
+    "label": "Fog",
+    "param": "fog_density",
+    "min": "0",
+    "max": "3",
+    "def": "0.55"
+   },
+   {
+    "label": "Motes",
+    "param": "motes",
+    "min": "0",
+    "max": "2",
+    "def": "0.55"
+   }
+  ],
+  "L08_lines": [
+   {
+    "label": "Lines",
+    "param": "line_count",
+    "min": "1",
+    "max": "32",
+    "def": "6"
+   },
+   {
+    "label": "Drift",
+    "param": "drift_speed",
+    "min": "0",
+    "max": "3",
+    "def": "0.45"
+   },
+   {
+    "label": "Fault",
+    "param": "patch_x",
+    "min": "0",
+    "max": "1",
+    "def": "0.62"
+   },
+   {
+    "label": "Tear",
+    "param": "tear",
+    "min": "0",
+    "max": "1",
+    "def": "0.55"
+   }
+  ],
+  "L09_behind": [
+   {
+    "label": "Pool X",
+    "param": "pool_x",
+    "min": "0",
+    "max": "1",
+    "def": "0.72"
+   },
+   {
+    "label": "Gap",
+    "param": "gap",
+    "min": "0.02",
+    "max": "1.2",
+    "def": "0.30"
+   },
+   {
+    "label": "Smear",
+    "param": "smear_gain",
+    "min": "0",
+    "max": "2",
+    "def": "0.85"
+   },
+   {
+    "label": "Grain",
+    "param": "surface",
+    "min": "0",
+    "max": "2.5",
+    "def": "1.25"
+   }
+  ],
+  "L05_caustics": [
+   {
+    "label": "Scale",
+    "param": "wave_scale",
+    "min": "1",
+    "max": "40",
+    "def": "3.3"
+   },
+   {
+    "label": "Chop",
+    "param": "chop",
+    "min": "0",
+    "max": "0.3",
+    "def": "0.105"
+   },
+   {
+    "label": "Speed",
+    "param": "wave_speed",
+    "min": "0",
+    "max": "3",
+    "def": "0.55"
+   },
+   {
+    "label": "Bloom",
+    "param": "bloom",
+    "min": "0",
+    "max": "2",
+    "def": "0.45"
+   }
+  ],
+  "L04_topo": [
+   {
+    "label": "Relief",
+    "param": "relief",
+    "min": "0",
+    "max": "4",
+    "def": "1.30"
+   },
+   {
+    "label": "Step",
+    "param": "contour_step",
+    "min": "0.004",
+    "max": "0.5",
+    "def": "0.052"
+   },
+   {
+    "label": "Warp",
+    "param": "warp_amount",
+    "min": "0",
+    "max": "2",
+    "def": "0.85"
+   },
+   {
+    "label": "Sweep",
+    "param": "sweep_gain",
+    "min": "0",
+    "max": "2",
+    "def": "0"
+   }
+  ],
+  "L03_sort": [
+   {
+    "label": "Thresh",
+    "param": "threshold",
+    "min": "0",
+    "max": "1",
+    "def": "0.11"
+   },
+   {
+    "label": "Block",
+    "param": "block_len",
+    "min": "8",
+    "max": "160",
+    "def": "150"
+   },
+   {
+    "label": "Bands",
+    "param": "band_scale",
+    "min": "1",
+    "max": "60",
+    "def": "3"
+   },
+   {
+    "label": "Gain",
+    "param": "field_gain",
+    "min": "0",
+    "max": "4",
+    "def": "1.85"
+   }
+  ],
+  "L06_dust": [
+   {
+    "label": "Density",
+    "param": "density",
+    "min": "0",
+    "max": "4",
+    "def": "1.05"
+   },
+   {
+    "label": "Wind",
+    "param": "speed",
+    "min": "0",
+    "max": "4",
+    "def": "0.85"
+   },
+   {
+    "label": "Gust",
+    "param": "gust_depth",
+    "min": "0",
+    "max": "2",
+    "def": "0.85"
+   },
+   {
+    "label": "Core",
+    "param": "core_gain",
+    "min": "0",
+    "max": "3",
+    "def": "0.85"
+   }
+  ],
+  "L11_horizon": [
+   {
+    "label": "Horizon",
+    "param": "horizon_pos",
+    "min": "-0.15",
+    "max": "1.15",
+    "def": "0.46"
+   },
+   {
+    "label": "Line",
+    "param": "horizon_gain",
+    "min": "0",
+    "max": "4",
+    "def": "1.30"
+   },
+   {
+    "label": "Mirage",
+    "param": "mirage",
+    "min": "0",
+    "max": "1",
+    "def": "0.85"
+   },
+   {
+    "label": "Shimmer",
+    "param": "shimmer",
+    "min": "0",
+    "max": "0.15",
+    "def": "0.060"
+   }
+  ],
+  "L12_catenary": [
+   {
+    "label": "Sag",
+    "param": "sag",
+    "min": "0.02",
+    "max": "1.2",
+    "def": "0.42"
+   },
+   {
+    "label": "Wave",
+    "param": "wave_amp",
+    "min": "0",
+    "max": "0.4",
+    "def": "0.075"
+   },
+   {
+    "label": "Speed",
+    "param": "wave_speed",
+    "min": "0",
+    "max": "4",
+    "def": "0.85"
+   },
+   {
+    "label": "Cables",
+    "param": "cable_count",
+    "min": "1",
+    "max": "10",
+    "def": "6"
+   }
+  ],
+  "G12_water": [
+   {
+    "label": "Ripple",
+    "param": "ripple",
+    "min": "0",
+    "max": "3",
+    "def": "1"
+   },
+   {
+    "label": "Tubes",
+    "param": "tube_gain",
+    "min": "0",
+    "max": "4",
+    "def": "0.95"
+   },
+   {
+    "label": "Chase",
+    "param": "chase",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Sheen",
+    "param": "sheen",
+    "min": "0",
+    "max": "3",
+    "def": "2.1"
+   }
+  ],
+  "G20_flow": [
+   {
+    "label": "Speed",
+    "param": "flow_speed",
+    "min": "0.1",
+    "max": "4",
+    "def": "1"
+   },
+   {
+    "label": "Wake",
+    "param": "wake_strength",
+    "min": "0",
+    "max": "2",
+    "def": "0.46"
+   },
+   {
+    "label": "Lines",
+    "param": "line_density",
+    "min": "4",
+    "max": "72",
+    "def": "32.0"
+   },
+   {
+    "label": "Cyl X",
+    "param": "cylinder_x",
+    "min": "0.5",
+    "max": "12.5",
+    "def": "3.35"
+   }
+  ],
+  "G17_orbital": [
+   {
+    "label": "Spin",
+    "param": "spin",
+    "min": "0",
+    "max": "8",
+    "def": "1.8"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Probe",
+    "param": "probe_progress",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Tilt",
+    "param": "tilt",
+    "min": "-45",
+    "max": "45",
+    "def": "18"
+   }
+  ],
+  "G19_signal": [
+   {
+    "label": "Sweep",
+    "param": "time_span",
+    "min": "200",
+    "max": "8000",
+    "def": "2400"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Hist",
+    "param": "history",
+    "min": "0",
+    "max": "1",
+    "def": "0.34"
+   },
+   {
+    "label": "Gain",
+    "param": "trace_gain",
+    "min": "0.1",
+    "max": "8",
+    "def": "0.7"
+   }
+  ],
+  "G18_terrain": [
+   {
+    "label": "Flight",
+    "param": "flight_speed",
+    "min": "0",
+    "max": "4",
+    "def": "1"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Relief",
+    "param": "relief",
+    "min": "0",
+    "max": "6",
+    "def": "1.6"
+   },
+   {
+    "label": "Scan",
+    "param": "scan_rate",
+    "min": "0.5",
+    "max": "16",
+    "def": "4"
+   }
+  ],
+  "G21_tracks": [
+   {
+    "label": "Mult",
+    "param": "multiplicity",
+    "min": "4",
+    "max": "64",
+    "def": "60"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Field",
+    "param": "field",
+    "min": "0",
+    "max": "3",
+    "def": "1"
+   },
+   {
+    "label": "Glow",
+    "param": "persistence",
+    "min": "0.1",
+    "max": "6",
+    "def": "2.4"
+   }
+  ],
+  "G22_starchart": [
+   {
+    "label": "Drift",
+    "param": "drift",
+    "min": "0",
+    "max": "0.2",
+    "def": "0.012"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Stars",
+    "param": "star_density",
+    "min": "0.2",
+    "max": "4",
+    "def": "1.6"
+   },
+   {
+    "label": "Slew",
+    "param": "slew_interval",
+    "min": "1",
+    "max": "32",
+    "def": "8"
+   }
+  ],
+  "G23_circuit": [
+   {
+    "label": "Pulse",
+    "param": "pulse_speed",
+    "min": "0.1",
+    "max": "8",
+    "def": "1.9"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Density",
+    "param": "density",
+    "min": "0.1",
+    "max": "1",
+    "def": "0.62"
+   },
+   {
+    "label": "Reroute",
+    "param": "reroute",
+    "min": "0",
+    "max": "1000",
+    "def": "0"
+   }
+  ],
+  "G24_artifact": [
+   {
+    "label": "Spin",
+    "param": "spin",
+    "min": "0",
+    "max": "20",
+    "def": "4"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Core",
+    "param": "core_gain",
+    "min": "0",
+    "max": "3",
+    "def": "1"
+   },
+   {
+    "label": "Scan",
+    "param": "scan_rate",
+    "min": "1",
+    "max": "32",
+    "def": "8"
+   }
+  ],
+  "G25_spine": [
+   {
+    "label": "Roll",
+    "param": "roll_rate",
+    "min": "0",
+    "max": "1.2",
+    "def": "0.085"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Dwell",
+    "param": "scan_dwell",
+    "min": "0.2",
+    "max": "6",
+    "def": "1.9"
+   },
+   {
+    "label": "Ribs",
+    "param": "rib_sweep",
+    "min": "0",
+    "max": "1.6",
+    "def": "0.85"
+   }
+  ],
+  "G26_axial": [
+   {
+    "label": "Scroll",
+    "param": "scroll_rate",
+    "min": "0",
+    "max": "1.2",
+    "def": "0.142"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Spin",
+    "param": "spin_rate",
+    "min": "0",
+    "max": "1",
+    "def": "0.062"
+   },
+   {
+    "label": "Pitch",
+    "param": "pitch",
+    "min": "0.25",
+    "max": "1.4",
+    "def": "0.74"
+   }
+  ],
+  "G27_schlieren": [
+   {
+    "label": "Flow",
+    "param": "flow_speed",
+    "min": "0",
+    "max": "6",
+    "def": "1.45"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Turb",
+    "param": "turbulence",
+    "min": "0",
+    "max": "2",
+    "def": "0.95"
+   },
+   {
+    "label": "Shed",
+    "param": "shedding",
+    "min": "0",
+    "max": "2",
+    "def": "0.50"
+   }
+  ],
+  "G28_arc": [
+   {
+    "label": "Rate",
+    "param": "strike_rate",
+    "min": "0",
+    "max": "16",
+    "def": "7.5"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Wander",
+    "param": "wander",
+    "min": "0",
+    "max": "2.5",
+    "def": "1.35"
+   },
+   {
+    "label": "Trail",
+    "param": "afterglow",
+    "min": "0",
+    "max": "2",
+    "def": "0.85"
+   }
+  ],
+  "G29_focal": [
+   {
+    "label": "Rack",
+    "param": "focus_travel",
+    "min": "0",
+    "max": "0.6",
+    "def": "0.40"
+   },
+   {
+    "label": "CHAOS",
+    "param": "chaos",
+    "min": "0",
+    "max": "1",
+    "def": "0"
+   },
+   {
+    "label": "Focus",
+    "param": "focus_centre",
+    "min": "0",
+    "max": "1",
+    "def": "0.46"
+   },
+   {
+    "label": "Stop",
+    "param": "aperture",
+    "min": "0",
+    "max": "0.6",
+    "def": "0.13"
+   }
+  ]
+ }
+}

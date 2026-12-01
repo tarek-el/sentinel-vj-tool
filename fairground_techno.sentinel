@@ -180,15 +180,9 @@
         "displayName": "L07_slit",
         "entityId": "L07_slit",
         "id": 10,
-        "logicalPreview": [
-          8.0,
-          38.79999923706055,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          67.30000305175781
+          2582.39990234375,
+          515.7999877929688
         ],
         "posX": -150.0,
         "posY": 293.72412109375,
@@ -200,15 +194,9 @@
         "displayName": "show_audio",
         "entityId": "show_audio",
         "id": 2,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          140.0
-        ],
         "logicalSize": [
-          156.0,
-          186.39999389648438
+          3132.39990234375,
+          390.3999938964844
         ],
         "posX": -700.0,
         "posY": 0.0,
@@ -220,15 +208,9 @@
         "displayName": "fg_bands",
         "entityId": "fg_bands",
         "id": 3,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          43.70000076293945
-        ],
         "logicalSize": [
-          156.0,
-          90.0999984741211
+          2936.39990234375,
+          406.3999938964844
         ],
         "posX": -504.0,
         "posY": 0.0,
@@ -240,15 +222,9 @@
         "displayName": "L10_eclipse",
         "entityId": "L10_eclipse",
         "id": 4,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          66.0
+          2582.39990234375,
+          763.7000122070313
         ],
         "posX": -150.0,
         "posY": -341.3409423828125,
@@ -260,15 +236,9 @@
         "displayName": "L01_frosted",
         "entityId": "L01_frosted",
         "id": 5,
-        "logicalPreview": [
-          8.0,
-          38.400001525878906,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          66.0999984741211
+          2582.39990234375,
+          518.4000244140625
         ],
         "posX": -150.0,
         "posY": -80.0,
@@ -320,15 +290,9 @@
         "displayName": "L02_reeded",
         "entityId": "L02_reeded",
         "id": 9,
-        "logicalPreview": [
-          8.0,
-          38.79999923706055,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          67.4000015258789
+          2582.39990234375,
+          626.0
         ],
         "posX": -150.0,
         "posY": 167.49432373046875,
@@ -340,15 +304,9 @@
         "displayName": "L08_lines",
         "entityId": "L08_lines",
         "id": 11,
-        "logicalPreview": [
-          8.0,
-          38.79999923706055,
-          140.0,
-          10.800000190734863
-        ],
         "logicalSize": [
-          156.0,
-          67.0999984741211
+          2582.39990234375,
+          405.29998779296875
         ],
         "posX": -150.0,
         "posY": 420.1776123046875,
@@ -521,8 +479,8 @@
         "entityId": "fg_desk",
         "id": 21,
         "logicalSize": [
-          143.5,
-          147.89999389648438
+          1750.9000244140625,
+          970.0999755859375
         ],
         "posX": 681.4786376953125,
         "posY": 385.13421630859375,
@@ -1864,8 +1822,8 @@
     {
       "level": "",
       "name": "Graph",
-      "pan_x": -448.56951904296875,
-      "pan_y": -331.031005859375,
+      "pan_x": -672.854248046875,
+      "pan_y": -496.5465087890625,
       "zoom": 0.9035904407501221
     }
   ],
@@ -1885,7 +1843,7 @@
   "input": {
     "activeSource": ""
   },
-  "layout": "[Window][Terminal]\nPos=0,25\nSize=421,1032\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=423,957\nSize=410,100\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=423,957\nSize=410,100\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=1638,25\nSize=282,1032\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=835,957\nSize=801,100\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,25\nSize=1920,1032\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=423,25\nSize=1213,930\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G12_water]\nPos=1088,760\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=1088,760\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=2880,755 Size=1920,1032 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=421,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1497,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1213,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,930 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,100 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=410,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=801,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
+  "layout": "[Window][Terminal]\nPos=0,37\nSize=421,1657\nCollapsed=0\nDockId=0x00000009,0\n\n[Window][Stats]\nPos=424,1594\nSize=734,100\nCollapsed=0\nDockId=0x00000005,0\n\n[Window][Log]\nPos=424,1594\nSize=734,100\nCollapsed=0\nDockId=0x00000005,1\n\n[Window][Properties]\nPos=2598,37\nSize=282,1657\nCollapsed=0\nDockId=0x00000002,0\n\n[Window][Graph]\nPos=1161,1594\nSize=1434,100\nCollapsed=0\nDockId=0x00000006,0\n\n[Window][DockSpace]\nPos=0,37\nSize=2880,1657\nCollapsed=0\n\n[Window][Debug##Default]\nPos=77,40\nSize=508,262\nCollapsed=0\n\n[Window][Glitch_Transition]\nPos=4755,80\nSize=2325,506\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][show_audio]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][fg_bands]\nPos=3433,-184\nSize=1878,492\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L10_eclipse]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][L01_frosted]\nPos=391,857\nSize=1453,121\nCollapsed=0\nDockId=0x00000008,0\n\n[Window][TrialGate]\nPos=559,368\nSize=547,104\nCollapsed=0\n\n[Window][L02_reeded]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][look_mux]\nPos=390,23\nSize=1053,554\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][L07_slit]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,2\n\n[Window][fg_post]\nPos=391,29\nSize=1453,826\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][preview_wall]\nPos=-2537,-671\nSize=1293,857\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][fg_desk]\nPos=424,37\nSize=2171,1554\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G12_water]\nPos=1088,489\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,0\n\n[Window][G20_flow]\nPos=1088,489\nSize=2251,1358\nCollapsed=0\nDockId=0x00000007,1\n\n[Window][L12_catenary]\nPos=388,1365\nSize=1213,1280\nCollapsed=0\nDockId=0x00000007,3\n\n[Window][Settings]\nPos=-2168,-613\nSize=495,890\nCollapsed=0\n\n[Docking][Data]\nDockSpace         ID=0xCCBD8CF7 Window=0x3DA2F1DE Pos=0,71 Size=2880,1657 Split=X\n  DockNode        ID=0x00000009 Parent=0xCCBD8CF7 SizeRef=421,1040 Selected=0xD33228A6\n  DockNode        ID=0x0000000A Parent=0xCCBD8CF7 SizeRef=1497,1040 Split=X\n    DockNode      ID=0x00000001 Parent=0x0000000A SizeRef=1213,887 Split=Y\n      DockNode    ID=0x00000003 Parent=0x00000001 SizeRef=2325,930 Split=Y Selected=0x1C3390F4\n        DockNode  ID=0x00000007 Parent=0x00000003 SizeRef=1110,554 CentralNode=1 Selected=0x2E73F632\n        DockNode  ID=0x00000008 Parent=0x00000003 SizeRef=1110,121 Selected=0xFB65C822\n      DockNode    ID=0x00000004 Parent=0x00000001 SizeRef=2325,100 Split=X\n        DockNode  ID=0x00000005 Parent=0x00000004 SizeRef=410,354 Selected=0x590DF097\n        DockNode  ID=0x00000006 Parent=0x00000004 SizeRef=801,354 Selected=0xF12F3499\n    DockNode      ID=0x00000002 Parent=0x0000000A SizeRef=282,887 Selected=0x8C72BEA8\n\n",
   "name": "fairground_techno",
   "nodePresets": [
     {
@@ -2032,7 +1990,7 @@
         "ltc_input": "0",
         "no_signal_timeout_s": "8.240783",
         "signal_floor_db": "-71.826195",
-        "source_mode": "0",
+        "source_mode": "1",
         "window": "0"
       },
       "previewView": {
@@ -2086,11 +2044,11 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "scope_gain": "2.000000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "time_span": "200.000000",
-        "trace_gain": "0.653000",
+        "trace_gain": "0.555500",
         "trace_width": "3.829000",
         "tube": "0.350000"
       },
@@ -2116,7 +2074,7 @@
       "panelOpen": false,
       "parameters": {
         "ambient": "0.022000",
-        "bass": "0.000000",
+        "bass": "0.702097",
         "bass_fog": "0.550000",
         "dj_dim": "0.850000",
         "fog_density": "1.920000",
@@ -2139,7 +2097,7 @@
         "slit_height": "1.000000",
         "slit_width": "0.012000",
         "slit_x": "0.500000",
-        "speed_mul": "1.000000",
+        "speed_mul": "2.986111",
         "traverse": "0.800000",
         "wedge_gain": "1.100000"
       },
@@ -2210,7 +2168,7 @@
       "panelOpen": false,
       "parameters": {
         "audio_depth": "1.000000",
-        "chaos": "0.000000",
+        "chaos": "0.060000",
         "chaos_audio": "0.000000",
         "chroma_px": "4.000000",
         "chroma_trail": "1.092000",
@@ -2233,8 +2191,8 @@
         "resolution_width": "5616",
         "ridge_gain": "1.100000",
         "scan_rate": "12.357501",
-        "snare_count": "76284.000000",
-        "speed_mul": "1.000000",
+        "snare_count": "100000.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "terrain_scale": "3.185000",
@@ -2261,7 +2219,7 @@
       "panelAnchorId": "L11_horizon",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.000000",
+        "bass": "0.700022",
         "bass_shimmer": "0.800000",
         "drift": "0.000000",
         "grain": "0.043000",
@@ -2290,7 +2248,7 @@
         "sky_hot_b": "0.340000",
         "sky_hot_g": "0.720000",
         "sky_hot_r": "1.000000",
-        "speed_mul": "1.000000"
+        "speed_mul": "3.000000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -2313,7 +2271,7 @@
       "panelAnchorId": "L09_behind",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.000000",
+        "bass": "0.707247",
         "bass_gap": "0.450000",
         "cool_gain": "0.700000",
         "cool_offset": "0.100000",
@@ -2346,7 +2304,7 @@
         "smear_drop": "0.300000",
         "smear_gain": "0.850000",
         "smear_len": "0.460000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "surface": "1.250000",
         "wander": "0.085000"
       },
@@ -2434,7 +2392,7 @@
         "glow_reach": "0.500000",
         "granulation": "0.160000",
         "haze_gain": "0.160000",
-        "manual": "0.000000",
+        "manual": "1.000000",
         "moon_gain": "1.000000",
         "moon_off": "0.000000",
         "moon_oversize": "1.028000",
@@ -2447,11 +2405,11 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "restart": "0.000000",
-        "run_seconds": "123.319962",
-        "speed_mul": "1.000000",
+        "run_seconds": "111.516998",
+        "speed_mul": "3.000000",
         "spot_gain": "1.000000",
-        "sun_color_b": "0.129412",
-        "sun_color_g": "0.800000",
+        "sun_color_b": "0.043137",
+        "sun_color_g": "0.247059",
         "sun_color_r": "1.000000",
         "sun_ember_b": "0.015686",
         "sun_ember_g": "0.050980",
@@ -2516,7 +2474,7 @@
         "project_dir": "modules/fg_frosted",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000",
+        "speed_mul": "2.986111",
         "wander": "0.050000"
       },
       "running": true,
@@ -2540,7 +2498,7 @@
       "panelAnchorId": "L02_reeded",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.000000",
+        "bass": "0.665670",
         "bass_flex": "0.700000",
         "beam_atten": "0.776000",
         "beam_color_b": "1.000000",
@@ -2556,18 +2514,18 @@
         "beam_warm_g": "0.700000",
         "beam_warm_r": "1.000000",
         "beam_width": "0.424000",
-        "breathe_amount": "0.720000",
+        "breathe_amount": "0.800000",
         "breathe_rate": "0.180000",
-        "chase_amount": "0.015000",
+        "chase_amount": "0.000000",
         "chase_speed": "0.650000",
         "chase_tail": "0.010000",
         "chase_width": "3.000000",
         "dispersion": "0.180000",
         "dot_gain": "0.400000",
         "dot_size": "0.030000",
-        "ground_color_b": "0.260000",
-        "ground_color_g": "0.110000",
-        "ground_color_r": "0.050000",
+        "ground_color_b": "0.000000",
+        "ground_color_g": "0.000000",
+        "ground_color_r": "0.027451",
         "ground_gain": "0.550000",
         "kick": "0.000000",
         "kick_flare": "0.900000",
@@ -2584,7 +2542,7 @@
         "ripple_speed": "0.400000",
         "seam_gain": "0.850000",
         "seam_sharp": "14.000000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "streak_gain": "0.650000",
         "streak_lean": "1.300000",
         "streak_sweep": "0.000000",
@@ -2592,7 +2550,7 @@
         "streak_x": "0.550000",
         "swing": "0.597000",
         "swing_speed": "0.220000",
-        "travel": "-0.050000"
+        "travel": "0.035000"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -2615,24 +2573,24 @@
       "panelAnchorId": "L08_lines",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.000000",
+        "bass": "0.560351",
         "bass_weight": "0.700000",
         "block_x": "44.886002",
         "block_y": "7.000000",
         "crush": "0.300000",
-        "drift_speed": "0.015000",
+        "drift_speed": "0.240000",
         "dropout": "0.180000",
-        "ground_color_b": "0.030000",
-        "ground_color_g": "0.130000",
-        "ground_color_r": "0.260000",
+        "ground_color_b": "0.000000",
+        "ground_color_g": "0.000000",
+        "ground_color_r": "0.000000",
         "ground_gain": "0.220000",
         "hold_hz": "11.000000",
         "line_color_b": "0.340000",
         "line_color_g": "0.760000",
         "line_color_r": "1.000000",
         "line_count": "12.315001",
-        "line_gain": "1.300000",
-        "line_glow": "0.420000",
+        "line_gain": "1.149000",
+        "line_glow": "0.229000",
         "line_thickness": "4.000000",
         "output_gain": "1.000000",
         "patch_h": "0.050000",
@@ -2645,7 +2603,7 @@
         "shift": "0.085000",
         "snare": "0.000000",
         "snare_burst": "1.600000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "split": "0.140000",
         "split_colour": "0.220000",
         "tear": "0.000000"
@@ -2672,7 +2630,7 @@
       "panelOpen": false,
       "parameters": {
         "aniso": "0.820000",
-        "bass": "0.000000",
+        "bass": "0.724025",
         "bass_chop": "0.750000",
         "bloom": "0.710000",
         "caustic_color_b": "0.400000",
@@ -2691,7 +2649,7 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "sharpness": "0.500000",
-        "speed_mul": "1.000000",
+        "speed_mul": "2.986111",
         "water_color_b": "0.000000",
         "water_color_g": "0.000000",
         "water_color_r": "0.000000",
@@ -2769,7 +2727,7 @@
         "scan_jump": "0.600000",
         "scan_travel": "0.900000",
         "scroll_rate": "0.142000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spin_rate": "0.062000",
         "spot": "0.500000",
         "spot_power": "1.600000",
@@ -2903,7 +2861,7 @@
       "panelOpen": false,
       "parameters": {
         "band_scale": "5.129998",
-        "bass": "0.000000",
+        "bass": "0.715890",
         "bass_thresh": "0.300000",
         "block_len": "160.000000",
         "contrast": "1.450000",
@@ -2917,9 +2875,9 @@
         "project_dir": "modules/fg_sort",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "snare": "0.000000",
+        "snare": "0.005068",
         "snare_roll": "2.000000",
-        "speed_mul": "1.000000",
+        "speed_mul": "2.986111",
         "threshold": "0.000000",
         "tint_a_b": "0.300000",
         "tint_a_g": "0.070000",
@@ -2950,7 +2908,7 @@
       "panelOpen": false,
       "parameters": {
         "aniso": "0.090000",
-        "bass": "0.000000",
+        "bass": "0.720585",
         "bass_density": "0.600000",
         "core_gain": "0.850000",
         "core_size": "0.300000",
@@ -2979,7 +2937,7 @@
         "scale_mid": "3.200000",
         "scale_near": "0.450000",
         "speed": "0.850000",
-        "speed_mul": "1.000000"
+        "speed_mul": "2.986111"
       },
       "running": true,
       "secondaryInputFilePaths": null,
@@ -3002,7 +2960,7 @@
       "panelAnchorId": "L12_catenary",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.000000",
+        "bass": "0.750051",
         "bass_wave": "1.100000",
         "cable_color_b": "0.400000",
         "cable_color_g": "0.740000",
@@ -3024,7 +2982,7 @@
         "sag": "0.420000",
         "sag_var": "0.550000",
         "span_var": "0.220000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "sway": "0.045000",
         "thickness": "2.200000",
         "wave_amp": "0.075000",
@@ -3068,7 +3026,7 @@
         "render_budget_us": "2000",
         "rows_h": "430.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000344000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"04030700000076657273696f6e010000000000000840030300000063756501000000000000000000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3121,8 +3079,8 @@
         "inputs": "27",
         "look_type": "video",
         "offair_clips": "0",
-        "on_air": "L08_lines",
-        "selected": "4",
+        "on_air": "G17_orbital",
+        "selected": "14",
         "transition": "0"
       },
       "running": true,
@@ -3178,9 +3136,9 @@
         "facet_sharp": "4.000000",
         "focus_row": "0.530000",
         "glitter": "0.500000",
-        "hat": "0.031987",
+        "hat": "0.000000",
         "hit": "0.000000",
-        "kick": "0.361251",
+        "kick": "0.000000",
         "output_gain": "1.000000",
         "palette": "0.000000",
         "project_dir": "modules/fg_water",
@@ -3190,8 +3148,8 @@
         "ripple_scale": "7.000000",
         "ripple_speed": "0.550000",
         "sheen": "2.100000",
-        "snare": "0.003977",
-        "speed_mul": "1.000000",
+        "snare": "0.000000",
+        "speed_mul": "2.986111",
         "throw_mul": "1.000000",
         "tube_count": "10.000000",
         "tube_gain": "0.950000",
@@ -3239,7 +3197,7 @@
         "project_dir": "modules/fg_focal",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "tube": "0.350000"
@@ -3294,7 +3252,7 @@
         "rake_x": "8.225000",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000",
+        "speed_mul": "2.986111",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "tube": "0.350000",
@@ -3354,7 +3312,7 @@
         "ring_gain": "0.469000",
         "ring_inner": "1.402000",
         "ring_outer": "3.490000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spin": "3.927000",
         "spot": "0.500000",
         "spot_power": "1.600000",
@@ -3409,7 +3367,7 @@
         "project_dir": "modules/fg_tracks",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "spread": "0.085000",
@@ -3446,7 +3404,7 @@
         "chroma_px": "4.000000",
         "chroma_trail": "0.700000",
         "constellation_gain": "1.141000",
-        "drift": "0.117000",
+        "drift": "0.138000",
         "ecliptic_gain": "2.000000",
         "flicker": "0.500000",
         "ghost": "0.300000",
@@ -3454,7 +3412,7 @@
         "grid_gain": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.589000",
-        "kick": "0.615790",
+        "kick": "0.000000",
         "label_size": "39.124001",
         "line_width": "5.186000",
         "min_radius": "1.600000",
@@ -3464,10 +3422,10 @@
         "resolution_height": "432",
         "resolution_width": "5616",
         "slew_interval": "4.574000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
-        "star_density": "0.295000",
+        "star_density": "0.238000",
         "star_gain": "0.550000",
         "star_warmth": "0.500000",
         "tube": "0.350000",
@@ -3517,7 +3475,7 @@
         "reroute": "1000.000000",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "2.000000",
         "spot_power": "0.100000",
         "trace_gain": "0.740000",
@@ -3569,7 +3527,7 @@
         "section_gain": "2.000000",
         "solid_r": "0.450000",
         "solid_x": "6.500000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spin": "12.776000",
         "spot": "0.500000",
         "spot_power": "1.600000",
@@ -3648,7 +3606,7 @@
         "scan_span": "0.780000",
         "scan_travel": "0.850000",
         "scan_width": "0.130000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "sweep": "0.260000",
@@ -3698,7 +3656,7 @@
         "resolution_width": "5616",
         "shedding": "0.850000",
         "shock": "0.540000",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "tube": "0.350000",
@@ -3747,7 +3705,7 @@
         "project_dir": "modules/fg_arc",
         "resolution_height": "432",
         "resolution_width": "5616",
-        "speed_mul": "1.000000",
+        "speed_mul": "3.000000",
         "spot": "0.500000",
         "spot_power": "1.600000",
         "streamers": "1.000000",
@@ -3805,13 +3763,13 @@
     "values": {
       "audio_depth": "1.000000",
       "audio_enable": "1.000000",
-      "master_speed": "1.000000",
+      "master_speed": "3.000000",
       "master_speed_unused": "0.000000",
       "tube_amount": "0.35",
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1795884614315,
+  "saved_at_ms": 1795923110130,
   "sources": [],
   "version": 7
 }

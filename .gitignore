@@ -30,3 +30,6 @@ refs/
 # The biomech frieze look cannot run without its three data maps. They are
 # source, not output: height, AO, masks and flow, baked once and relit live.
 !modules/fg_biomech/maps/*.png
+
+# Local pre-edit copies of scripts. Git history is the real rollback.
+scripts/_backup/

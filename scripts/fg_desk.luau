@@ -69,80 +69,45 @@ script.manifest = {
     },
 }
 
--- Each macro is {label, parameter, min, max, DEFAULT}. The default is the
--- value from that Module's manifest, and it exists so that the host's
--- double-click-to-reset on a knob actually resets. The first version passed
--- the knob its CURRENT value as its default, so double-clicking snapped it to
--- where it already was and the gesture looked broken.
+-- THE PER-LOOK DESCRIPTOR TABLE LIVES IN `scripts/packages/desk_looks.luau`.
 --
--- The LOOKS LIST IS NOT DECLARED HERE. The Switch knows its own looks - their
--- order, names, nodes and whether each is held - so the desk asks it
--- (`sw:looks()`) rather than keeping a second copy that can drift from the
--- graph. What stays is the macro map, keyed by node id.
-local MACROS = {
-    ["L10_eclipse"]  = { {"Run","run_seconds",2,240,90}, {"Prog","progress",0,1,0},
-                         {"Corona","corona_gain",0,4,1}, {"Dust","dust",0,1,0.45} },
-    ["L01_frosted"]  = { {"Gain","field_gain",0,3,1}, {"Width","field_width",0.01,0.5,0.055},
-                         {"Drift","drift_speed",0,2,0.7}, {"Frost","frost_amount",0,0.08,0.045} },
-    ["L02_reeded"]   = { {"Travel","travel",-1,1,0.035}, {"Pane","pane_slide",-1,1,0},
-                         {"Chase","chase_amount",0,3,0.85}, {"Breathe","breathe_amount",0,0.8,0.30} },
-    ["L07_slit"]     = { {"Slit X","slit_x",0,1,0.50}, {"Reach","glow_reach",0.05,4,1.35},
-                         {"Fog","fog_density",0,3,0.55}, {"Motes","motes",0,2,0.55} },
-    ["L08_lines"]    = { {"Lines","line_count",1,32,6}, {"Drift","drift_speed",0,3,0.45},
-                         {"Fault","patch_x",0,1,0.62}, {"Tear","tear",0,1,0.55} },
-    ["L09_behind"]   = { {"Pool X","pool_x",0,1,0.72}, {"Gap","gap",0.02,1.2,0.30},
-                         {"Smear","smear_gain",0,2,0.85}, {"Grain","surface",0,2.5,1.25} },
-    ["L05_caustics"] = { {"Scale","wave_scale",1,40,3.3}, {"Chop","chop",0,0.3,0.105},
-                         {"Speed","wave_speed",0,3,0.55}, {"Bloom","bloom",0,2,0.45} },
-    ["L04_topo"]     = { {"Relief","relief",0,4,1.30}, {"Step","contour_step",0.004,0.5,0.052},
-                         {"Warp","warp_amount",0,2,0.85}, {"Sweep","sweep_gain",0,2,0} },
-    ["L03_sort"]     = { {"Thresh","threshold",0,1,0.11}, {"Block","block_len",8,160,150},
-                         {"Bands","band_scale",1,60,3}, {"Gain","field_gain",0,4,1.85} },
-    ["L06_dust"]     = { {"Density","density",0,4,1.05}, {"Wind","speed",0,4,0.85},
-                         {"Gust","gust_depth",0,2,0.85}, {"Core","core_gain",0,3,0.85} },
-    ["L11_horizon"]  = { {"Horizon","horizon_pos",-0.15,1.15,0.46}, {"Line","horizon_gain",0,4,1.30},
-                         {"Mirage","mirage",0,1,0.85}, {"Shimmer","shimmer",0,0.15,0.060} },
-    ["L12_catenary"] = { {"Sag","sag",0.02,1.2,0.42}, {"Wave","wave_amp",0,0.4,0.075},
-                         {"Speed","wave_speed",0,4,0.85}, {"Cables","cable_count",1,10,6} },
-    ["G12_water"]    = { {"Ripple","ripple",0,3,1}, {"Tubes","tube_gain",0,4,0.95},
-                         {"Chase","chase",0,1,0}, {"Sheen","sheen",0,3,2.1} },
-    ["G20_flow"]     = { {"Speed","flow_speed",0.1,4,1}, {"Wake","wake_strength",0,2,0.46},
-                         {"Lines","line_density",4,72,29}, {"Cyl X","cylinder_x",0.5,12.5,3.35} },
-    ["G17_orbital"]  = { {"Spin","spin",0,8,1.8}, {"CHAOS","chaos",0,1,0},
-                         {"Probe","probe_progress",0,1,0}, {"Tilt","tilt",-45,45,18} },
-    ["G19_signal"]   = { {"Sweep","time_span",200,8000,2400}, {"CHAOS","chaos",0,1,0},
-                         {"Hist","history",0,1,0.34}, {"Gain","trace_gain",0.1,8,0.7} },
-    ["G18_terrain"]  = { {"Flight","flight_speed",0,4,1}, {"CHAOS","chaos",0,1,0},
-                         {"Relief","relief",0,6,1.6}, {"Scan","scan_rate",0.5,16,4} },
-    ["G21_tracks"]   = { {"Mult","multiplicity",4,64,60}, {"CHAOS","chaos",0,1,0},
-                         {"Field","field",0,3,1}, {"Glow","persistence",0.1,6,2.4} },
-    ["G22_starchart"]= { {"Drift","drift",0,0.2,0.012}, {"CHAOS","chaos",0,1,0},
-                         {"Stars","star_density",0.2,4,1.6}, {"Slew","slew_interval",1,32,8} },
-    ["G23_circuit"]  = { {"Pulse","pulse_speed",0.1,8,1.9}, {"CHAOS","chaos",0,1,0},
-                         {"Density","density",0.1,1,0.62}, {"Reroute","reroute",0,1000,0} },
-    ["G24_artifact"] = { {"Spin","spin",0,20,4}, {"CHAOS","chaos",0,1,0},
-                         {"Core","core_gain",0,3,1}, {"Scan","scan_rate",1,32,8} },
-    -- The five added for the 2026-11-29 set. macro_path() already returns nil
-    -- for an unlisted look, so their absence would not have errored the desk -
-    -- it would just have left five of the twenty-six looks with no knobs,
-    -- which is worse on the night than a crash would be in rehearsal.
-    ["G25_spine"]    = { {"Roll","roll_rate",0,1.2,0.085}, {"CHAOS","chaos",0,1,0},
-                         {"Dwell","scan_dwell",0.2,6,1.9}, {"Ribs","rib_sweep",0,1.6,0.85} },
-    ["G26_axial"]    = { {"Scroll","scroll_rate",0,1.2,0.142}, {"CHAOS","chaos",0,1,0},
-                         {"Spin","spin_rate",0,1,0.062}, {"Pitch","pitch",0.25,1.4,0.74} },
-    ["G27_schlieren"]= { {"Flow","flow_speed",0,6,1.45}, {"CHAOS","chaos",0,1,0},
-                         {"Turb","turbulence",0,2,0.95}, {"Shed","shedding",0,2,0.50} },
-    ["G28_arc"]      = { {"Rate","strike_rate",0,16,7.5}, {"CHAOS","chaos",0,1,0},
-                         {"Wander","wander",0,2.5,1.35}, {"Trail","afterglow",0,2,0.85} },
-    ["G29_focal"]    = { {"Rack","focus_travel",0,0.6,0.40}, {"CHAOS","chaos",0,1,0},
-                         {"Focus","focus_centre",0,1,0.46}, {"Stop","aperture",0,0.6,0.13} },
-}
+-- It used to be 60 lines of data in the middle of this logic, and its defaults
+-- went stale twice - RST restoring a value the Module no longer declared,
+-- which is silent: the knob moves, the look changes, and nothing says the
+-- number was wrong. Moving the data out is what made it checkable, and
+-- `docs/check_desk.py` now verifies every row against the owning Module's real
+-- manifest. On its first run it found one more: G20_flow's Lines knob restored
+-- 29 where fg_flow declares 32.
+--
+-- The host cannot supply any of this at run time - there is no binding that
+-- reads a parameter's default, min or max - so a verified data file is the
+-- only honest option.
+--
+-- LOADED IN `init`, NOT AT THE TOP LEVEL. Sentinel evaluates a script's top
+-- level in a disposable VM with no host bindings in order to read the
+-- manifest, and `require` is a host binding, so a top-level require fails the
+-- manifest evaluation outright.
+local LOOKS = nil
+
+local function looks_data()
+    -- Required lazily and cached by the VM, so this is cheap to call from
+    -- either callback and cannot depend on init having run first.
+    if not LOOKS then LOOKS = require("desk_looks") end
+    return LOOKS
+end
 
 local function macro_path(nodeId, i)
-    local m = MACROS[nodeId]
-    if not m or not m[i] then return nil end
-    return "/sentinel/pipelines/" .. nodeId .. "/parameters/" .. m[i][2]
+    return looks_data().path(nodeId, i)
 end
+
+local function macro_bank(nodeId)
+    return nodeId and looks_data().bank(nodeId) or nil
+end
+
+local function macro_count(nodeId)
+    return nodeId and looks_data().count(nodeId) or 0
+end
+
 
 function script.init(node)
     node.state = node.state or {}
@@ -279,7 +244,7 @@ function script.control_process(node, ctx)
         -- and a check for which == "mrst" can never fire. Parse the suffix.
         if kind == "press" and cueNode and string.sub(id, 1, 4) == "mrst" then
             local mi = tonumber(string.sub(id, 5))
-            local mm = MACROS[cueNode]
+            local mm = macro_bank(cueNode)
             if mi and mm and mm[mi] then
                 local d = mm[mi][5]
                 if type(d) ~= "number" then d = mm[mi][3] end
@@ -389,7 +354,7 @@ function script.control_process(node, ctx)
                              (e.payload[2] or 0) / 127.0 * 3.0)
             elseif e.event_type == 4 and e.payload and cueNode then
                 local i = e.payload[1] - node.params.midi_cc_base + 1
-                local m = MACROS[cueNode]
+                local m = macro_bank(cueNode)
                 if m and m[i] then
                     local v = (e.payload[2] or 0) / 127.0
                     sentinel.set(macro_path(cueNode, i), m[i][3] + v * (m[i][4] - m[i][3]))
@@ -634,7 +599,7 @@ function script.render(node, ui)
     if lchg then sentinel.set("/sentinel/pipelines/root/parameters/wall_level", lv) end
 
     if cued then
-        local m = MACROS[cued.node]
+        local m = macro_bank(cued.node)
         if m then
             -- MACROS, each with its own reset.
             --
