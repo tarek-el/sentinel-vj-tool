@@ -250,3 +250,84 @@ rather than comparing against a number from earlier in the session.
 - **The pad grid works by real pointer input:** an injected click on
   `looks.17` moved `cue_index` 22 -> 16. The macro bank, its RST pads and the
   subscription bookkeeping all read through the package.
+
+---
+
+# Stage 2: the brief's remaining items
+
+## The six-part brief, scored
+
+| # | Item | State |
+|---|---|---|
+| 1 | More settings | **Done.** TUBE, tempo/tap, camera, grade, canvas, reachability, desk health |
+| 2 | Colour options | **Done**, by BUILDING a grade rather than exposing one |
+| 3 | More macros | **Done.** 4 -> 8 per look, 208 manifest-checked entries |
+| 4 | General functions | **Done.** Transport, masters and show-wide state on their own page |
+| 5 | Architecture | **Done.** Data, pages and logic in three files; an offline checker |
+| 6 | Look | **Partly.** Hierarchy and grouping are much better; no deliberate restyle |
+
+## Colour had to be built, not exposed
+
+Reading all 32 manifests settled it: colour parameters existed on exactly two
+looks (`fg_starchart`'s `palette` and `accent_sat`, `fg_water`'s `palette`),
+and the shared HUD palette is `static const float3`. There was no show-wide
+colour to put on a desk.
+
+So the grade went into `fg_post` - the one node all 26 looks funnel through -
+as `grade_temp`, `grade_tint` and `grade_sat`. **A grade is a CAMERA
+operation**, which is exactly why it belongs there and not in a look's own
+compose: the mirror image of the rule that keeps the CRT/tube DISPLAY stage
+*out* of `fg_post`.
+
+It runs in scene-referred light before the gamma encode, because white balance
+is a property of the light that reached the sensor. Measured with the camera's
+own grain and weave tracked to 0, since `fg_post` changes every frame by design
+and would otherwise defeat the test:
+
+```
+red-minus-blue   0.0017 -> 0.0238    (warm, correct direction)
+chroma spread    0.0056 -> 0.0091    (saturation up)
+```
+
+Identity at the defaults is by **early-out**, not by tuning, so the grade can
+live in the chain permanently without altering a signed-off look.
+
+## The same bug, a third time
+
+The macro subscribe loops were still `for i = 1, 4` while the bank grew to 8.
+That does not error - an unsubscribed `sentinel.get` returns nil - so knobs 5
+to 8 would have drawn at their defaults for ever and silently ignored the
+look's real values.
+
+**This is now three instances of one fault**: the CANVAS tile reading a filter
+that has no resolution parameters, the `kick`/`restart`/`palette` reads that
+were never subscribed, and this. The lesson is worth stating plainly:
+
+> In this host, a read that was never going to work does not announce itself.
+> It returns nil, the UI renders a plausible fallback, and nothing at the call
+> site is wrong. **Every new `sentinel.get` needs a matching subscribe added in
+> the same edit**, and any fallback should look suspicious rather than tidy.
+
+## Verified by pointer, not asserted
+
+```
+HIT        hits 0 -> 1
+LAUNCH     held 1.4 s; on_air 15 -> 18, the cued look
+NO STOMP   cue then moved to 13 while on_air STAYED 18
+RST        line_density forced to 50, pad clicked, landed on 32
+PAGES      all four drawn and screenshotted
+NOTES      tile reads "all looks reachable" after the 34/35 move
+DESK       tick 86 us, p99 238 us, misses 0, errors 0
+```
+
+## Still open
+
+- **The aspect-broken looks.** The 16:9 canvas reframed rather than resized;
+  3D looks composed along the old long axis need recomposition. G25_spine is
+  the clearest case.
+- **The TUBE fader reaches 10 of 13 looks.** G18_terrain, G23_circuit and
+  G24_artifact declare `tube` but carry no expression binding it to
+  `root.tube_amount`, and ANALOG.md's table is wrong in both directions.
+- **Per-look audio off** - deferred by the user. Note that the master gate
+  does not silence `G19_signal` at all.
+- **A deliberate visual restyle** of the desk, as opposed to better structure.
