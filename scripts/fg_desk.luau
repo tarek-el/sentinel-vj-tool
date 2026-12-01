@@ -207,6 +207,23 @@ function script.control_process(node, ctx)
     sentinel.subscribe("/sentinel/pipelines/root/parameters/wall_level")
     sentinel.subscribe("/sentinel/pipelines/root/parameters/master_speed")
     sentinel.subscribe("/sentinel/pipelines/root/parameters/audio_enable")
+    -- SHOW page reads these. `sentinel.get` only reads SUBSCRIBED paths and
+    -- returns nil otherwise, which is how the CANVAS tile silently fell back
+    -- to printing a bare aspect ratio - the read was never going to work, and
+    -- nothing says so at the call site.
+    sentinel.subscribe("/sentinel/pipelines/root/parameters/tube_amount")
+    sentinel.subscribe("/sentinel/pipelines/root/parameters/tempo")
+    sentinel.subscribe("/sentinel/pipelines/root/control_outputs/bar_phase")
+    for _, nm in { "camera", "level", "gamma_out", "glare_gain" } do
+        sentinel.subscribe("/sentinel/pipelines/fg_post/parameters/" .. nm)
+    end
+    -- The canvas size has to come from a GENERATOR: fg_post is a filter and
+    -- declares no resolution parameters at all.
+    local liveNodeForRes = (looks[(sw.on_air or -1) + 1] or {}).node
+    if liveNodeForRes then
+        sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/resolution_width")
+        sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/resolution_height")
+    end
 
     if cueNode ~= node.state.subbed then
         local prev = node.state.subbed

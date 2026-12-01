@@ -302,8 +302,16 @@ function P.show(ctx)
     -- composed for 5616x432 and now renders 1920x1080, and a desk that does
     -- not say which is lying to its operator.
     ui.section("canvas", "CANVAS", "monitor")
-    local cw = sentinel.get("/sentinel/pipelines/fg_post/parameters/resolution_width")
-    local chh = sentinel.get("/sentinel/pipelines/fg_post/parameters/resolution_height")
+    -- READ IT FROM A LOOK, NOT FROM fg_post. fg_post is a FILTER: it inherits
+    -- its size from its input and declares no resolution parameters at all, so
+    -- asking it returned nil and the tile fell back to printing a bare aspect
+    -- ratio. A generator look owns the real numbers.
+    local srcNode = (ctx.onAir and ctx.onAir.node) or (ctx.cued and ctx.cued.node)
+    local cw, chh
+    if srcNode then
+        cw  = sentinel.get("/sentinel/pipelines/" .. srcNode .. "/parameters/resolution_width")
+        chh = sentinel.get("/sentinel/pipelines/" .. srcNode .. "/parameters/resolution_height")
+    end
     local txt
     if type(cw) == "number" and type(chh) == "number" then
         txt = string.format("%d x %d", cw, chh)
