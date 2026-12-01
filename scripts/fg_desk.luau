@@ -223,6 +223,19 @@ function script.control_process(node, ctx)
     if liveNodeForRes then
         sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/resolution_width")
         sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/resolution_height")
+        -- The header's audio meter reads the ON-AIR look's own gated `kick`.
+        -- An unsubscribed read returns nil, which this desk renders as
+        -- "NOT GATED" - so without this the meter would claim every look is
+        -- ungated, which is exactly the CANVAS fault in another costume.
+        sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/kick")
+    end
+    -- The LOOK page offers RESTART only for a look that declares it, and the
+    -- MACROS bank the same. Both decide by reading the path, so both need it
+    -- subscribed or the control silently never appears.
+    if cueNode then
+        sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/restart")
+        sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/progress")
+        sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/palette")
     end
 
     if cueNode ~= node.state.subbed then
@@ -363,6 +376,14 @@ function script.control_process(node, ctx)
     node.outputs.hits:set(node.state.hits or 0)
 
     local evs = node.inputs.midi:read_events()
+    if evs and #evs > 0 then
+        -- OBSERVED, NOT ASSERTED. There is no binding that asks whether an
+        -- input is connected, and v2 first hard-coded `midi_wired = false`,
+        -- which made the clash warning unreachable - a tile that can never
+        -- fire is worse than no tile. Seeing one event is proof; seeing none
+        -- is not proof of absence, and the label says so.
+        node.state.midi_seen = true
+    end
     if evs then
         for _, e in evs do
             if e.event_type == 2 and e.payload then
@@ -609,10 +630,10 @@ function script.render(node, ui)
         midi_launch = node.params.midi_launch_note,
         midi_hit = node.params.midi_hit_note,
         midi_cc = node.params.midi_cc_base,
-        -- The desk has no cables at all in this project: its midi input is
-        -- unconnected and there is no MIDI In node. Rather than let the desk
-        -- imply a controller is driving it, say so.
-        midi_wired = false,
+        -- Whether any MIDI has ACTUALLY arrived. In this project the desk
+        -- has no cables at all and there is no MIDI In node, so this stays
+        -- false - but it is observed rather than asserted.
+        midi_seen = node.state.midi_seen == true,
         -- ASK THE RENDERER ITS OWN SIZE. v1 hard-coded the 13:1 wall, and the
         -- canvas is now 16:9; a constant here would letterbox every preview
         -- while reporting success.

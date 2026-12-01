@@ -101,12 +101,23 @@ function P.perform(ctx)
                               "horizontal", "accent", nil, -1, 40)
     if lchg then sentinel.set("/sentinel/pipelines/root/parameters/wall_level", lv) end
 
-    -- THE TUBE FADER. docs/ANALOG.md lists this as owed and never built: the
-    -- analogue display stage on all ten HUD looks is driven from
-    -- root.tube_amount by expression, and a root parameter cannot otherwise be
-    -- reached mid-set. At 0 every look's tube code takes an early-out and the
-    -- annotation is bit-identical to the version without it, which is a
-    -- contract rather than an optimisation.
+    -- THE TUBE FADER. docs/ANALOG.md lists it as owed and never built, because
+    -- the analogue display stage is driven from root.tube_amount by expression
+    -- and a root parameter cannot otherwise be reached mid-set. At 0 each
+    -- look's tube code takes an early-out and its annotation is bit-identical
+    -- to the version without it - a contract, not an optimisation.
+    --
+    -- IT DOES NOT REACH EVERY LOOK, and the project docs are wrong about
+    -- which. Counted from the live expression list against the manifests:
+    -- THIRTEEN looks declare a `tube` parameter, and only TEN carry the
+    -- expression that binds it to root.tube_amount. The three this fader
+    -- cannot touch are G18_terrain, G23_circuit and G24_artifact.
+    --
+    -- ANALOG.md's rollout table is wrong in both directions: it lists exactly
+    -- those three as wired, and does not mention G27, G28 or G29, which are.
+    -- Wiring the missing three is three expressions - but it would change
+    -- three signed-off looks the moment the fader is non-zero, so it is the
+    -- user's call rather than a silent fix.
     local tube = sentinel.get("/sentinel/pipelines/root/parameters/tube_amount")
     if type(tube) ~= "number" then tube = 0.35 end
     local tchg, tv = ui.fader("tube", "Tube", tube, 0.35, 0, 1,
@@ -339,13 +350,22 @@ function P.show(ctx)
             clash[#clash + 1] = (ctx.looks[i + 1] and ctx.looks[i + 1].name) or tostring(i)
         end
     end
-    if not ctx.midi_wired then
-        ui.value_tile("tile_midi", "MIDI", "NO INPUT WIRED", "neutral", 240, 56)
-    elseif #clash > 0 then
-        ui.value_tile("tile_midi", "MIDI CLASH",
+    -- THE CLASH IS DRAWN WHENEVER ONE EXISTS, wired or not. The first version
+    -- showed "NO INPUT WIRED" in preference to the clash, which meant the
+    -- warning could never appear in this project - and this project is
+    -- precisely where the clash was found. A latent fault is still a fault:
+    -- it fires the moment someone plugs a controller in.
+    if #clash > 0 then
+        ui.value_tile("tile_midi", "NOTE CLASH",
                       table.concat(clash, " "), "kill", 300, 56)
     else
-        ui.value_tile("tile_midi", "MIDI", "all looks reachable", "go", 240, 56)
+        ui.value_tile("tile_midi", "NOTES", "all looks reachable", "go", 240, 56)
+    end
+    ui.same_line()
+    if ctx.midi_seen then
+        ui.value_tile("tile_midiin", "MIDI IN", "receiving", "go", 190, 56)
+    else
+        ui.value_tile("tile_midiin", "MIDI IN", "nothing seen yet", "neutral", 190, 56)
     end
     ui.same_line()
     ui.readout("notemap", string.format("base %d   launch %d   hit %d   cc %d",
