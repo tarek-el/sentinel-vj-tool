@@ -109,6 +109,17 @@ local function macro_count(nodeId)
 end
 
 
+-- The page bodies live in `scripts/packages/desk_pages.luau`. Required lazily
+-- for the same reason as the descriptor table: Sentinel evaluates this file's
+-- top level in a disposable VM with no host bindings in order to read the
+-- manifest, and `require` is a host binding.
+local PAGES = nil
+
+local function pages_data()
+    if not PAGES then PAGES = require("desk_pages") end
+    return PAGES
+end
+
 function script.init(node)
     node.state = node.state or {}
     node.state.cue = node.state.cue or 0
@@ -123,14 +134,22 @@ function script.init(node)
     node.state.launch_held = true
 end
 
+-- VERSION 4 ADDS THE PAGE. The packet is versioned and `deserialize` upgrades
+-- older shapes rather than rejecting them: a v3 packet carries no page, and a
+-- desk that came back on a page that no longer exists would be a reload that
+-- loses the operator's place for no reason.
 function script.serialize(node)
-    return { version = 3, cue = node.state.cue }
+    return { version = 4, cue = node.state.cue, page = node.state.page }
 end
 
 function script.deserialize(node, saved)
     if saved then
         node.state = node.state or {}
         node.state.cue = saved.cue or saved.sel or 0
+        -- v3 and earlier have no page; PERFORM is the right place to land.
+        local p = tonumber(saved.page)
+        if type(p) ~= "number" or p < 1 or p > 4 then p = 1 end
+        node.state.page = p
         node.state.launch_held = true
     end
 end
@@ -381,143 +400,119 @@ function script.render(node, ui)
         return
     end
 
+    local PAGES = pages_data()
     local looks = sw:looks() or {}
     local n = #looks
+    if n == 0 then
+        ui.section("hdr", "FAIRGROUND WALL", "monitor")
+        ui.readout("nolooks", "The Switch has no looks", 16, "warn")
+        return
+    end
     local onAir = looks[(sw.on_air or -1) + 1]
     local cued  = looks[node.state.cue + 1]
 
-    -- LAID OUT FOR ONE 1920x1080 MONITOR.
+    -- ---- THE PERSISTENT HEADER ------------------------------------------
     --
-    -- The desk used to stack six full-width sections and ran well past 1200 px
-    -- tall, so on a 1080 screen the previews - the part an operator actually
-    -- watches - were below the fold. Everything that can share a line now does:
-    -- the two status tiles, and the whole transport row of LAUNCH, HIT and the
-    -- three masters. The budget is roughly 900 px of usable pane height, and
-    -- the sections below come to about 780, which leaves room for the window
-    -- chrome and a docked tab bar.
-    --
-    -- The 13:1 wall helps here: a full-width program preview is only about
-    -- 110 px tall, so both previews cost less than one square panel would.
-
+    -- Everything here survives a page change, because a desk where changing
+    -- page can lose you the drop is not a desk. That is: what is on air, what
+    -- is cued, LAUNCH, HIT, the fade progress, and the audio gate with its
+    -- meters.
     ui.section("hdr", "FAIRGROUND WALL", "monitor")
-    ui.value_tile("tile_live", "LIVE", onAir and onAir.name or "-", "go", 300, 56)
+    ui.value_tile("tile_live", "LIVE", onAir and onAir.name or "-", "go", 260, 56)
     ui.same_line()
-    ui.value_tile("tile_cue", "CUE", cued and cued.name or "-", "accent", 300, 56)
+    ui.value_tile("tile_cue", "CUE", cued and cued.name or "-", "accent", 260, 56)
     ui.same_line()
-    -- AUDIO, with its own controls on the header where they cannot be missed.
+    -- LAUNCH stays guarded because it cuts the wall; HIT is bare because it
+    -- is played on the beat.
     --
-    -- The whole show's reactivity is gated by root.audio_enable, and it was
-    -- sitting at 0 with a WAV loaded and fg_bands publishing a live kick -
-    -- so every look looked dead and there was nothing on the desk to say
-    -- why. A lamp that only reports state is not enough for something that
-    -- can silently switch the entire show off: it needs a button, a gain,
-    -- and a meter that proves signal is arriving.
+    -- LATCHED ON THE RISING EDGE. `ui.guarded` is LEVEL-reported: it returns
+    -- true on every frame its hold is satisfied, not once when it completes.
+    -- Taking that as "launch now" re-fired the cued look on every control
+    -- tick for as long as this window was open, which also meant any other
+    -- way of changing looks - OSC, MIDI, Properties, an MCP write - was
+    -- silently stamped back within a frame. Closing the window "fixed"
+    -- switching, which is how it was found. Guarded controls post no edges,
+    -- so the edge is made here from last frame's level.
+    local g = ui.guarded("launch", "LAUNCH", "hold", "go", 150, 56)
+    if g and not node.state.launch_held then node.state.want_launch = true end
+    node.state.launch_held = g
+    ui.same_line()
+    -- A PAD, not a button: only the tracked pad controls feed the edge queue
+    -- that control_process drains, and that queue is the only path that works
+    -- with this window closed - which is the point, because the drop is
+    -- played from a controller.
+    ui.pad("hit", "HIT", "momentary", "loaded", "warn", nil, nil, 110, 56)
+    ui.same_line()
+
+    -- AUDIO, with its own controls where they cannot be missed. The whole
+    -- show's reactivity is gated by root.audio_enable, and it was once found
+    -- at 0 with a WAV loaded and fg_bands publishing a live kick - so every
+    -- look looked dead and nothing on the desk said why.
     local aOn = sentinel.get("/sentinel/pipelines/root/parameters/audio_enable") or 0
-    local pr, pa = ui.pad("audio_on", aOn > 0.5 and "AUDIO ON" or "AUDIO OFF",
-                          "toggle", aOn > 0.5 and "active" or "empty",
-                          aOn > 0.5 and "go" or "kill", nil, nil, 150, 56)
+    local pr = ui.pad("audio_on", aOn > 0.5 and "AUDIO ON" or "AUDIO OFF",
+                      "toggle", aOn > 0.5 and "active" or "empty",
+                      aOn > 0.5 and "go" or "kill", nil, nil, 140, 56)
     if pr then
         sentinel.set("/sentinel/pipelines/root/parameters/audio_enable",
                      aOn > 0.5 and 0 or 1)
     end
     ui.same_line()
     -- THE KNOB OWNS THE VALUE, because reading it back does not work.
+    -- Writing a root parameter from a Script WORKS; READING this one returns
+    -- nil, so an `or 1` fallback fired every frame and overwrote whatever the
+    -- drag had just produced - the knob redrew at its fallback 60 times a
+    -- second and could not be moved. Proof is in the v1 history: with
+    -- audio_depth genuinely at 0.37 the knob still rendered 1.00.
     --
-    -- This used to be `sentinel.get(root/audio_depth) or 1`, and the knob
-    -- could not be moved: every drag snapped straight back to 1.00. The
-    -- reason took a probe to establish rather than a guess. Writing to a
-    -- root parameter from a Script WORKS - the probe set audio_depth and
-    -- the value changed - but READING the same path returns nil, so the
-    -- `or 1` fired on every single frame and overwrote whatever the drag
-    -- had just produced. The knob was redrawing at its fallback 60 times a
-    -- second.
-    --
-    -- Proof, for whoever meets this next: with audio_depth genuinely at
-    -- 0.37 and no expression on it, the knob still rendered 1.00; a probe
-    -- that encoded the read's type into the value came back 0.99, the code
-    -- for nil. Note that root.audio_enable DOES read back, so this is not
-    -- "scripts cannot read root" - it is specific, and worth testing per
-    -- path rather than assuming either way.
-    --
-    -- So the knob keeps its own value and pushes it to root. The one thing
-    -- lost is that changing Audio Depth from somewhere else will not move
-    -- this knob; nothing else writes it.
+    -- RANGE CORRECTED TO 0..1. v1 gave this knob 0..2 while root.audio_depth
+    -- is declared max 1.0, so the whole upper half of its travel did nothing.
     local ad = node.state.gain
     if type(ad) ~= "number" then ad = 1.0; node.state.gain = ad end
-    local ch, av = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 2.0, 52, "accent")
+    local ch, av = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 1.0, 52, "accent")
     if ch then
         node.state.gain = av
         sentinel.set("/sentinel/pipelines/root/parameters/audio_depth", av)
     end
     ui.same_line()
-    -- THE METER HAS TO SIT AFTER THE GATE.
+    -- THE METER HAS TO SIT AFTER THE GATE. Bound to fg_bands it read 0.44
+    -- with audio switched OFF, because fg_bands is upstream of
+    -- root.audio_enable - proving the analyser runs, which was never in
+    -- doubt. Reading the ON-AIR look's own `kick` is the real test: it is the
+    -- value the shader uses, gate and gain already applied.
     --
-    -- Bound to fg_bands it read 0.44 with audio switched OFF, because
-    -- fg_bands is upstream of root.audio_enable - so it proved the analyser
-    -- was running, which was never in doubt, and said nothing about whether
-    -- a single look was receiving anything. Reading the ON-AIR look's own
-    -- `kick` parameter is the real test: it is the value the shader uses,
-    -- gate and gain already applied.
+    -- NOT EVERY LOOK HAS ONE. G19_signal takes audio over DATA cables and
+    -- declares no gated `kick` at all, so for that look the honest readout is
+    -- that it cannot be gated - verified live, its kick_count kept climbing
+    -- with root.audio_enable at 0.
     local kpath = onAir and ("/sentinel/pipelines/" .. onAir.node .. "/parameters/kick")
     if kpath and sentinel.get(kpath) ~= nil then
-        ui.meter_bound("audio_kick", kpath, 0.0, 1.0, "horizontal", 150, 56, "go")
+        ui.meter_bound("audio_kick", kpath, 0.0, 1.0, "horizontal", 140, 56, "go")
     else
-        ui.readout("audio_na", "NO KICK IN", 14, "warn")
+        ui.readout("audio_na", "NOT GATED", 14, "warn")
     end
     ui.same_line()
     -- Per-band meters, so a missing band is visible rather than inferred.
     ui.meter_bound("m_bass", "/sentinel/pipelines/fg_bands/control_outputs/bass",
-                   0.0, 1.0, "vertical", 26, 56, "link")
+                   0.0, 1.0, "vertical", 24, 56, "link")
     ui.same_line()
     ui.meter_bound("m_snare", "/sentinel/pipelines/fg_bands/control_outputs/snare",
-                   0.0, 1.0, "vertical", 26, 56, "link")
+                   0.0, 1.0, "vertical", 24, 56, "link")
     ui.same_line()
     ui.meter_bound("m_hat", "/sentinel/pipelines/fg_bands/control_outputs/hat",
-                   0.0, 1.0, "vertical", 26, 56, "link")
+                   0.0, 1.0, "vertical", 24, 56, "link")
     ui.same_line()
-    -- TEST AUDIO. A TOGGLE, and it plays the reference track.
-    --
-    -- This was a momentary pad writing `hit` on the on-air look, and it did
-    -- not do what its label implied. `hit` is a one-frame flash in a single
-    -- look - it proves nothing about whether audio is reaching the show, it
-    -- dies the instant you let go, and on a look with no `hit` parameter it
-    -- did nothing at all. What the operator needs when the wall looks dead
-    -- is a way to put REAL audio through the whole chain and watch the
-    -- meters, hands-free, while they look at the wall rather than the desk.
-    --
-    -- So it switches `show_audio` between the live endpoint and the bundled
-    -- reference WAV, and it latches. On means the file is playing and every
-    -- look is reacting to it; off returns to whatever device was selected,
-    -- which is remembered by show_audio itself rather than by this script.
-    -- THE LATCH LIVES IN SCRIPT STATE, NOT IN A READ-BACK.
-    --
-    -- Two attempts failed before this one and both failed the same way.
-    -- source_mode is an ENUM, and reading it back to derive the pad's state
-    -- does not give a usable value here: with the source genuinely set to
-    -- File and the band meters moving, the pad still rendered "TEST", so
-    -- `testOn` was false. First I compared it as a number, then I accepted
-    -- a number or either spelling of the string, and neither latched. The
-    -- symptom the operator saw - "works but isn't a toggle" - is exactly
-    -- what a permanently-false state produces: every press writes File, and
-    -- nothing ever writes it back.
-    --
-    -- So the pad owns its own state. It cannot be wrong about what it last
-    -- did, and it does not care what type the host hands back for an enum.
-    -- The only cost is that changing Source Mode from the rows below will
-    -- not update this label, which is a fair trade for a control that
-    -- actually latches.
+    -- TEST AUDIO. A TOGGLE that plays the reference track through the whole
+    -- chain, hands-free, so the operator can watch the wall rather than the
+    -- desk. THE LATCH LIVES IN SCRIPT STATE, NOT IN A READ-BACK: source_mode
+    -- is an enum and reading it back does not give a usable value here, which
+    -- produced a pad that "works but isn't a toggle" twice.
     local testOn = node.state.test_on == true
     local tp = ui.pad("test_audio", testOn and "TEST ON" or "TEST",
                       "toggle", testOn and "active" or "empty",
-                      testOn and "go" or "warn", nil, nil, 70, 56)
-    -- DEBOUNCED, because I cannot click this pad to find out which of two
-    -- faults produced "works but isn't a toggle". A permanently-false state
-    -- does it - every press writes File and nothing writes it back - and so
-    -- does a pad that reports true on both press AND release, which flips
-    -- twice and lands back where it started. The state fix above cures the
-    -- first; this cures the second. Eight frames is about 0.14 s at the
-    -- rate this desk runs, far shorter than any real second click and far
-    -- longer than one click's worth of frames.
+                      testOn and "go" or "warn", nil, nil, 80, 56)
+    -- DEBOUNCED, because a pad that reports true on both press AND release
+    -- flips twice and lands back where it started. Eight frames is far
+    -- shorter than any real second click and far longer than one click.
     node.state.tick = (node.state.tick or 0) + 1
     local sinceTest = node.state.tick - (node.state.test_tick or -999)
     if tp and sinceTest > 8 then
@@ -527,8 +522,8 @@ function script.render(node, ui)
         sentinel.set("/sentinel/pipelines/show_audio/parameters/source_mode",
                      turningOn and 1 or 0)
         if turningOn then
-            -- Opening the gate too: leaving TEST lit with the master shut is
-            -- a dead wall and a confusing one, because the file IS playing.
+            -- Opening the gate too: leaving TEST lit with the master shut is a
+            -- dead wall and a confusing one, because the file IS playing.
             sentinel.set("/sentinel/pipelines/root/parameters/audio_enable", 1)
         end
     end
@@ -537,194 +532,34 @@ function script.render(node, ui)
         ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
     end
 
-    ui.section("bank", "LOOKS  -  click to cue, double-click to launch")
-    local labels, states = {}, {}
-    for i = 1, n do
-        labels[i] = looks[i].name
-        if (i - 1) == sw.on_air then
-            states[i] = "active"
-        elseif (i - 1) == sw.next then
-            states[i] = "fading"
-        elseif (i - 1) == node.state.cue then
-            states[i] = "selected"
-        else
-            states[i] = "loaded"
-        end
-    end
-    -- ROWS FROM THE LOOK COUNT, never a constant. The pack adds looks as the
-    -- show is built, and a fixed grid silently stops at its last cell - the
-    -- newest looks would be in the Switch, on the wall, and unreachable here.
-    -- Seven columns keeps fourteen looks on two rows.
-    local cols = 7
-    local rows = math.max(2, math.ceil(n / cols))
-    ui.pad_grid("looks", cols, rows, -1, 40, labels, states, nil, "radio")
-
-    -- One transport line. LAUNCH stays guarded because it cuts the wall; HIT
-    -- is bare because it is played on the beat.
-    ui.section("go", "TRANSPORT", "zap")
-    -- LATCHED ON THE RISING EDGE. `ui.guarded` is LEVEL-reported: it returns
-    -- true on every frame its hold is satisfied, not once when it completes.
-    -- Taking that as "launch now" re-fired the cued look on every control tick
-    -- for as long as this window was open, which also meant any other way of
-    -- changing looks - OSC, MIDI, the Properties panel, an MCP write - was
-    -- silently stamped back within a frame. Closing the window "fixed"
-    -- switching, which is how it was found.
+    -- ---- THE PAGE TABS --------------------------------------------------
     --
-    -- It cannot be drained from the edge queue like the pads: guarded controls
-    -- do not post edges, which was tried and fired nothing at all. So the edge
-    -- is made here, by remembering last frame's level.
-    local g = ui.guarded("launch", "LAUNCH", "hold", "go", 150, 40)
-    if g and not node.state.launch_held then node.state.want_launch = true end
-    node.state.launch_held = g
-    ui.same_line()
-    -- A PAD, not a button: only the tracked pad controls feed the edge queue
-    -- that control_process drains, and that queue is the only path that works
-    -- with this window closed - which is the point, because the drop is played
-    -- from a controller.
-    ui.pad("hit", "HIT", "momentary", "loaded", "warn", nil, nil, 90, 40)
-    ui.same_line()
-    local fchg, fv = ui.fader("fade", "Fade", node.params.fade_time, 1.2, 0, 10,
-                              "horizontal", "link", nil, 240, 40)
-    if fchg then node.params.fade_time = fv end
-    ui.same_line()
-    local spd = sentinel.get("/sentinel/pipelines/root/parameters/master_speed")
-    if type(spd) ~= "number" then spd = 1 end
-    local schg, sv = ui.fader("speed", "Speed", spd, 1, 0, 3,
-                              "horizontal", "accent", nil, 240, 40)
-    if schg then sentinel.set("/sentinel/pipelines/root/parameters/master_speed", sv) end
-    ui.same_line()
-    local wall = sentinel.get("/sentinel/pipelines/root/parameters/wall_level") or 1
-    local lchg, lv = ui.fader("wall", "Wall", wall, 1, 0, 1,
-                              "horizontal", "accent", nil, 240, 40)
-    if lchg then sentinel.set("/sentinel/pipelines/root/parameters/wall_level", lv) end
-
-    if cued then
-        local m = macro_bank(cued.node)
-        if m then
-            -- MACROS, each with its own reset.
-            --
-            -- The host knob takes a `default` and the desk docs say a
-            -- double-click resets to it, but that gesture does not reach a
-            -- script-drawn knob - tested by driving a real double-click onto
-            -- one and watching the parameter refuse to move. The bare wheel
-            -- does not reach it either; that is reserved for scrolling this
-            -- pane. So the reset is its own control: a narrow pad under each
-            -- knob, on the pad edge queue, which is the one input path that is
-            -- known to work. One click, not two, and it works with a
-            -- controller as well as a mouse.
-            ui.section("macros", "MACROS - " .. cued.name .. "   (drag knob, ALT for fine, RST to default)")
-
-            -- RESTART, for the looks that RUN rather than loop.
-            --
-            -- Eclipse is a 90 s transit: once totality has passed there is
-            -- nothing to see until it is retriggered, and on the night the
-            -- operator needs that on one button rather than by finding the
-            -- node and hunting for a parameter. The macro bank is knobs and
-            -- a trigger is not a knob, so it gets its own pad.
-            --
-            -- Offered for ANY cued look that declares `restart`, not just
-            -- eclipse, because a one-shot look with no way to re-arm it is
-            -- the same problem whatever it draws. Looks without one simply
-            -- do not show the pad.
-            local rsPath = "/sentinel/pipelines/" .. cued.node .. "/parameters/restart"
-            if sentinel.get(rsPath) ~= nil then
-                local prog = sentinel.get("/sentinel/pipelines/" .. cued.node ..
-                                          "/parameters/progress")
-                local lbl = "RESTART"
-                if type(prog) == "number" then
-                    lbl = string.format("RESTART  %.0f%%", prog * 100)
-                end
-                -- Amber while it still has somewhere to go, warn once it has
-                -- run out, so a spent look is visible before it is launched.
-                local spent = type(prog) == "number" and prog > 0.985
-                local rp = ui.pad("rs_" .. cued.node, lbl, "momentary",
-                                  spent and "empty" or "active",
-                                  spent and "warn" or "accent", nil, nil, 150, 56)
-                if rp then
-                    sentinel.set(rsPath, 1.0)
-                    sentinel.set("/sentinel/pipelines/" .. cued.node ..
-                                 "/parameters/play", 1.0)
-                elseif (sentinel.get(rsPath) or 0) > 0.5 then
-                    -- CLEAR IT ON THE NEXT TICK, because the shader fires on a
-                    -- RISING edge - `restart > 0.5 && prevReset <= 0.5` - so a
-                    -- value left at 1.0 restarts once and then never again.
-                    -- Writing 1.0 on press alone looked right and was broken
-                    -- from the second press onward.
-                    sentinel.set(rsPath, 0.0)
-                end
-            end
-            -- TWO STRIPS, not a grid: the knob row and the reset row want
-            -- different heights, and ui.grid_begin takes one cell size for
-            -- every cell. Asking for a zero-height row stops the whole
-            -- surface with "UI grid cell size must be positive".
-            ui.strip_begin("mstrip", "horizontal", -1, 8)
-            for i = 1, 4 do
-                if m[i] then
-                    local pth  = macro_path(cued.node, i)
-                    local dflt = m[i][5]
-                    if type(dflt) ~= "number" then dflt = m[i][3] end
-                    local curv = sentinel.get(pth)
-                    if type(curv) ~= "number" then curv = dflt end
-                    local c, v = ui.knob("mk" .. i, m[i][1], curv, dflt,
-                                         m[i][3], m[i][4], 52)
-                    if c then sentinel.set(pth, v) end
-                end
-            end
-            ui.strip_end()
-
-            ui.strip_begin("mrststrip", "horizontal", -1, 8)
-            for i = 1, 4 do
-                if m[i] then
-                    local pth  = macro_path(cued.node, i)
-                    local dflt = m[i][5]
-                    if type(dflt) ~= "number" then dflt = m[i][3] end
-                    local curv = sentinel.get(pth)
-                    if type(curv) ~= "number" then curv = dflt end
-                    -- Dim while the knob already sits at its default, so the
-                    -- row shows at a glance what has been touched.
-                    local atDef = math.abs(curv - dflt) <= 1e-6
-                    ui.pad("mrst" .. i, "RST", "momentary",
-                           atDef and "empty" or "loaded", "link", nil, nil, -1, 20)
-                end
-            end
-            ui.strip_end()
+    -- `ui.bank_header` returns the page the operator selected, or nil when
+    -- nothing changed. It is treated as ADVISORY and clamped: a page index
+    -- outside the set would otherwise draw nothing at all and look like a
+    -- dead desk.
+    local page = node.state.page
+    if type(page) ~= "number" or page < 1 or page > #PAGES.NAMES then
+        page = 1
+        node.state.page = 1
+    end
+    local picked = ui.bank_header("pages", "", page, #PAGES.NAMES, 0, PAGES.NAMES)
+    if type(picked) == "number" then
+        local p = math.floor(picked)
+        -- Accept either convention. The binding is documented as returning
+        -- "the selected page" without stating its base, and guessing wrong
+        -- would make the last tab unreachable or the first one dead.
+        if p >= 1 and p <= #PAGES.NAMES then
+            node.state.page = p
+        elseif p >= 0 and p < #PAGES.NAMES then
+            node.state.page = p + 1
         end
+        page = node.state.page
     end
 
-    -- LIVE IS THE PROGRAM, not the stage render. `preview_wall` puts the wall
-    -- back in its room with the crowd and the DJ, which is the right tool for
-    -- judging whether a look reads at 26 m - and the wrong thing to stare at
-    -- while operating, because it shrinks the actual image to a third of the
-    -- pane and buries it in scenery. It is still a node and still on the
-    -- graph; point `live_preview` back at it to review.
-    -- ONE COLUMN, STACKED. Previews on top, cue parameters under them.
-    --
-    -- This replaced a 2x1 grid, and the grid had a real bug rather than just
-    -- a cramped look. `grid_begin` takes ONE cell size for every cell, so
-    -- both columns were `rows_h` tall - 170 by default. The left cell drew
-    -- two panels into that: the live preview at `preview_h` (112) and the cue
-    -- preview at 0.8 of it (89), which is 201. The previews overflowed their
-    -- cell and the parameter list drew on top of them, so the preview sat
-    -- BEHIND the parameters. Any pairing of preview_h and rows_h where
-    -- 1.8 * preview_h > rows_h did it, which is most of the usable range.
-    --
-    -- Stacking cannot have that failure: each widget gets its own line and
-    -- its own height, and nothing shares a cell with anything.
-    --
-    -- The old comment here argued for columns on the grounds that stacking
-    -- put the parameters below the fold on a 1080 screen. That was written
-    -- when the desk stacked six full-width sections; the sections above now
-    -- come to about 780, and this block adds roughly 370, so the desk lands
-    -- near 1150 and the parameter list is reachable by scrolling only the
-    -- last of it. A preview you cannot see at all is the worse trade.
-    ui.section("pv", "PREVIEW  /  CUE PARAMETERS")
-
-    local ch = node.params.rows_h
-    if type(ch) ~= "number" or ch < 80 then ch = 260 end
-
-    -- The node whose rows we show. Holding it for a few frames stops the
-    -- list being torn down and rebuilt while a cue is still settling, which
-    -- cost about 10 ms on exactly the frame a launch already made busy.
+    -- Hold the rows node for a few frames so the list is not torn down and
+    -- rebuilt while a cue is still settling, which cost about 10 ms on
+    -- exactly the frame a launch already made busy.
     local rowsFor = nil
     if cued then
         node.state.rows_hold = (node.state.rows_hold or 0) + 1
@@ -738,80 +573,44 @@ function script.render(node, ui)
         else
             rowsFor = cued.node
         end
-    end
-
-    -- Panel height follows Preview_h. The wall is 13:1, so a FULL-width pane
-    -- of about 1260 px wants roughly a 97 px panel; anything taller
-    -- letterboxes, which is the grey band above and below the image, and
-    -- anything shorter crops nothing but wastes the width. Now that these are
-    -- full width rather than half, the matching value is about twice what it
-    -- was under the two-column layout - the default of 112 is close and is
-    -- the knob to turn if a grey band appears. Floor is the host minimum, 40.
-    local lph = node.params.preview_h
-    if type(lph) ~= "number" or lph < 40 then lph = 97 end
-
-    -- LEFT ALIGNED, BY GIVING AN EXACT WIDTH. A panel asked for -1 takes the
-    -- full pane, fits the image inside it and CENTRES the result, so a 13:1
-    -- wall in a 1660 px pane sat in the middle with grey bands either side.
-    -- The wall's aspect is fixed and known, so the width that exactly fits a
-    -- given height is height * 13 - pass that and there is no spare room to
-    -- centre within, no letterbox, and the preview starts hard against the
-    -- left edge in line with everything above it.
-    --
-    -- That makes Preview_h the ONE control for preview size: raise it for a
-    -- bigger image, lower it if the right-hand end runs past the pane. 97 is
-    -- about 1260 px wide, 112 about 1456.
-    local WALL_ASPECT = 5616.0 / 432.0
-    local pw = math.floor(lph * WALL_ASPECT)
-
-    ui.panel("pv_live", node.params.live_preview, pw, lph)
-
-    if cued then
         if node.state.pv_node == nil or (node.state.rows_hold or 0) >= 6 then
             node.state.pv_node = cued.node
         end
-        -- The cue preview is deliberately smaller than the live one: they are
-        -- stacked now, so size is the only thing left distinguishing what is
-        -- ON AIR from what is merely next.
-        local cph = math.max(40, math.floor(lph * 0.72))
-        ui.panel("pv_cue", node.state.pv_node, math.floor(cph * WALL_ASPECT), cph)
     end
-
-    if cued and rowsFor then
-        ui.rows("cuerows", rowsFor, -1, ch)
-    end
-
     node.state.rows_node = rowsFor
 
-    -- ---- SETUP, LAST ON PURPOSE -------------------------------------
-    --
-    -- This block used to sit directly under the header, 430 px of it,
-    -- which pushed the looks grid, the transport, the macros AND the cued
-    -- look's own parameter rows below the fold. The operator had to scroll
-    -- past the audio endpoint picker to reach the controls they actually
-    -- play, every single time.
-    --
-    -- Nothing here is touched during a set: the source and the endpoint are
-    -- chosen once at soundcheck. So it goes to the bottom, where scrolling
-    -- to it is the rare case rather than the constant one.
-    -- THE AUDIO SOURCE ITSELF, because on the night the question is never
-    -- "is the gate open" but "is the right box plugged in". The desk had a
-    -- gate, a gain and three meters and no way to pick an input - so when
-    -- the feed was wrong there was nothing to do about it without leaving
-    -- the desk and hunting for the node.
-    --
-    -- `ui.rows` bound to show_audio draws the node's OWN parameter rows with
-    -- the host's own widgets, so Source Mode, the endpoint list, the WAV
-    -- path and Loop all arrive correct and stay correct if the node ever
-    -- gains a control. Writing a bespoke enum here would have been a second
-    -- copy of a list that changes when hardware is plugged in.
-    local aSt = sentinel.get("/sentinel/pipelines/show_audio/control_outputs/level") or 0
-    ui.section("audiosrc", string.format("AUDIO SOURCE  -  level %.3f", aSt))
-    -- 150 px clipped the list to its middle - Advanced and Analysis showed
-    -- while Source Mode and the endpoint selector, the only two anyone
-    -- needs on the night, were scrolled off the top. 330 fits the Source
-    -- group whole with room to scroll to the rest.
-    ui.rows("audiorows", "show_audio", -1, 430)
+    local ctx = {
+        ui = ui, sentinel = sentinel, sw = sw, looks = looks, n = n,
+        cue = node.state.cue, cued = cued, onAir = onAir,
+        rows_for = rowsFor, pv_node = node.state.pv_node,
+        live_preview = node.params.live_preview,
+        preview_h = node.params.preview_h, rows_h = node.params.rows_h,
+        fade_time = node.params.fade_time,
+        set_fade = function(v) node.params.fade_time = v end,
+        macro_bank = macro_bank, macro_path = macro_path,
+        midi_base = node.params.midi_base_note,
+        midi_launch = node.params.midi_launch_note,
+        midi_hit = node.params.midi_hit_note,
+        midi_cc = node.params.midi_cc_base,
+        -- The desk has no cables at all in this project: its midi input is
+        -- unconnected and there is no MIDI In node. Rather than let the desk
+        -- imply a controller is driving it, say so.
+        midi_wired = false,
+        -- ASK THE RENDERER ITS OWN SIZE. v1 hard-coded the 13:1 wall, and the
+        -- canvas is now 16:9; a constant here would letterbox every preview
+        -- while reporting success.
+        aspect = PAGES.wall_aspect(sentinel, node.params.live_preview),
+    }
+
+    if page == 1 then
+        PAGES.perform(ctx)
+    elseif page == 2 then
+        PAGES.look(ctx)
+    elseif page == 3 then
+        PAGES.show(ctx)
+    else
+        PAGES.setup(ctx)
+    end
 end
 
 return script
