@@ -250,6 +250,20 @@ function script.control_process(node, ctx)
     -- need, because those are drawn whatever page is up.
     local MODELp = model_data()
     local PAGESp = pages_data()
+
+    -- REBUILT ONLY WHEN IT CAN HAVE CHANGED. This list is about thirty strings
+    -- and the control tick runs at 240 Hz, so rebuilding it every tick was
+    -- pure allocation churn - the exact thing the Script guidance warns fills
+    -- a VM. Page, cue and on-air are the only inputs it has.
+    local onAirId = (looks[(sw.on_air or -1) + 1] or {}).node
+    local sig = tostring(node.state.page) .. "|" .. tostring(cueNode) .. "|" ..
+                tostring(onAirId) .. "|" .. tostring(#looks)
+    -- NO `goto` HERE: Luau does not have it, and the first attempt failed to
+    -- load with "Incomplete statement".
+    local paths_stale = (node.state.path_sig ~= sig) or (node.state.declared == nil)
+    node.state.path_sig = sig
+
+    if paths_stale then
     local wanted = {
         "/sentinel/pipelines/root/parameters/wall_level",
         "/sentinel/pipelines/root/parameters/master_speed",
@@ -258,6 +272,9 @@ function script.control_process(node, ctx)
         "/sentinel/pipelines/root/parameters/tube_amount",
         "/sentinel/pipelines/root/control_outputs/bar_phase",
     }
+    -- `ui.meter_bound` follows a StateTree path by itself and needs no
+    -- subscription; `ctx.read` does, which is why only the scalar reads of the
+    -- status row appear in this list.
     do
         local pg = node.state.page
         if type(pg) ~= "number" or pg < 1 or pg > #PAGESp.ORDER then pg = 1 end
@@ -301,26 +318,12 @@ function script.control_process(node, ctx)
         if not prev[p] then sentinel.subscribe(p) end
     end
     node.state.declared = want
+    end
 
-    if cueNode ~= node.state.subbed then
-        local prev = node.state.subbed
-        if prev then
-            for i = 1, macro_count(prev) do
-                local pth = macro_path(prev, i)
-                -- Keep the live look's paths: the macros still read them.
-                if pth and prev ~= (looks[(sw.on_air or -1) + 1] or {}).node then
-                    sentinel.unsubscribe(pth)
-                end
-            end
-        end
-        node.state.subbed = cueNode
-    end
-    if cueNode then
-        for i = 1, macro_count(cueNode) do
-            local pth = macro_path(cueNode, i)
-            if pth then sentinel.subscribe(pth) end
-        end
-    end
+    -- The hand-written macro subscribe/unsubscribe block that used to live
+    -- here is GONE. It fought the page-declared set: on any page that does not
+    -- declare the macro paths, the new code unsubscribed them and this code
+    -- re-subscribed them on the very same tick, every tick. One owner.
 
     -- Asking the Switch, rather than writing `selected`, leaves the transition,
     -- the wait for fresh content and the hold bookkeeping where they belong.
@@ -534,6 +537,31 @@ local function build_ctx(node, ui)
         show.canvas.aspect = cw / ch
     end
 
+    -- THE ROWS/PREVIEW HOLD. This block lived in the old render(), and
+    -- replacing that render DROPPED IT: `rows_node` and `pv_node` were still
+    -- read but never written again, so the CLIP page drew no parameter rows
+    -- and the cue preview never appeared. Neither errors - both just render
+    -- nothing, which is why the regression survived a "pages all draw" check.
+    --
+    -- It exists to stop the rows list being torn down and rebuilt while a cue
+    -- is still settling, which cost about 10 ms on exactly the frame a launch
+    -- had already made busy.
+    local cueNodeNow = (looks[node.state.cue + 1] or {}).node
+    if cueNodeNow then
+        node.state.rows_hold = (node.state.rows_hold or 0) + 1
+        if node.state.rows_node == nil or node.state.rows_node ~= cueNodeNow then
+            if (node.state.rows_hold or 0) >= 6 then
+                node.state.rows_hold = 0
+                node.state.rows_node = cueNodeNow
+            end
+        else
+            node.state.rows_node = cueNodeNow
+        end
+        if node.state.pv_node == nil or (node.state.rows_hold or 0) >= 6 then
+            node.state.pv_node = cueNodeNow
+        end
+    end
+
     local declared = node.state.declared or {}
     local function warn(path) node.state.undeclared = path end
     local read = MODEL.reader(sentinel, declared, warn)
@@ -559,6 +587,7 @@ local function build_ctx(node, ui)
         midi_hit = node.params.midi_hit_note,
         midi_cc = node.params.midi_cc_base,
         midi_seen = node.state.midi_seen == true,
+        bands = node.params.bands,
         launch_held = function() return node.state.launch_held end,
         set_launch_held = function(v) node.state.launch_held = v end,
         want_launch = function() node.state.want_launch = true end,

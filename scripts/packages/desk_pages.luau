@@ -100,6 +100,58 @@ function P.status(ctx)
         ui.readout("fadepct", string.format("FADE %.0f%%", L.progress * 100), 16, "link")
     end
 
+    -- ---- THE AUDIO ROW, which v3 dropped entirely ------------------------
+    --
+    -- A REGRESSION WORTH NAMING: the first v3 had no AUDIO ON/OFF, no GAIN, no
+    -- meters and no TEST on any page. The deviation strip could announce
+    -- "AUDIO OFF" while the desk contained no control capable of turning it
+    -- back on. A readout without its control is worse than neither.
+    --
+    -- It belongs in the STATUS band rather than on a page, for the same reason
+    -- LAUNCH and HIT do: the whole show's reactivity is gated here, and the
+    -- gate was once found at 0 with a WAV playing and every clip looking dead.
+    local aOn = ctx.read(ROOT .. "audio_enable", 0)
+    if type(aOn) ~= "number" then aOn = 0 end
+    local on = aOn > 0.5
+    if ui.pad("audio_on", on and "AUDIO ON" or "AUDIO OFF", "toggle",
+              on and "active" or "empty", on and "go" or "kill", nil, nil, 130, 44) then
+        ctx.write(ROOT .. "audio_enable", on and 0 or 1)
+    end
+    ui.same_line()
+    -- The knob tracks the LIVE value. The old claim that scripts cannot read
+    -- root was a misdiagnosis of an unsubscribed path; the path is declared
+    -- now, so this reads back and a reload no longer resets it to 1.00.
+    local ad = ctx.read(ROOT .. "audio_depth", 1.0)
+    if type(ad) ~= "number" then ad = 1.0 end
+    -- RANGE 0..1: root.audio_depth is declared max 1.0, and an earlier version
+    -- gave this knob 0..2, so half its travel did nothing.
+    local gc, gv = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 1.0, 44, "accent")
+    if gc then ctx.write(ROOT .. "audio_depth", gv) end
+    ui.same_line()
+    -- THE METER SITS AFTER THE GATE. Bound to the analyser it reads lively
+    -- with audio switched OFF, because the analyser is upstream of the gate -
+    -- which proves the analyser runs and says nothing about whether a clip is
+    -- receiving anything. The ON-AIR clip's own `kick` is the real test.
+    -- Not every clip has one: a clip fed over DATA cables declares no gated
+    -- kick at all, and for those the honest readout is that it is not gated.
+    local onAirNode = onAir and onAir.node
+    if onAirNode then
+        local kp = "/sentinel/pipelines/" .. onAirNode .. "/parameters/kick"
+        if type(ctx.read(kp, nil)) == "number" then
+            ui.meter_bound("audio_kick", kp, 0.0, 1.0, "horizontal", 130, 44, "go")
+        else
+            ui.readout("audio_na", "NOT GATED", 13, "warn")
+        end
+    end
+    if ctx.bands then
+        for _, b in { "bass", "snare", "hat" } do
+            ui.same_line()
+            ui.meter_bound("m_" .. b,
+                "/sentinel/pipelines/" .. ctx.bands .. "/control_outputs/" .. b,
+                0.0, 1.0, "vertical", 22, 44, "link")
+        end
+    end
+
     -- THE DEVIATION STRIP. Empty when everything is nominal; otherwise it
     -- names what is off. This is the row that would have shown master_speed
     -- sitting at its maximum of 3.00, which went unnoticed for a whole session
