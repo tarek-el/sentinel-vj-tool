@@ -91,7 +91,9 @@ void main(uint3 id : SV_DispatchThreadID)
             // pattern repeat every TWO sheds, which at 120 BPM is exactly the
             // 1.0 s dip measured on the lag curve - 0.0127 against 0.0411 at
             // half the lag, a 69% dip and the deepest in the show.
-            float off = abs(v.y - 0.5) / max(a * 0.72, 1e-4);
+            float yc = (_Resolution.y / max(min(_Resolution.y,
+                        _Resolution.x / 2.0), 1.0)) * 0.5;
+            float off = abs(v.y - yc) / max(a * 0.72, 1e-4);
             v.x += dt * U * 0.80 * 2.75 * (1.12 - 0.26 * saturate(off));
             v.w += dt;
             v.z *= pow(max(vortex_decay, 0.001), dt);
@@ -136,9 +138,13 @@ void main(uint3 id : SV_DispatchThreadID)
             // `aspect` is not in scope in this pass, so it is derived here from
             // _Resolution rather than assumed. FG_REF_ASPECT 13.0 keeps the
             // reference frame exact: at 5616x432 this multiplier is 1.0.
-            cylinder_x * ((_Resolution.x / max(_Resolution.y, 1.0)) / 13.0)
+            // Same pixel<->world pair as draw.hlsl: u = min(H, W / Xmin).
+            // Derived locally because `aspect` is not in scope in this pass.
+            cylinder_x * ((_Resolution.x / max(min(_Resolution.y,
+                           _Resolution.x / 2.0), 1.0)) / 13.0)
                 + a * (1.15 + 0.55 * (seed2 - 0.5)),
-            0.5 - sgn * a * (0.62 + 0.10 * seed),
+            (_Resolution.y / max(min(_Resolution.y, _Resolution.x / 2.0), 1.0)) * 0.5
+                - sgn * a * (0.62 + 0.10 * seed),
             sgn * wake_strength * (0.80 + 0.35 * seed),
             0.0001);
 

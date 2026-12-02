@@ -74,13 +74,16 @@ The side-by-side (`docs/reframe/G20-13to1-vs-16to9.png`) shows both at once:
    a value above the new aspect is now outside the picture. Candidates to
    check per look, not assume: `cylinder_x` (G20), `vertex_x` (G21),
    `solid_x` (G24), `planet_x` (G17).
-2. **TYPE AND STROKE SCALE.** The canvas changed on TWO axes - 13:1 to 16:9
-   *and* 432 to 1080 rows. `label_size`, `line_width` and `FG_MIN_STROKE` are
-   in PIXELS, so at 2.5x the row count every glyph and stroke is 2.5x smaller
-   relative to the frame... except that it reads as LARGER here because the
-   frame is no longer 13 screen-heights wide. Either way the relationship
-   between type and frame is no longer what was signed off. G20's readout is
-   the clearest example.
+2. **PIXEL-SIZED FURNITURE.** `label_size`, `line_width` and `FG_MIN_STROKE`
+   are in PIXELS, so a glyph of a given size takes **2.9x more of a 1920-wide
+   frame than of a 5616-wide one**. This is a decision about the TYPE UNIT for
+   every look built on `fg_hud`, not a per-look fix.
+
+   **A correction:** an earlier version of this document called G20's readout
+   "enormous" at 16:9 and offered it as evidence. That was an artefact of the
+   comparison image, which scaled the 13:1 strip to 0.25 and the 16:9 frame to
+   0.73 - the type is the same PIXEL size in both. The real effect is the
+   fraction-of-frame one above.
 
 The 3D looks (`fg_spine`, `fg_plates`) fail through a third door, not yet
 read: a vertical `camera_fov` of 14 degrees with horizontal following the
@@ -98,6 +101,35 @@ restores them afterwards (`paths_restored: 2`), so **any aspect can be tested
 without touching the project canvas.** Use a long `settle_frames` (90+): four
 of the broken looks had `framesProcessed` 0 before the resize, and a cold
 persistent buffer also looks "sparse" and "dark".
+
+## Result on the pilot, G20_flow
+
+Two candidates were tried. **Position scaling alone was not enough**: it
+restored 16:9 but still failed at 9:16, because "screen heights" is the LONG
+axis in portrait, so the cylinder was clipped by the left edge and spanned 60%
+of the width.
+
+**Adopted: one pixel-world pair.**
+
+```hlsl
+#define FG_MIN_WORLD_W 2.0                       // least world width that reads
+float fxUnit(float W, float H) { return min(H, W / FG_MIN_WORLD_W); }
+```
+
+- On a WIDE frame `W / Xmin` is large, so `u == H` and the unit is exactly the
+  original screen height.
+- On a NARROW or TALL frame the unit shrinks so at least `Xmin` world units
+  are always across the frame.
+- X positions additionally keep their fraction of the authored width:
+  `x * (worldW / 13.0)`.
+
+**The reference frame is bit-exact, proven algebraically** rather than by
+diffing two renders (this look carries a persistent sim, so two renders are
+never at the same phase): 432 x 13 = 5616 exactly, so at 5616x432
+`W / Xmin = 2808 > H`, giving `u == H`, and every authored value means what it
+always meant.
+
+Proof at three aspects: `docs/reframe/G20-world-three-aspects.png`.
 
 ## What a correct fix looks like
 
