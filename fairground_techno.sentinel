@@ -181,7 +181,7 @@
         "entityId": "show_audio",
         "id": 2,
         "logicalSize": [
-          5679418.0,
+          5804742.0,
           390.3999938964844
         ],
         "posX": -700.0,
@@ -195,7 +195,7 @@
         "entityId": "L07_slit",
         "id": 10,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           515.7999877929688
         ],
         "posX": -150.0,
@@ -209,7 +209,7 @@
         "entityId": "fg_bands",
         "id": 3,
         "logicalSize": [
-          5679222.5,
+          5804546.0,
           406.3999938964844
         ],
         "posX": -504.0,
@@ -223,7 +223,7 @@
         "entityId": "L10_eclipse",
         "id": 4,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           763.7000122070313
         ],
         "posX": -150.0,
@@ -237,7 +237,7 @@
         "entityId": "L01_frosted",
         "id": 5,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           518.4000244140625
         ],
         "posX": -150.0,
@@ -251,7 +251,7 @@
         "entityId": "fg_post",
         "id": 7,
         "logicalSize": [
-          5034295.0,
+          5795879.0,
           32.0
         ],
         "posX": 874.7621459960938,
@@ -265,7 +265,7 @@
         "entityId": "FairGround_Wall",
         "id": 8,
         "logicalSize": [
-          5034572.5,
+          5795742.5,
           161.6999969482422
         ],
         "posX": 1149.293701171875,
@@ -279,7 +279,7 @@
         "entityId": "L02_reeded",
         "id": 9,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           626.0
         ],
         "posX": -150.0,
@@ -293,7 +293,7 @@
         "entityId": "L08_lines",
         "id": 11,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           405.29998779296875
         ],
         "posX": -150.0,
@@ -307,7 +307,7 @@
         "entityId": "L09_behind",
         "id": 12,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           293.1000061035156
         ],
         "posX": -150.0,
@@ -321,7 +321,7 @@
         "entityId": "L05_caustics",
         "id": 13,
         "logicalSize": [
-          5678868.0,
+          5804192.0,
           181.39999389648438
         ],
         "posX": -150.0,
@@ -335,8 +335,8 @@
         "entityId": "L04_topo",
         "id": 14,
         "logicalSize": [
-          5035880.0,
-          69.80000305175781
+          5796904.0,
+          85.80000305175781
         ],
         "posX": -150.0,
         "posY": 803.6774291992188,
@@ -349,7 +349,7 @@
         "entityId": "L03_sort",
         "id": 15,
         "logicalSize": [
-          5035320.0,
+          5796904.0,
           32.0
         ],
         "posX": -150.0,
@@ -377,7 +377,7 @@
         "entityId": "preview_wall",
         "id": 17,
         "logicalSize": [
-          5034048.0,
+          5795632.0,
           211.1999969482422
         ],
         "posX": 1122.142333984375,
@@ -425,7 +425,7 @@
         "entityId": "fg_desk",
         "id": 21,
         "logicalSize": [
-          5035040.5,
+          5796210.5,
           970.0999755859375
         ],
         "posX": 681.4786376953125,
@@ -439,8 +439,8 @@
         "entityId": "look_switch",
         "id": 22,
         "logicalSize": [
-          5035513.5,
-          540.7999877929688
+          5796537.5,
+          548.7999877929688
         ],
         "posX": 216.8125,
         "posY": 822.3658447265625,
@@ -453,7 +453,7 @@
         "entityId": "fg_loupe",
         "id": 26,
         "logicalSize": [
-          5034589.0,
+          5796173.0,
           646.0
         ],
         "posX": 1139.823974609375,
@@ -2128,7 +2128,7 @@
       "panelAnchorId": "L11_horizon",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.614846",
+        "bass": "0.769940",
         "bass_shimmer": "0.800000",
         "drift": "0.000000",
         "grain": "0.043000",
@@ -2180,7 +2180,7 @@
       "panelAnchorId": "L09_behind",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.677089",
+        "bass": "0.645223",
         "bass_gap": "0.450000",
         "cool_gain": "0.700000",
         "cool_offset": "0.100000",
@@ -2194,7 +2194,7 @@
         "frost_scale": "210.000000",
         "gap": "0.300000",
         "grain_px": "3.000000",
-        "kick": "0.076559",
+        "kick": "0.057234",
         "kick_core": "1.200000",
         "light_alt_b": "1.000000",
         "light_alt_g": "0.720000",
@@ -2425,7 +2425,7 @@
         "frost_amount": "0.045000",
         "frost_aniso": "0.550000",
         "frost_scale": "42.000000",
-        "kick": "0.712202",
+        "kick": "0.042787",
         "kick_weight": "0.850000",
         "output_gain": "1.504000",
         "project_dir": "modules/fg_frosted",
@@ -2455,7 +2455,7 @@
       "panelAnchorId": "L02_reeded",
       "panelOpen": false,
       "parameters": {
-        "bass": "0.677089",
+        "bass": "0.714885",
         "bass_flex": "0.700000",
         "beam_atten": "0.776000",
         "beam_color_b": "1.000000",
@@ -2465,7 +2465,7 @@
         "beam_count": "3.907000",
         "beam_gain": "0.720000",
         "beam_haze": "0.000000",
-        "beam_spread": "1.000000",
+        "beam_spread": "0.964000",
         "beam_tilt": "0.120000",
         "beam_warm_b": "0.340000",
         "beam_warm_g": "0.700000",
@@ -2484,10 +2484,10 @@
         "ground_color_g": "0.000000",
         "ground_color_r": "0.027451",
         "ground_gain": "0.550000",
-        "kick": "0.076559",
+        "kick": "0.438567",
         "kick_flare": "0.900000",
         "output_gain": "1.000000",
-        "pane_slide": "0.000000",
+        "pane_slide": "0.706667",
         "project_dir": "modules/fg_reeded",
         "reed_amount": "0.010000",
         "resolution_height": "1080",
@@ -2587,7 +2587,7 @@
       "panelOpen": false,
       "parameters": {
         "aniso": "0.820000",
-        "bass": "0.677089",
+        "bass": "0.687022",
         "bass_chop": "0.750000",
         "bloom": "0.710000",
         "caustic_color_b": "0.400000",
@@ -2599,7 +2599,7 @@
         "floor_gain": "0.249000",
         "focus": "1.000000",
         "fold_shadow": "0.656000",
-        "kick": "0.076559",
+        "kick": "0.245107",
         "kick_focus": "0.400000",
         "output_gain": "1.000000",
         "project_dir": "modules/fg_caustics",
@@ -2818,7 +2818,7 @@
       "panelOpen": false,
       "parameters": {
         "band_scale": "5.129998",
-        "bass": "0.645089",
+        "bass": "0.634228",
         "bass_thresh": "0.300000",
         "block_len": "160.000000",
         "contrast": "1.450000",
@@ -2832,7 +2832,7 @@
         "project_dir": "modules/fg_sort",
         "resolution_height": "1080",
         "resolution_width": "1920",
-        "snare": "0.042787",
+        "snare": "0.036995",
         "snare_roll": "2.000000",
         "speed_mul": "1.000000",
         "threshold": "0.000000",
@@ -2865,7 +2865,7 @@
       "panelOpen": false,
       "parameters": {
         "aniso": "0.090000",
-        "bass": "0.614846",
+        "bass": "0.698412",
         "bass_density": "0.600000",
         "core_gain": "0.850000",
         "core_size": "0.300000",
@@ -2883,7 +2883,7 @@
         "filaments": "0.650000",
         "gust_depth": "0.850000",
         "gust_rate": "0.220000",
-        "kick": "0.044913",
+        "kick": "0.257284",
         "kick_gust": "0.450000",
         "light_side": "0.650000",
         "output_gain": "1.000000",
@@ -2987,7 +2987,7 @@
         "render_budget_us": "2000",
         "rows_h": "430.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"0403040000006761696e01000000000000f03f0307000000746573745f6f6e0200030700000076657273696f6e010000000000001040030300000063756501000000000000f03f03040000007061676501000000000000084000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"0403040000006761696e01000000000000f03f0307000000746573745f6f6e0200030700000076657273696f6e010000000000001040030300000063756501000000000000004003040000007061676501000000000000f03f00\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3097,9 +3097,9 @@
         "facet_sharp": "4.000000",
         "focus_row": "0.530000",
         "glitter": "0.500000",
-        "hat": "0.245107",
+        "hat": "0.049486",
         "hit": "0.000000",
-        "kick": "0.044913",
+        "kick": "0.532430",
         "output_gain": "1.000000",
         "palette": "0.000000",
         "project_dir": "modules/fg_water",
@@ -3109,7 +3109,7 @@
         "ripple_scale": "7.000000",
         "ripple_speed": "0.550000",
         "sheen": "2.100000",
-        "snare": "0.031987",
+        "snare": "0.379198",
         "speed_mul": "1.000000",
         "throw_mul": "1.000000",
         "tube_count": "10.000000",
@@ -3149,10 +3149,10 @@
         "flow_speed": "0.568000",
         "ghost": "0.060000",
         "glow": "0.877000",
-        "hat": "0.864629",
+        "hat": "0.823708",
         "hit": "0.000000",
         "hud_gain": "1.216000",
-        "kick": "0.150934",
+        "kick": "0.017877",
         "label_size": "27.336000",
         "line_density": "32.000000",
         "line_dim": "0.050000",
@@ -3373,7 +3373,7 @@
         "grid_gain": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.589000",
-        "kick": "0.712202",
+        "kick": "0.438567",
         "label_size": "39.124001",
         "line_width": "5.186000",
         "min_radius": "1.600000",
@@ -3529,7 +3529,7 @@
         "camera_pitch": "0.000000",
         "camera_pos_x": "0.000000",
         "camera_pos_y": "0.000000",
-        "camera_pos_z": "-2.200000",
+        "camera_pos_z": "-8.140000",
         "camera_target_x": "0.000000",
         "camera_target_y": "1.000000",
         "camera_target_z": "0.000000",
@@ -3546,7 +3546,7 @@
         "grid_gain": "0.550000",
         "hit": "0.000000",
         "hud_gain": "1.000000",
-        "kick": "0.233506",
+        "kick": "0.022781",
         "label_size": "15.000000",
         "line_width": "2.600000",
         "nod": "4.000000",
@@ -3751,7 +3751,7 @@
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1796172253529,
+  "saved_at_ms": 1796172523130,
   "sources": [],
   "version": 7
 }
