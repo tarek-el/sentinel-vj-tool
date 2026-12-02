@@ -57,6 +57,31 @@ script.manifest = {
         -- Script's own level: a copy names its own, a rename follows it, and a
         -- delete clears it. Better than a hard-coded StateTree path.
         { name = "target", type = "node", accepts = "switch" },
+
+        -- THE SHOW MODEL, DECLARED RATHER THAN HARD-CODED.
+        --
+        -- v2 reached straight for "fg_post", "show_audio" and "fg_bands" in
+        -- about thirty places. That is fine for one show and wrong for a tool:
+        -- it cannot drive a second composition, survive a rename, or grow the
+        -- Layers and Outputs a Resolume-class desk needs. A `node` parameter
+        -- names a node on the Script's own level, follows a rename, and clears
+        -- itself on a delete.
+        --
+        -- One layer exists today. The model is shaped as a LIST OF ONE so
+        -- adding layers later is adding rows, not rewriting pages.
+        { name = "program", type = "node" },   -- the look chain's output
+        { name = "audio",   type = "node" },   -- the audio source
+        { name = "bands",   type = "node" },   -- the band analyser
+
+        -- DENSITY, because a Script cannot learn its own pane width.
+        -- `sentinel.d.luau` exposes no geometry query and `ui.*` returns none,
+        -- so the desk cannot lay itself out responsively however much it would
+        -- like to. The operator picks instead, and this one parameter owns the
+        -- grid columns, the macros per row and the preview box - so the whole
+        -- surface changes shape from one control rather than from ten.
+        { name = "density", type = "enum", values = { "Compact", "Standard", "Wide" },
+          default = "Standard" },
+
         { name = "live_preview", type = "string", default = "fg_post" },
         { name = "fade_time", type = "float", default = 1.2, min = 0.0, max = 10.0 },
         { name = "preview_h", type = "int", default = 112, min = 60, max = 600 },
@@ -118,6 +143,13 @@ local PAGES = nil
 local function pages_data()
     if not PAGES then PAGES = require("desk_pages") end
     return PAGES
+end
+
+-- The show model and the read guard.
+local MODEL = nil
+local function model_data()
+    if not MODEL then MODEL = require("desk_model") end
+    return MODEL
 end
 
 function script.init(node)
@@ -207,52 +239,69 @@ function script.control_process(node, ctx)
 
     set_warm(node, sw, looks, node.state.cue)
 
-    sentinel.subscribe("/sentinel/pipelines/root/parameters/wall_level")
-    sentinel.subscribe("/sentinel/pipelines/root/parameters/master_speed")
-    sentinel.subscribe("/sentinel/pipelines/root/parameters/audio_enable")
-    -- PROBED 2026-12-02. v1 recorded "scripts can WRITE root but cannot READ
-    -- it" and had the GAIN knob own its value because of it. That diagnosis
-    -- never accounted for the fact that `sentinel.get` reads only SUBSCRIBED
-    -- paths - and this path was never subscribed. Subscribing it is the test.
-    sentinel.subscribe("/sentinel/pipelines/root/parameters/audio_depth")
-    -- SHOW page reads these. `sentinel.get` only reads SUBSCRIBED paths and
-    -- returns nil otherwise, which is how the CANVAS tile silently fell back
-    -- to printing a bare aspect ratio - the read was never going to work, and
-    -- nothing says so at the call site.
-    sentinel.subscribe("/sentinel/pipelines/root/parameters/tube_amount")
-    sentinel.subscribe("/sentinel/pipelines/root/parameters/tempo")
-    sentinel.subscribe("/sentinel/pipelines/root/control_outputs/bar_phase")
-    for _, nm in { "camera", "level", "gamma_out", "glare_gain",
-                   "grade_temp", "grade_tint", "grade_sat" } do
-        sentinel.subscribe("/sentinel/pipelines/fg_post/parameters/" .. nm)
-    end
-    -- The canvas size has to come from a GENERATOR: fg_post is a filter and
-    -- declares no resolution parameters at all.
-    local liveNodeForRes = (looks[(sw.on_air or -1) + 1] or {}).node
-    if liveNodeForRes then
-        sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/resolution_width")
-        sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/resolution_height")
-        -- The header's audio meter reads the ON-AIR look's own gated `kick`.
-        -- An unsubscribed read returns nil, which this desk renders as
-        -- "NOT GATED" - so without this the meter would claim every look is
-        -- ungated, which is exactly the CANVAS fault in another costume.
-        sentinel.subscribe("/sentinel/pipelines/" .. liveNodeForRes .. "/parameters/kick")
-    end
-    -- The LOOK page offers RESTART only for a look that declares it, and the
-    -- MACROS bank the same. Both decide by reading the path, so both need it
-    -- subscribed or the control silently never appears.
-    if cueNode then
-        sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/restart")
-        sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/progress")
-        sentinel.subscribe("/sentinel/pipelines/" .. cueNode .. "/parameters/palette")
+    -- ---- SUBSCRIPTIONS ARE DECLARED BY THE ACTIVE PAGE -------------------
+    --
+    -- This replaces a hand-written list that drifted out of step with the UI
+    -- four separate times, each time producing a silent nil read and a
+    -- plausible-looking fallback. The page says what it reads; the tick
+    -- subscribes exactly that and drops the page before it.
+    --
+    -- Always-on paths are the ones the STATUS BAND and the deviation strip
+    -- need, because those are drawn whatever page is up.
+    local MODELp = model_data()
+    local PAGESp = pages_data()
+    local wanted = {
+        "/sentinel/pipelines/root/parameters/wall_level",
+        "/sentinel/pipelines/root/parameters/master_speed",
+        "/sentinel/pipelines/root/parameters/audio_enable",
+        "/sentinel/pipelines/root/parameters/audio_depth",
+        "/sentinel/pipelines/root/parameters/tube_amount",
+        "/sentinel/pipelines/root/control_outputs/bar_phase",
+    }
+    do
+        local pg = node.state.page
+        if type(pg) ~= "number" or pg < 1 or pg > #PAGESp.ORDER then pg = 1 end
+        local onAirNode = (looks[(sw.on_air or -1) + 1] or {}).node
+        -- A minimal context: `paths` must not need the drawing half.
+        local pctx = {
+            cue_node = cueNode,
+            layer = { program = node.params.program or node.params.live_preview,
+                      looks = looks, on_air = sw.on_air, cue = node.state.cue },
+            canvas_source = onAirNode,
+            show = { audio = { source = node.params.audio, bands = node.params.bands } },
+            macro_count = macro_count, macro_path = macro_path,
+        }
+        local ok, list = pcall(PAGESp.ORDER[pg].paths, pctx)
+        if ok and type(list) == "table" then
+            for _, p in list do if type(p) == "string" then wanted[#wanted + 1] = p end end
+        end
+        if onAirNode then
+            wanted[#wanted + 1] = "/sentinel/pipelines/" .. onAirNode .. "/parameters/resolution_width"
+            wanted[#wanted + 1] = "/sentinel/pipelines/" .. onAirNode .. "/parameters/resolution_height"
+            wanted[#wanted + 1] = "/sentinel/pipelines/" .. onAirNode .. "/parameters/kick"
+        end
+        -- THE CUED CLIP'S SIZE, because the deviation strip compares it with
+        -- the canvas on every page. The guard caught this the moment the new
+        -- desk first drew: only the ON-AIR clip's size was subscribed, so the
+        -- comparison was reading an undeclared path. Under the old design that
+        -- would have been a silent nil and a tile quietly claiming agreement.
+        if cueNode then
+            wanted[#wanted + 1] = "/sentinel/pipelines/" .. cueNode .. "/parameters/resolution_width"
+            wanted[#wanted + 1] = "/sentinel/pipelines/" .. cueNode .. "/parameters/resolution_height"
+        end
     end
 
-    -- MACRO SUBSCRIPTIONS FOLLOW THE BANK'S REAL LENGTH, never a constant.
-    -- These loops were hard-coded to 4 while the bank grew to 8, which does
-    -- not error: `sentinel.get` on an unsubscribed path simply returns nil, so
-    -- knobs 5 to 8 would have drawn at their defaults for ever and silently
-    -- ignored the look's actual values. The same class of fault as the CANVAS
-    -- tile, and just as quiet.
+    local want = {}
+    for _, p in wanted do want[p] = true end
+    local prev = node.state.declared or {}
+    for p in prev do
+        if not want[p] then sentinel.unsubscribe(p) end
+    end
+    for p in want do
+        if not prev[p] then sentinel.subscribe(p) end
+    end
+    node.state.declared = want
+
     if cueNode ~= node.state.subbed then
         local prev = node.state.subbed
         if prev then
@@ -445,254 +494,116 @@ function script.looks_changed(node, switch)
     node.state.warm = nil
 end
 
-function script.render(node, ui)
-    local sw = host.switch(node.params.target)
-    if not sw then
-        ui.section("hdr", "FAIRGROUND WALL", "monitor")
-        ui.readout("none", "No Switch selected - set Target in Properties", 16, "warn")
-        return
-    end
-
+-- Build the context both callbacks share. Kept in one place so `render` and
+-- `control_process` can never disagree about what the show is.
+local function build_ctx(node, ui)
     local PAGES = pages_data()
+    local MODEL = model_data()
+
+    local sw = host.switch(node.params.target)
+    if not sw then return nil, PAGES, MODEL end
     local looks = sw:looks() or {}
-    local n = #looks
-    if n == 0 then
-        ui.section("hdr", "FAIRGROUND WALL", "monitor")
-        ui.readout("nolooks", "The Switch has no looks", 16, "warn")
-        return
-    end
-    local onAir = looks[(sw.on_air or -1) + 1]
-    local cued  = looks[node.state.cue + 1]
+    if #looks == 0 then return nil, PAGES, MODEL end
 
-    -- ---- THE PERSISTENT HEADER ------------------------------------------
-    --
-    -- Everything here survives a page change, because a desk where changing
-    -- page can lose you the drop is not a desk. That is: what is on air, what
-    -- is cued, LAUNCH, HIT, the fade progress, and the audio gate with its
-    -- meters.
-    ui.section("hdr", "FAIRGROUND WALL", "monitor")
-    -- A STRIP, for the reason the masters row needed one: this is a long
-    -- same_line() chain of fixed pixel widths, and on a narrow window the
-    -- right-hand end of it - the hat meter, TEST and the fade readout - ran
-    -- off the edge where nobody could reach them. A strip shares the row.
-    -- TWO ROWS, NOT ONE STRIP. A single strip shares its row EQUALLY, so a
-    -- 24 px band meter claimed as much width as the LIVE tile and the look
-    -- names truncated to "G22_starch". The transport tiles keep explicit
-    -- widths on their own row; the audio cluster gets a strip of its own,
-    -- which is the part that was overflowing in the first place.
-    ui.value_tile("tile_live", "LIVE", onAir and onAir.name or "-", "go", 260, 56)
-    ui.same_line()
-    ui.value_tile("tile_cue", "CUE", cued and cued.name or "-", "accent", 260, 56)
-    ui.same_line()
-    -- LAUNCH stays guarded because it cuts the wall; HIT is bare because it
-    -- is played on the beat.
-    --
-    -- LATCHED ON THE RISING EDGE. `ui.guarded` is LEVEL-reported: it returns
-    -- true on every frame its hold is satisfied, not once when it completes.
-    -- Taking that as "launch now" re-fired the cued look on every control
-    -- tick for as long as this window was open, which also meant any other
-    -- way of changing looks - OSC, MIDI, Properties, an MCP write - was
-    -- silently stamped back within a frame. Closing the window "fixed"
-    -- switching, which is how it was found. Guarded controls post no edges,
-    -- so the edge is made here from last frame's level.
-    local g = ui.guarded("launch", "LAUNCH", "hold", "go", 150, 56)
-    if g and not node.state.launch_held then node.state.want_launch = true end
-    node.state.launch_held = g
-    ui.same_line()
-    -- A PAD, not a button: only the tracked pad controls feed the edge queue
-    -- that control_process drains, and that queue is the only path that works
-    -- with this window closed - which is the point, because the drop is
-    -- played from a controller.
-    ui.pad("hit", "HIT", "momentary", "loaded", "warn", nil, nil, 110, 56)
-    if sw.progress and sw.progress < 1.0 then
-        ui.same_line()
-        ui.readout("fadepct", string.format("FADE %.0f%%", sw.progress * 100), 16, "link")
+    if node.state.cue == nil or node.state.cue >= #looks then node.state.cue = 0 end
+
+    -- THE DESK DERIVES ITS OWN ID rather than naming itself. `state.root()` is
+    -- `/sentinel/pipelines/<node>/state`, so the id is the second-to-last
+    -- segment. A desk that hard-codes "fg_desk" cannot be copied or renamed.
+    local self_id = node.state.self_id
+    if not self_id then
+        local r = state.root() or ""
+        self_id = string.match(r, "([^/]+)/state$") or "fg_desk"
+        node.state.self_id = self_id
     end
 
-    -- Row two: the audio cluster, in a strip of its own.
-    ui.strip_begin("audiostrip", "horizontal", -1, 6)
+    local show = MODEL.build(node.params, sw, looks, self_id)
+    local layer = MODEL.layer(show, 1)
+    layer.cue = node.state.cue
 
-    -- AUDIO, with its own controls where they cannot be missed. The whole
-    -- show's reactivity is gated by root.audio_enable, and it was once found
-    -- at 0 with a WAV loaded and fg_bands publishing a live kick - so every
-    -- look looked dead and nothing on the desk said why.
-    local aOn = sentinel.get("/sentinel/pipelines/root/parameters/audio_enable") or 0
-    local pr = ui.pad("audio_on", aOn > 0.5 and "AUDIO ON" or "AUDIO OFF",
-                      "toggle", aOn > 0.5 and "active" or "empty",
-                      aOn > 0.5 and "go" or "kill", nil, nil, 140, 56)
-    if pr then
-        sentinel.set("/sentinel/pipelines/root/parameters/audio_enable",
-                     aOn > 0.5 and 0 or 1)
+    -- CANVAS FROM A GENERATOR, never from the program filter, which declares
+    -- no resolution at all.
+    local src = MODEL.canvas_source(layer)
+    local cw, ch
+    if src then
+        cw = sentinel.get("/sentinel/pipelines/" .. src .. "/parameters/resolution_width")
+        ch = sentinel.get("/sentinel/pipelines/" .. src .. "/parameters/resolution_height")
     end
-    -- THE OLD DIAGNOSIS HERE WAS WRONG, and it is worth keeping the
-    -- correction because it misled two sessions.
-    --
-    -- v1 concluded "scripts can WRITE root but cannot READ it" - there is even
-    -- a commit by that name - and gave this knob ownership of its own value as
-    -- the fix. The evidence was real (with audio_depth genuinely at 0.37 the
-    -- knob still rendered 1.00) but the cause was not: **`sentinel.get` reads
-    -- only SUBSCRIBED paths and returns nil otherwise, and this path was never
-    -- subscribed.** Note that root.audio_enable WAS subscribed and did read
-    -- back, which is what made "root is unreadable" look plausible.
-    --
-    -- Probed 2026-12-02: subscribe it, set it to 0.37 from outside, reload -
-    -- the knob reads 0.37. Scripts read root fine.
-    --
-    -- RANGE ALSO CORRECTED, to 0..1. v1 gave this knob 0..2 while
-    -- root.audio_depth is declared max 1.0, so half its travel did nothing.
-    -- PREFER THE LIVE VALUE, fall back to the knob's own. If the subscribed
-    -- read works, the knob now tracks the parameter - so changing Audio Depth
-    -- from anywhere else moves it, and a reload no longer resets it to 1.00.
-    -- If the read really does return nil, this is exactly v1's behaviour and
-    -- nothing is lost.
-    local live = sentinel.get("/sentinel/pipelines/root/parameters/audio_depth")
-    local ad
-    if type(live) == "number" then
-        ad = live
-        node.state.gain = live
-    else
-        ad = node.state.gain
-        if type(ad) ~= "number" then ad = 1.0; node.state.gain = ad end
-    end
-    local ch, av = ui.knob("audio_gain", "GAIN", ad, 1.0, 0.0, 1.0, 52, "accent")
-    if ch then
-        node.state.gain = av
-        sentinel.set("/sentinel/pipelines/root/parameters/audio_depth", av)
-    end
-    -- THE METER HAS TO SIT AFTER THE GATE. Bound to fg_bands it read 0.44
-    -- with audio switched OFF, because fg_bands is upstream of
-    -- root.audio_enable - proving the analyser runs, which was never in
-    -- doubt. Reading the ON-AIR look's own `kick` is the real test: it is the
-    -- value the shader uses, gate and gain already applied.
-    --
-    -- NOT EVERY LOOK HAS ONE. G19_signal takes audio over DATA cables and
-    -- declares no gated `kick` at all, so for that look the honest readout is
-    -- that it cannot be gated - verified live, its kick_count kept climbing
-    -- with root.audio_enable at 0.
-    local kpath = onAir and ("/sentinel/pipelines/" .. onAir.node .. "/parameters/kick")
-    if kpath and sentinel.get(kpath) ~= nil then
-        ui.meter_bound("audio_kick", kpath, 0.0, 1.0, "horizontal", 140, 56, "go")
-    else
-        ui.readout("audio_na", "NOT GATED", 14, "warn")
-    end
-    -- Per-band meters, so a missing band is visible rather than inferred.
-    ui.meter_bound("m_bass", "/sentinel/pipelines/fg_bands/control_outputs/bass",
-                   0.0, 1.0, "vertical", 24, 56, "link")
-    ui.meter_bound("m_snare", "/sentinel/pipelines/fg_bands/control_outputs/snare",
-                   0.0, 1.0, "vertical", 24, 56, "link")
-    ui.meter_bound("m_hat", "/sentinel/pipelines/fg_bands/control_outputs/hat",
-                   0.0, 1.0, "vertical", 24, 56, "link")
-    -- TEST AUDIO. A TOGGLE that plays the reference track through the whole
-    -- chain, hands-free, so the operator can watch the wall rather than the
-    -- desk. THE LATCH LIVES IN SCRIPT STATE, NOT IN A READ-BACK: source_mode
-    -- is an enum and reading it back does not give a usable value here, which
-    -- produced a pad that "works but isn't a toggle" twice.
-    local testOn = node.state.test_on == true
-    local tp = ui.pad("test_audio", testOn and "TEST ON" or "TEST",
-                      "toggle", testOn and "active" or "empty",
-                      testOn and "go" or "warn", nil, nil, 80, 56)
-    -- DEBOUNCED, because a pad that reports true on both press AND release
-    -- flips twice and lands back where it started. Eight frames is far
-    -- shorter than any real second click and far longer than one click.
-    node.state.tick = (node.state.tick or 0) + 1
-    local sinceTest = node.state.tick - (node.state.test_tick or -999)
-    if tp and sinceTest > 8 then
-        node.state.test_tick = node.state.tick
-        local turningOn = not testOn
-        node.state.test_on = turningOn
-        sentinel.set("/sentinel/pipelines/show_audio/parameters/source_mode",
-                     turningOn and 1 or 0)
-        if turningOn then
-            -- Opening the gate too: leaving TEST lit with the master shut is a
-            -- dead wall and a confusing one, because the file IS playing.
-            sentinel.set("/sentinel/pipelines/root/parameters/audio_enable", 1)
-        end
-    end
-    ui.strip_end()
-
-    -- ---- THE PAGE TABS --------------------------------------------------
-    --
-    -- `ui.bank_header` returns the page the operator selected, or nil when
-    -- nothing changed. It is treated as ADVISORY and clamped: a page index
-    -- outside the set would otherwise draw nothing at all and look like a
-    -- dead desk.
-    local page = node.state.page
-    if type(page) ~= "number" or page < 1 or page > #PAGES.NAMES then
-        page = 1
-        node.state.page = 1
-    end
-    local picked = ui.bank_header("pages", "", page, #PAGES.NAMES, 0, PAGES.NAMES)
-    if type(picked) == "number" then
-        local p = math.floor(picked)
-        -- Accept either convention. The binding is documented as returning
-        -- "the selected page" without stating its base, and guessing wrong
-        -- would make the last tab unreachable or the first one dead.
-        if p >= 1 and p <= #PAGES.NAMES then
-            node.state.page = p
-        elseif p >= 0 and p < #PAGES.NAMES then
-            node.state.page = p + 1
-        end
-        page = node.state.page
+    if type(cw) == "number" and type(ch) == "number" and ch > 0 then
+        show.canvas.w, show.canvas.h = cw, ch
+        show.canvas.aspect = cw / ch
     end
 
-    -- Hold the rows node for a few frames so the list is not torn down and
-    -- rebuilt while a cue is still settling, which cost about 10 ms on
-    -- exactly the frame a launch already made busy.
-    local rowsFor = nil
-    if cued then
-        node.state.rows_hold = (node.state.rows_hold or 0) + 1
-        if node.state.rows_node == nil or node.state.rows_node ~= cued.node then
-            if (node.state.rows_hold or 0) >= 6 then
-                node.state.rows_hold = 0
-                rowsFor = cued.node
-            else
-                rowsFor = node.state.rows_node
-            end
-        else
-            rowsFor = cued.node
-        end
-        if node.state.pv_node == nil or (node.state.rows_hold or 0) >= 6 then
-            node.state.pv_node = cued.node
-        end
-    end
-    node.state.rows_node = rowsFor
+    local declared = node.state.declared or {}
+    local function warn(path) node.state.undeclared = path end
+    local read = MODEL.reader(sentinel, declared, warn)
 
     local ctx = {
-        ui = ui, sentinel = sentinel, sw = sw, looks = looks, n = n,
-        cue = node.state.cue, cued = cued, onAir = onAir,
-        rows_for = rowsFor, pv_node = node.state.pv_node,
-        live_preview = node.params.live_preview,
-        preview_h = node.params.preview_h, rows_h = node.params.rows_h,
+        ui = ui, show = show, layer = layer, self_id = self_id,
+        density = MODEL.density(node.params.density),
+        cue_node = (looks[node.state.cue + 1] or {}).node,
+        pv_node = node.state.pv_node,
+        rows_for = node.state.rows_node,
+        canvas_source = src,
+        canvas_w = show.canvas.w, canvas_h = show.canvas.h,
+        aspect = show.canvas.aspect or (16 / 9),
         fade_time = node.params.fade_time,
         set_fade = function(v) node.params.fade_time = v end,
-        macro_bank = macro_bank, macro_path = macro_path,
+        read = read,
+        write = function(p, v) sentinel.set(p, v) end,
+        invoke = function(p) sentinel.invoke(p) end,
+        macro_bank = macro_bank, macro_path = macro_path, macro_count = macro_count,
+        macro_def = function(n, i) return looks_data().def(n, i) end,
         midi_base = node.params.midi_base_note,
         midi_launch = node.params.midi_launch_note,
         midi_hit = node.params.midi_hit_note,
         midi_cc = node.params.midi_cc_base,
-        -- Whether any MIDI has ACTUALLY arrived. In this project the desk
-        -- has no cables at all and there is no MIDI In node, so this stays
-        -- false - but it is observed rather than asserted.
         midi_seen = node.state.midi_seen == true,
-        -- ASK THE RENDERER ITS OWN SIZE. v1 hard-coded the 13:1 wall, and the
-        -- canvas is now 16:9; a constant here would letterbox every preview
-        -- while reporting success.
-        -- Taken from the on-air LOOK, which is a generator and owns real
-        -- resolution numbers. Passing `live_preview` here asked fg_post, a
-        -- filter that declares none, so this always silently fell through to
-        -- the 16/9 fallback.
-        aspect = PAGES.wall_aspect(sentinel,
-                 (onAir and onAir.node) or (cued and cued.node) or node.params.live_preview),
+        launch_held = function() return node.state.launch_held end,
+        set_launch_held = function(v) node.state.launch_held = v end,
+        want_launch = function() node.state.want_launch = true end,
+        deviations = function() return MODEL.deviations(read, show, layer) end,
     }
+    return ctx, PAGES, MODEL
+end
 
-    if page == 1 then
-        PAGES.perform(ctx)
-    elseif page == 2 then
-        PAGES.look(ctx)
-    elseif page == 3 then
-        PAGES.show(ctx)
-    else
-        PAGES.setup(ctx)
+function script.render(node, ui)
+    local ctx, PAGES = build_ctx(node, ui)
+    if not ctx then
+        ui.section("hdr", "COMPOSITION", "monitor")
+        ui.readout("none", "No Switch selected - set Target in Properties", 16, "warn")
+        return
+    end
+
+    -- ---- THE STATUS BAND, above the tabs so no page can hide it ----------
+    ui.section("hdr", "COMPOSITION", "monitor")
+    PAGES.status(ctx)
+
+    -- ---- THE TABS --------------------------------------------------------
+    local page = node.state.page
+    if type(page) ~= "number" or page < 1 or page > #PAGES.ORDER then
+        page = 1; node.state.page = 1
+    end
+    -- `live_mask` lights the tab whose page owns something currently live.
+    local picked = ui.bank_header("pages", "", page, #PAGES.ORDER, 1,
+                                  PAGES.names(node.params.density))
+    if type(picked) == "number" then
+        local p = math.floor(picked)
+        -- Accept either convention: the binding is documented as returning
+        -- "the selected page" without stating its base, and guessing wrong
+        -- makes either the last tab unreachable or the first one dead.
+        if p >= 1 and p <= #PAGES.ORDER then node.state.page = p
+        elseif p >= 0 and p < #PAGES.ORDER then node.state.page = p + 1 end
+        page = node.state.page
+    end
+
+    PAGES.ORDER[page].draw(ctx)
+
+    -- A page that read a path it never declared is a BUG IN THE PAGE, and it
+    -- is shown rather than absorbed - that is the whole point of the guard.
+    if node.state.undeclared then
+        ui.readout("undecl", "UNDECLARED READ: " .. tostring(node.state.undeclared), 14, "kill")
+        node.state.undeclared = nil
     end
 end
 
