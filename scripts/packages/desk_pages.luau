@@ -345,7 +345,8 @@ P.CLIP = {
 P.COMPOSITION = {
     title = "COMPOSITION",
     paths = function(ctx)
-        local out = { ROOT .. "tempo", ROOTC .. "bar_phase", ROOTC .. "playing" }
+        local out = { ROOT .. "tempo", ROOTC .. "bar_phase", ROOTC .. "playing",
+                      ROOT .. "canvas_w", ROOT .. "canvas_h" }
         local prog = ctx.layer.program
         if prog then
             for _, nm in { "camera", "gamma_out", "glare_gain", "vignette",
@@ -378,10 +379,50 @@ P.COMPOSITION = {
             ui.readout("nocanvas", "No generator on air to read a canvas size from", 14, "warn")
         end
         ui.same_line()
-        -- OUTPUTS is NAMED AND EMPTY, and says so. A tab or tile carrying no
-        -- live state would be exactly the fake telemetry the project rules
-        -- forbid, so this states the truth until there is something real.
+        -- OUTPUTS is NAMED AND EMPTY, and says so. A tile carrying no live
+        -- state would be exactly the fake telemetry the project rules forbid.
+        -- Sizes in particular will never appear here until the host populates
+        -- them: /sentinel/outputs/<id>/width reads 1 under a declared max of
+        -- 1.0, so a Script cannot read a real output resolution at all.
         ui.value_tile("tile_out", "OUTPUTS", "not yet modelled", "neutral", 210, 52)
+
+        -- ---- THE CANVAS AUTHORITY ---------------------------------------
+        --
+        -- Resolume's composition size, and the one piece of "different
+        -- resolutions and aspect ratios" that can be built today.
+        --
+        -- IT IS NOT AN EXPRESSION. Held clips do not evaluate expressions -
+        -- proven on this project: with root.master_speed set to 1.0, the
+        -- on-air and warm clips read 1.0 while a held clip still read 3.0. A
+        -- canvas driven by `ref()` would therefore reach a clip only when it
+        -- next cooked, i.e. mid-show, one clip at a time. So it is an explicit
+        -- WRITE to every clip the Switch reports.
+        --
+        -- GUARDED, because it rewrites the whole show. A stray click that
+        -- re-rasterises 26 clips mid-set is not something to make easy.
+        local cwv = ctx.read(ROOT .. "canvas_w", 1920)
+        local chv = ctx.read(ROOT .. "canvas_h", 1080)
+        if type(cwv) ~= "number" then cwv = 1920 end
+        if type(chv) ~= "number" then chv = 1080 end
+        ui.section("canvasset", "CANVAS SIZE")
+        ui.strip_begin("canvasstrip", "horizontal", -1, 10)
+        local wc, wv = ui.fader("canvas_w", "Width", cwv, 1920, 64, 7680,
+                                "horizontal", "neutral", nil, -1, 38)
+        if wc then ctx.write(ROOT .. "canvas_w", math.floor(wv)) end
+        local hc, hv = ui.fader("canvas_h", "Height", chv, 1080, 64, 4320,
+                                "horizontal", "neutral", nil, -1, 38)
+        if hc then ctx.write(ROOT .. "canvas_h", math.floor(hv)) end
+        ui.strip_end()
+
+        local differs = (ctx.canvas_w and (cwv ~= ctx.canvas_w or chv ~= ctx.canvas_h))
+        ui.readout("canvasnote", differs
+            and string.format("APPLY will set all %d clips to %d x %d",
+                              #ctx.layer.looks, math.floor(cwv), math.floor(chv))
+            or "Canvas matches what the clips are rendering", 14,
+            differs and "warn" or "link")
+        if ui.guarded("canvas_apply", "APPLY CANVAS", "hold", "warn", 200, 44) then
+            ctx.apply_canvas(math.floor(cwv), math.floor(chv))
+        end
 
         ui.section("transport", "TRANSPORT", "zap")
         local tempo = ctx.read(ROOT .. "tempo", 150)

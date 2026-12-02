@@ -592,6 +592,24 @@ local function build_ctx(node, ui)
         set_launch_held = function(v) node.state.launch_held = v end,
         want_launch = function() node.state.want_launch = true end,
         deviations = function() return MODEL.deviations(read, show, layer) end,
+        -- APPLY THE CANVAS TO EVERY CLIP THE SWITCH REPORTS.
+        --
+        -- Latched so a LEVEL-reported guarded control cannot re-apply on every
+        -- frame it is held - the same trap LAUNCH fell into, where taking the
+        -- level as "do it now" re-fired on every tick and stamped on every
+        -- other way of changing the value.
+        apply_canvas = function(w, h)
+            if node.state.canvas_busy then return end
+            node.state.canvas_busy = true
+            for i = 1, #looks do
+                local nd = looks[i].node
+                if nd then
+                    sentinel.set("/sentinel/pipelines/" .. nd .. "/parameters/resolution_width", w)
+                    sentinel.set("/sentinel/pipelines/" .. nd .. "/parameters/resolution_height", h)
+                end
+            end
+            log.info(string.format("canvas applied: %d x %d to %d clips", w, h, #looks))
+        end,
     }
     return ctx, PAGES, MODEL
 end
@@ -627,6 +645,12 @@ function script.render(node, ui)
     end
 
     PAGES.ORDER[page].draw(ctx)
+    -- Release the APPLY latch once the guard is let go, so the next deliberate
+    -- hold works and a held one cannot repeat.
+    if node.state.canvas_busy then
+        local held = ui.get("canvas_apply")
+        if not held then node.state.canvas_busy = false end
+    end
 
     -- A page that read a path it never declared is a BUG IN THE PAGE, and it
     -- is shown rather than absorbed - that is the whole point of the guard.
