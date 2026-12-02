@@ -257,7 +257,8 @@ function script.control_process(node, ctx)
     -- a VM. Page, cue and on-air are the only inputs it has.
     local onAirId = (looks[(sw.on_air or -1) + 1] or {}).node
     local sig = tostring(node.state.page) .. "|" .. tostring(cueNode) .. "|" ..
-                tostring(onAirId) .. "|" .. tostring(#looks)
+                tostring(onAirId) .. "|" .. tostring(#looks) .. "|" ..
+                tostring(node.state.outputs and #node.state.outputs or -1)
     -- NO `goto` HERE: Luau does not have it, and the first attempt failed to
     -- load with "Incomplete statement".
     local paths_stale = (node.state.path_sig ~= sig) or (node.state.declared == nil)
@@ -305,6 +306,21 @@ function script.control_process(node, ctx)
         if cueNode then
             wanted[#wanted + 1] = "/sentinel/pipelines/" .. cueNode .. "/parameters/resolution_width"
             wanted[#wanted + 1] = "/sentinel/pipelines/" .. cueNode .. "/parameters/resolution_height"
+        end
+        -- OUTPUTS. Discovered from the graph, then their state keys declared.
+        -- The key is <type>:<name>:<index> and cannot be derived from the
+        -- graph id, so all three candidate types are declared per output and
+        -- whichever answers is the real one. Three paths per output is
+        -- nothing against a 256 limit.
+        local outs = MODELp.discover_outputs(graph)
+        if outs then
+            node.state.outputs = outs
+            for _, o in outs do
+                for _, c in MODELp.output_keys(o.id) do
+                    wanted[#wanted + 1] = c.base .. "/state"
+                    wanted[#wanted + 1] = c.base .. "/errorMessage"
+                end
+            end
         end
     end
 
@@ -588,10 +604,14 @@ local function build_ctx(node, ui)
         midi_cc = node.params.midi_cc_base,
         midi_seen = node.state.midi_seen == true,
         bands = node.params.bands,
+        outputs = node.state.outputs,
+        output_state = function(o) return MODEL.output_state(read, o) end,
         launch_held = function() return node.state.launch_held end,
         set_launch_held = function(v) node.state.launch_held = v end,
         want_launch = function() node.state.want_launch = true end,
-        deviations = function() return MODEL.deviations(read, show, layer) end,
+        deviations = function()
+            return MODEL.deviations(read, show, layer, node.state.outputs)
+        end,
         -- APPLY THE CANVAS TO EVERY CLIP THE SWITCH REPORTS.
         --
         -- Latched so a LEVEL-reported guarded control cannot re-apply on every

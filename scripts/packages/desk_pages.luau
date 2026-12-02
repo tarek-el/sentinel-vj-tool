@@ -384,7 +384,39 @@ P.COMPOSITION = {
         -- Sizes in particular will never appear here until the host populates
         -- them: /sentinel/outputs/<id>/width reads 1 under a declared max of
         -- 1.0, so a Script cannot read a real output resolution at all.
-        ui.value_tile("tile_out", "OUTPUTS", "not yet modelled", "neutral", 210, 52)
+        -- OUTPUTS, FROM REAL STATE. Rows rather than a tab: with one output
+        -- and no readable size there are three strings to show, which does not
+        -- earn a page of its own. It becomes a strip when there are several.
+        local outs = ctx.outputs
+        if not outs or #outs == 0 then
+            ui.value_tile("tile_out", "OUTPUTS", "none in this graph", "neutral", 210, 52)
+        else
+            ui.value_tile("tile_out", "OUTPUTS", tostring(#outs), "neutral", 120, 52)
+            -- ONE ROW PER OUTPUT, not a same_line chain. The chain ran off the
+            -- right edge of a docked pane exactly as the long tab labels did,
+            -- and an output whose state you cannot see is worse than no tile.
+            for _, o in outs do
+                local st = ctx.output_state(o)
+                if st then
+                    -- `go` only for a genuinely active sender; `kill` is the
+                    -- one state that means the show is not reaching the wall.
+                    local live = (st.state == "Active")
+                    ui.value_tile("out_" .. o.id, string.upper(st.type) .. "  " .. o.label,
+                                  st.state, live and "go" or "kill", 240, 52)
+                else
+                    -- Seen in the graph, state not readable. Said plainly
+                    -- rather than shown as healthy.
+                    ui.value_tile("out_" .. o.id, o.label, "state unreadable",
+                                  "warn", 240, 52)
+                end
+            end
+            -- NO SIZE IS PRINTED. /sentinel/outputs/<id>/width reads 1 under a
+            -- declared max of 1.0, so a Script cannot know a real output
+            -- resolution. Printing one would be inventing it.
+            ui.readout("outnote",
+                "Output size is not exposed to scripts; the canvas above is what the show renders.",
+                13, "link")
+        end
 
         -- ---- THE CANVAS AUTHORITY ---------------------------------------
         --

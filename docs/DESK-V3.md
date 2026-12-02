@@ -90,7 +90,7 @@ Nothing below is built. This is where each one plugs in, and what it waits on.
 | Surface | Attaches to | Waits on |
 |---|---|---|
 | **LAYER strip** | `show.layers` is already a list; pages already take a layer | A second Switch in the graph |
-| **OUTPUT rows** | `show.outputs` | Confirming a Script can enumerate outputs (`graph.nodes` type `output`) and read `/sentinel/outputs/<type:name:index>/state`. **Sizes will never be shown** until the host populates them |
+| **OUTPUT rows** | `show.outputs` | **BUILT.** Both probes passed - see below. **Sizes are still never shown**, because the host does not populate them |
 | **Slice / warp editor** | NOT `ui.*`. A Module canvas hosted by `ui.panel`, exactly as `projects/projection_mapping_lab`'s `Projector_Warp` Editor is | The user's explicit go-ahead: CLAUDE.md forbids creating output or warp nodes unasked |
 | **Canvas authority** | root `canvas_w` / `canvas_h` plus a guarded APPLY writing every clip the Switch reports | **BUILT** - see the round trip below |
 
@@ -128,6 +128,36 @@ render 113 us (p50 93, p99 236) against a 2000 us budget
 tick 157 us, HALVED from 322 by caching the path set on page/cue/on-air
 26 subscriptions of 256
 ```
+
+## Outputs: modelled from real state
+
+Two probes had to pass before any output tile could honestly exist, since a
+tile with no live state behind it is the fake telemetry CLAUDE.md forbids.
+
+1. **Can a Script SEE an output?** Yes - `graph.nodes` reports it as an entity
+   of type `output`.
+2. **Can a Script READ its state?** Yes, but the StateTree key is
+   `<type>:<name>:<index>` and **cannot be derived from the graph id**. It is
+   found by declaring all three candidate types per output and keeping
+   whichever answers. Three paths per output against a 256 limit.
+
+Result, live: `SPOUT  FairGround Wall  Active`, with the type correctly
+resolved by probing. An output whose state cannot be read says "state
+unreadable" rather than being drawn as healthy, and a non-Active output adds
+**OUTPUT <name> <STATE>** plus its error text to the deviation strip - the
+most serious thing that strip can say, because it means the show is running
+and not reaching the wall.
+
+**No size is printed, deliberately.** `/sentinel/outputs/<id>/width` reads 1
+under a declared max of 1.0 - unset rather than clamped - so a Script cannot
+know a real output resolution. Printing one would be inventing it.
+
+Each output gets **its own row**, not a `same_line` chain: the chain ran off
+the right edge of a docked pane exactly as the long tab labels did, and an
+output whose state you cannot see is worse than no tile at all.
+
+This is multi-output **modelled**, not multi-output **built**: creating
+outputs, slices or warp nodes needs the user's explicit ask.
 
 ## The canvas round trip, at a genuinely different aspect
 

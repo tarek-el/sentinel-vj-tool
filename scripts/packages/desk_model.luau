@@ -92,6 +92,61 @@ function M.build(params, sw, looks, self_id)
     return show
 end
 
+-- ------------------------------------------------------------- outputs ----
+--
+-- REAL OUTPUT STATE, OR NOTHING. Two things had to be probed before this
+-- could exist at all, because a tile with no live state behind it is the fake
+-- telemetry CLAUDE.md forbids:
+--
+--   1. Can a Script SEE an output? `graph.nodes` reports it as an entity of
+--      type "output", so yes.
+--   2. Can a Script READ its state? The StateTree key is
+--      `<type>:<name>:<index>`, NOT the graph id, so it cannot be derived
+--      from what `graph.nodes` returns. It is found by trying the three
+--      output types and keeping whichever answers.
+--
+-- WHAT IS DELIBERATELY ABSENT: the SIZE. `/sentinel/outputs/<id>/width` reads
+-- 1 under a declared max of 1.0, i.e. it is unset rather than clamped, so a
+-- Script cannot report a real output resolution. Printing it would be
+-- inventing a number, so nothing is printed.
+local OUT_TYPES = { "spout", "ndi", "screen" }
+
+-- The candidate StateTree keys for one output node id.
+function M.output_keys(node_id)
+    local out = {}
+    for _, ty in OUT_TYPES do
+        out[#out + 1] = { type = ty, base = "/sentinel/outputs/" .. ty .. ":" .. node_id .. ":1" }
+    end
+    return out
+end
+
+-- Discover outputs from the graph. `graph.nodes` answers nil on a level's
+-- first query and has it by the next tick, so an empty list here means "not
+-- yet", not "none".
+function M.discover_outputs(graph)
+    local nodes = graph.nodes()
+    if type(nodes) ~= "table" then return nil end
+    local out = {}
+    for _, n in nodes do
+        if n.type == "output" then
+            out[#out + 1] = { id = n.id, label = n.label or n.id }
+        end
+    end
+    return out
+end
+
+-- Resolve one output to its live state, trying each candidate key.
+function M.output_state(read, o)
+    for _, c in M.output_keys(o.id) do
+        local st = read(c.base .. "/state", nil)
+        if type(st) == "string" and st ~= "" then
+            return { type = c.type, state = st,
+                     error = read(c.base .. "/errorMessage", "") }
+        end
+    end
+    return nil
+end
+
 -- The layer a page acts on. One today; this is the seam for a layer strip.
 function M.layer(show, i)
     return show.layers[i or 1]
@@ -151,7 +206,7 @@ end
 --
 -- Every row is derived from a live value. Nothing here is decorative, and a
 -- condition that cannot be read is simply absent rather than guessed.
-function M.deviations(read, show, layer)
+function M.deviations(read, show, layer, outputs)
     local out = {}
     local function add(t) out[#out + 1] = t end
 
@@ -176,6 +231,20 @@ function M.deviations(read, show, layer)
             local cw = read("/sentinel/pipelines/" .. cue.node .. "/parameters/resolution_width", nil)
             if type(cw) == "number" and show.canvas.w and cw ~= show.canvas.w then
                 add(string.format("CUE %dpx != CANVAS %dpx", cw, show.canvas.w))
+            end
+        end
+    end
+    -- AN OUTPUT THAT IS NOT SENDING is the most serious thing this strip can
+    -- say: the show is running and not reaching the wall. It is listed by
+    -- name so a multi-output rig says WHICH one.
+    if outputs then
+        for _, o in outputs do
+            local st = M.output_state(read, o)
+            if st and st.state ~= "Active" then
+                add("OUTPUT " .. (o.label or o.id) .. " " .. string.upper(st.state))
+                if type(st.error) == "string" and st.error ~= "" then
+                    add(st.error)
+                end
             end
         end
     end
