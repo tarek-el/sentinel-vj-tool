@@ -92,7 +92,7 @@ Nothing below is built. This is where each one plugs in, and what it waits on.
 | **LAYER strip** | `show.layers` is already a list; pages already take a layer | A second Switch in the graph |
 | **OUTPUT rows** | `show.outputs` | Confirming a Script can enumerate outputs (`graph.nodes` type `output`) and read `/sentinel/outputs/<type:name:index>/state`. **Sizes will never be shown** until the host populates them |
 | **Slice / warp editor** | NOT `ui.*`. A Module canvas hosted by `ui.panel`, exactly as `projects/projection_mapping_lab`'s `Projector_Warp` Editor is | The user's explicit go-ahead: CLAUDE.md forbids creating output or warp nodes unasked |
-| **Canvas authority** | root `canvas_w` / `canvas_h` plus a guarded APPLY writing every clip the Switch reports | Nothing - this is the next real step for "different resolutions and aspect ratios" |
+| **Canvas authority** | root `canvas_w` / `canvas_h` plus a guarded APPLY writing every clip the Switch reports | **BUILT** - see the round trip below |
 
 **Tiling is the user's call**, because it requires creating outputs, which
 CLAUDE.md says is never done without an explicit ask.
@@ -128,6 +128,30 @@ render 113 us (p50 93, p99 236) against a 2000 us budget
 tick 157 us, HALVED from 322 by caching the path set on page/cue/on-air
 26 subscriptions of 256
 ```
+
+## The canvas round trip, at a genuinely different aspect
+
+The composition size is a **write, not an expression**, and this is why: held
+clips do not evaluate expressions. Proven earlier on this project - with
+`root.master_speed` at 1.0 the on-air and warm clips read 1.0 while a held
+clip still read 3.0. A canvas driven by `ref()` would reach each clip only
+when it next cooked, i.e. mid-show, one clip at a time.
+
+Measured, 32:9 and back:
+
+```
+APPLY 3840 x 1080
+  G22_starchart (on air)  resolution_width -> 3840
+  L04_topo      (HELD)    resolution_width -> 3840   <- an expression would NOT have
+  Spout output            requested and delivered    -> 3840 x 1080
+
+APPLY 1920 x 1080
+  L04_topo      (HELD)    resolution_width -> 1920
+  Spout output            requested and delivered    -> 1920 x 1080
+```
+
+The whole chain follows from one guarded control, including the sender, and
+the held clips come with it.
 
 A note on proof technique: **coordinate clicks on the status band did not
 register** while `sentinel_ui click` on the element path did. Prefer the path

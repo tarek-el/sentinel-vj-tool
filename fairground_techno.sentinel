@@ -181,7 +181,7 @@
         "entityId": "show_audio",
         "id": 2,
         "logicalSize": [
-          5252869.5,
+          5679418.0,
           390.3999938964844
         ],
         "posX": -700.0,
@@ -195,7 +195,7 @@
         "entityId": "L07_slit",
         "id": 10,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           515.7999877929688
         ],
         "posX": -150.0,
@@ -209,7 +209,7 @@
         "entityId": "fg_bands",
         "id": 3,
         "logicalSize": [
-          5252673.5,
+          5679222.5,
           406.3999938964844
         ],
         "posX": -504.0,
@@ -223,7 +223,7 @@
         "entityId": "L10_eclipse",
         "id": 4,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           763.7000122070313
         ],
         "posX": -150.0,
@@ -237,7 +237,7 @@
         "entityId": "L01_frosted",
         "id": 5,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           518.4000244140625
         ],
         "posX": -150.0,
@@ -279,7 +279,7 @@
         "entityId": "L02_reeded",
         "id": 9,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           626.0
         ],
         "posX": -150.0,
@@ -293,7 +293,7 @@
         "entityId": "L08_lines",
         "id": 11,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           405.29998779296875
         ],
         "posX": -150.0,
@@ -307,7 +307,7 @@
         "entityId": "L09_behind",
         "id": 12,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           293.1000061035156
         ],
         "posX": -150.0,
@@ -321,7 +321,7 @@
         "entityId": "L05_caustics",
         "id": 13,
         "logicalSize": [
-          5252319.5,
+          5678868.0,
           181.39999389648438
         ],
         "posX": -150.0,
@@ -2425,7 +2425,7 @@
         "frost_amount": "0.045000",
         "frost_aniso": "0.550000",
         "frost_scale": "42.000000",
-        "kick": "0.102408",
+        "kick": "0.712202",
         "kick_weight": "0.850000",
         "output_gain": "1.504000",
         "project_dir": "modules/fg_frosted",
@@ -2987,7 +2987,7 @@
         "render_budget_us": "2000",
         "rows_h": "430.000000",
         "script_path": "scripts/fg_desk.luau",
-        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"0403040000006761696e01000000000000f03f0307000000746573745f6f6e0200030700000076657273696f6e0100000000000010400303000000637565010000000000002a4003040000007061676501000000000000104000\",\"version\":1}",
+        "script_snapshot_json": "{\"encoding\":\"script-state-le\",\"packet\":\"0403040000006761696e01000000000000f03f0307000000746573745f6f6e0200030700000076657273696f6e010000000000001040030300000063756501000000000000f03f03040000007061676501000000000000084000\",\"version\":1}",
         "target": "look_switch",
         "tick_budget_us": "900"
       },
@@ -3149,10 +3149,10 @@
         "flow_speed": "0.568000",
         "ghost": "0.060000",
         "glow": "0.877000",
-        "hat": "0.060077",
+        "hat": "0.864629",
         "hit": "0.000000",
         "hud_gain": "1.216000",
-        "kick": "0.646383",
+        "kick": "0.150934",
         "label_size": "27.336000",
         "line_density": "32.000000",
         "line_dim": "0.050000",
@@ -3373,7 +3373,7 @@
         "grid_gain": "2.000000",
         "hit": "0.000000",
         "hud_gain": "0.589000",
-        "kick": "0.646383",
+        "kick": "0.712202",
         "label_size": "39.124001",
         "line_width": "5.186000",
         "min_radius": "1.600000",
@@ -3719,6 +3719,22 @@
         "min": 0.0,
         "name": "tube_amount",
         "type": "float"
+      },
+      {
+        "default": 1920,
+        "label": "Canvas Width",
+        "max": 16384.0,
+        "min": 64.0,
+        "name": "canvas_w",
+        "type": "int"
+      },
+      {
+        "default": 1080,
+        "label": "Canvas Height",
+        "max": 16384.0,
+        "min": 64.0,
+        "name": "canvas_h",
+        "type": "int"
       }
     ],
     "transport": {
@@ -3727,13 +3743,15 @@
     "values": {
       "audio_depth": "1.000000",
       "audio_enable": "1.000000",
+      "canvas_h": "1080",
+      "canvas_w": "1920",
       "master_speed": "1.000000",
       "master_speed_unused": "0.000000",
       "tube_amount": "0.35",
       "wall_level": "1.000000"
     }
   },
-  "saved_at_ms": 1796171345359,
+  "saved_at_ms": 1796172253529,
   "sources": [],
   "version": 7
 }
