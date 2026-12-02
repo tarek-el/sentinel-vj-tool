@@ -153,8 +153,23 @@ void main(uint3 DTid : SV_DispatchThreadID)
     // Bounding slab: the column is about 1.2 units tall and `column_len` long.
     [loop] for (int s = 0; s < 96; ++s) {
         float3 p = ro + rd * t;
-        if (abs(p.x) > colLen * 0.62 + 1.2 || abs(p.y) > 2.2 || abs(p.z) > 2.2) {
-            if (t > 2.0) break;
+        // BOUNDING SLAB. Give up only once the ray is outside the slab AND
+        // TRAVELLING AWAY from it.
+        //
+        // This used to be `if (outside) { if (t > 2.0) break; }`, which quietly
+        // assumed the camera sits within about two units of the column. That
+        // held while the canvas was 13:1 and the camera sat at z = -2.2, and it
+        // broke the moment the camera pulled back to frame a wider aspect: a
+        // ray starting 16 units away is outside the slab from its FIRST step,
+        // so the march gave up at t = 2 and never reached the bone. The grid
+        // and the scanner still drew, because those project through the
+        // matrices rather than marching - so the look appeared to lose only its
+        // subject, which is a very misleading symptom.
+        {
+            float3 away = sign(p) * rd;     // > 0 means moving further out
+            if ((abs(p.x) > colLen * 0.62 + 1.2 && away.x > 0.0) ||
+                (abs(p.y) > 2.2 && away.y > 0.0) ||
+                (abs(p.z) > 2.2 && away.z > 0.0)) break;
         }
         float reg;
         float d = mapScene(p, rib_sweep, colLen, reg);
